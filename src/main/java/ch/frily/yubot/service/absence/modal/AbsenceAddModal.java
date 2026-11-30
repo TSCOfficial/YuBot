@@ -282,8 +282,6 @@ public class AbsenceAddModal extends Modal {
             existingAbsences.removeIf(absence -> absence.id().equals(absenceToValidate.id()));
             int existingOnThisDay = existingAbsences.size();
 
-            log.info("{}: {} / {}", currentDay, existingOnThisDay, MAX_ABSENCES_AT_SAME_TIME);
-
             if (existingOnThisDay >= MAX_ABSENCES_AT_SAME_TIME) {
                 throw new InvalidStateException(
                         "Es können maximal " + MAX_ABSENCES_AT_SAME_TIME + " Abwesenheiten gleichzeitig angelegt werden.",
