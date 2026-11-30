@@ -1,5 +1,6 @@
 package ch.frily.yubot.service.profile.slashcommand;
 
+import ch.frily.yubot.exception.InvalidStateException;
 import ch.frily.yubot.exception.PermissionDeniedException;
 import ch.frily.yubot.interaction.command.ISlashSubcommand;
 import ch.frily.yubot.service.profile.Setting;
@@ -15,6 +16,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import org.jspecify.annotations.NonNull;
 
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -33,9 +35,9 @@ public class ProfileSettingFactory implements ISlashSubcommand {
     private String name = "default";
     private String description = "default";
     private OptionData option;
-    private List<SettingChoice> autocompleteChoices;
+    private List<SettingChoice> autocompleteChoices = new ArrayList<>();
     private Setting setting;
-    private List<Role> allowedRoles;
+    private List<Role> allowedRoles = new ArrayList<>();
     private Consumer<SettingOnSubmitCtx> onSubmit;
 
     /**
@@ -66,20 +68,22 @@ public class ProfileSettingFactory implements ISlashSubcommand {
 
     @Override
     public void execute(@NonNull SlashCommandInteractionEvent event) throws SQLException, ClassNotFoundException {
-        log.info("Executing Profile Setting Factory");
         if (Util.isPermitted(event.getMember(), this.allowedRoles)) {
             if (this.option != null) {
                 String inputValue = event.getOption(this.option.getName()).getAsString();
-                log.info("Selected Value: {}", inputValue);
-                SettingOnSubmitCtx context = new SettingOnSubmitCtx<>(setting, event, inputValue);
+                SettingOnSubmitCtx context = new SettingOnSubmitCtx(setting, event, inputValue);
                 onSubmit.accept(context);
                 if (!this.autocompleteChoices.isEmpty()) {
-                    inputValue = setting.getChoiceByValue(context.value()).label();
+                    try {
+                        inputValue = setting.getChoiceByValue(context.value()).label();
+                    } catch (NullPointerException _) {
+                        throw new InvalidStateException("%s ist keine Gültige angabe für".formatted(setting.getLabel()));
+                    }
                 }
                 String replyMessage = String.format("✅ Die Einstellung **%s** wurde auf `%s` festgelegt.", setting.getLabel(), inputValue);
                 event.reply(replyMessage).setEphemeral(true).queue();
             } else {
-                SettingOnSubmitCtx context = new SettingOnSubmitCtx<>(setting, event);
+                SettingOnSubmitCtx context = new SettingOnSubmitCtx(setting, event);
                 onSubmit.accept(context);
             }
 
@@ -110,7 +114,6 @@ public class ProfileSettingFactory implements ISlashSubcommand {
         } else {
             return Map.of();
         }
-
     }
 
     @Override

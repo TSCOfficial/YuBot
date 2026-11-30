@@ -9,9 +9,8 @@ import javax.annotation.Nullable;
  * @param setting the setting to modify the value from
  * @param event the slashcommand event
  * @param value the value as a String. To use the value for different datatypes, cast it like {@link Boolean#valueOf(String)}
- * @param <T>
  */
-public record SettingOnSubmitCtx<T>(
+public record SettingOnSubmitCtx(
         Setting setting,
         SlashCommandInteractionEvent event,
         @Nullable String value

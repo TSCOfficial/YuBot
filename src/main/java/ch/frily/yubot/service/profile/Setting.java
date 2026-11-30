@@ -31,7 +31,6 @@ public enum Setting {
             ),
             (ctx) -> {
                 try {
-
                     SettingRepository.upsertSetting(ctx.event().getMember(), ctx.setting(), Boolean.valueOf(ctx.value()));
                 } catch (SQLException e) {
                     throw new RuntimeException(e);
@@ -111,7 +110,7 @@ public enum Setting {
     @Getter
     final Table.Column dbColumn;
     @Getter
-    final List<Role> allowedRoles;
+    final List<Role> allowedRoles = new ArrayList<>();
     @Getter
     final Class<?> dataType;
 
@@ -140,7 +139,7 @@ public enum Setting {
         this.label = label;
         this.description = description;
         this.dbColumn = dbColumn;
-        this.allowedRoles = allowedRoles.stream().map(EnvKey::getAsRole).toList();
+        this.allowedRoles.addAll(allowedRoles.stream().map(EnvKey::getAsRole).toList());
         this.dataType = dataType;
         this.onSubmit = onSubmit;
         this.onDisplay = onDisplay;
@@ -160,7 +159,7 @@ public enum Setting {
         this.label = label;
         this.description = description;
         this.dbColumn = dbColumn;
-        this.allowedRoles = allowedRoles.stream().map(EnvKey::getAsRole).toList();
+        this.allowedRoles.addAll(allowedRoles.stream().map(EnvKey::getAsRole).toList());
         this.dataType = dataType;
         this.choices.addAll(detachedChoices);
         this.onSubmit = onSubmit;
@@ -178,7 +177,7 @@ public enum Setting {
         this.label = label;
         this.description = description;
         this.dbColumn = dbColumn;
-        this.allowedRoles = allowedRoles.stream().map(EnvKey::getAsRole).toList();
+        this.allowedRoles.addAll(allowedRoles.stream().map(EnvKey::getAsRole).toList());
         this.dataType = dataType;
         this.option = option;
         this.onSubmit = onSubmit;
@@ -196,7 +195,7 @@ public enum Setting {
         this.label = label;
         this.description = description;
         this.dbColumn = dbColumn;
-        this.allowedRoles = allowedRoles.stream().map(EnvKey::getAsRole).toList();
+        this.allowedRoles.addAll(allowedRoles.stream().map(EnvKey::getAsRole).toList());
         this.dataType = dataType;
         this.option = option;
         this.choices.addAll(choices);
