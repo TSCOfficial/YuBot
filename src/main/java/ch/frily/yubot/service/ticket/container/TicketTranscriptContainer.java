@@ -33,7 +33,7 @@ public class TicketTranscriptContainer extends Container {
         if (ticket.getMemberOwner() != null) {
             addFormatedText("**%s**: %s (%s)", labelOwner, ticket.getMemberOwner().getAsMention(), ticket.getMemberOwner().getUser().getName());
         } else {
-            addFormatedText("**%s**: *Person hat den Server verlassen*", labelOwner);
+            addFormatedText("**%s**: %s *Person hat den Server verlassen*", labelOwner, ticket.getOwnerId());
         }
 
         String assignedMember = "**Verantwortlich**: -";

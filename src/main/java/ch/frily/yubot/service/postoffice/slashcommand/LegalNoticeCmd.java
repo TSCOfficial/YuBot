@@ -21,6 +21,6 @@ public class LegalNoticeCmd implements ISlashCommand {
     @Override
     public void execute(@NonNull SlashCommandInteractionEvent event) throws SQLException, ClassNotFoundException {
         LegalNoticeContainer container = new LegalNoticeContainer();
-        event.replyComponents(container.build()).useComponentsV2().queue();
+        event.replyComponents(container.build()).setEphemeral(true).useComponentsV2().queue();
     }
 }
