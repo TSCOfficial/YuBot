@@ -55,7 +55,7 @@ public enum StaticContainerRegistry {
     DATA_COLLECTION_NOTICE(false, ctx -> {
         return new LegalNoticeContainer().build();
     }),
-    INTEREST_FORUM_POST_DASHBOARD(true, ctx -> {
+    INTEREST_FORUM_DASHBOARD(true, ctx -> {
         return new InterestSubmissionInfoContainer().build();
     });
 
