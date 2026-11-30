@@ -28,7 +28,6 @@ public class EventReminderScheduler implements IScheduler {
     public void execute() {
         Guild guild = EnvKey.GUILD_YUSERVER.getAsGuild();
         List<ScheduledEvent> upcomingEvents = guild.getScheduledEvents().stream().filter(event -> {
-            log.info("Processing event: {}", event.getName());
             // remove already reminded events from list by returning false
             try {
                 if (event.getStatus() != ScheduledEvent.Status.SCHEDULED) {
@@ -40,11 +39,9 @@ public class EventReminderScheduler implements IScheduler {
                 if (event.getStatus().equals(ScheduledEvent.Status.SCHEDULED) && (!startTime.isBefore(now) && !startTime.isAfter(now.plusHours(2)))) {
                     try {
                         boolean isSent = EventReminderRepository.reminderAlreadySent(event.getId());
-                        log.info("reminder already sent: {}", isSent);
                         return !isSent;
 
                     } catch (NotFoundException e) {
-                        log.info("Event reminder not found, sending reminder");
                         return true;
                     }
                 }
@@ -58,7 +55,6 @@ public class EventReminderScheduler implements IScheduler {
     }
 
     private void sendReminder(ScheduledEvent event) {
-        log.info("Sending reminder for event {}", event.getId());
         TextChannel channel = EnvKey.CHANNEL_ANKUENDIGUNGEN.getAsChannel(TextChannel.class, EnvKey.GUILD_YUSERVER);
         StringBuilder reminderSB = new StringBuilder();
         reminderSB.append(EnvKey.ROLE_EVENTPING.getAsRole().getAsMention()).append("\n");

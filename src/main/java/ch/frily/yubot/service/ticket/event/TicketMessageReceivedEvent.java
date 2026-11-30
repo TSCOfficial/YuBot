@@ -43,11 +43,7 @@ public class TicketMessageReceivedEvent implements IEvent<MessageReceivedEvent> 
             }
 
             // ticket claim function
-            log.info("author: {}", castEvent.getMember().getEffectiveName());
-            log.info("isTeamMember: {}", Util.isTeamMember(castEvent.getMember()));
-            log.info("curremt ticket assigneeId: {}, isNull: {}", ticket.getAssigneeId(), Objects.isNull(ticket.getAssigneeId()));
             if (Util.isTeamMember(castEvent.getMember()) && Objects.isNull(ticket.getAssigneeId())) {
-                log.info("claiming ticket");
                 ticket.claim(castEvent.getMember());
             }
 

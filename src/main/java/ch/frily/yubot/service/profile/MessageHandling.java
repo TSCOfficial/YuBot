@@ -70,7 +70,6 @@ public class MessageHandling {
                             if (originalMsgRef != null &&originalMsgRef.getType() == MessageReference.MessageReferenceType.DEFAULT) {
                                 String shortenedReplyMsg = sanitizeMessage(originalMsgRef.getMessage().getContentRaw());
                                 String repliedToMember = "";
-                                log.info(String.valueOf(originalMsgRef.getMessage().getMember()));
                                 if (originalMsgRef.getMessage().getMember() != null) {
                                     repliedToMember = String.format("**%s** ", originalMsgRef.getMessage().getMember().getEffectiveName());
                                 }

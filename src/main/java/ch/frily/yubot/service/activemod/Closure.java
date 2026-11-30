@@ -254,7 +254,7 @@ public class Closure {
                         member.getUser().openPrivateChannel().submit().thenAccept(privateChannel ->
                                 privateChannel.deleteMessageById(activeMod.activityRequestMessageId()).queue(
                                         s -> {},
-                                        f -> log.error("failed to delete activity requestr message in public & private channel", f)
+                                        f -> log.error("failed to delete activity request message in public & private channel", f)
                                 )
                         );
                     });
@@ -355,14 +355,10 @@ public class Closure {
                 editIgnoredRequestActivityMsg(channel, moderator);
             }
 
-            log.info("active mod size: {}", getActiveMods().size());
             long requestMessageId = moderator.activityRequestMessageId();
-            log.info(moderator.member().getEffectiveName());
             guild.removeRoleFromMember(moderator.member(), EnvKey.ROLE_ACTIVEMOD.getAsRole()).queue(_ -> {
-                log.info("active mod size after removing: {}", getActiveMods().size());
                 // Send close message in modchat when no other mods are active
                 if (getActiveMods().isEmpty()) {
-                    log.info("requested attention message: {}", requestMessageId);
                     requestAttentionMessageIgnored(requestMessageId);
                 }
             });

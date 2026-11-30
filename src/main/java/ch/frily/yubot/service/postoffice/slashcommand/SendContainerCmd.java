@@ -40,19 +40,15 @@ public class SendContainerCmd implements ISlashSubcommand {
 
     @Override
     public void execute(@NotNull SlashCommandInteractionEvent event) {
-        log.info("executing send");
         String containerValue = event.getOption("container").getAsString();
-        log.info("get containers");
         List<Container> containers = StaticContainerRegistry.valueOf(containerValue)
                 .getContainer(ContainerContext.of(event));
 
-        log.info("executing send on container");
         try {
             event.getChannel()
                     .sendMessageComponents(containers).useComponentsV2()
                     .setAllowedMentions(List.of()).queue(ThrowingConsumer.wrap(event, message -> {
                         DynamicMessageList dynamicMessage = DynamicMessageList.fromRegistryName(containerValue);
-                        log.info("Dynamic message: {}", dynamicMessage);
                         if (dynamicMessage != null) {
                             dynamicMessage.remember(message);
                         }
@@ -62,9 +58,8 @@ public class SendContainerCmd implements ISlashSubcommand {
                                 .queue();
                     }));
         } catch (Exception e) {
-            log.info("Exception");
             containers.forEach(container -> {
-                log.info("container: {}", container);
+                log.info("Container '{}' couldn't be updated. Sending new message.", containerValue);
                 event.getChannel().sendMessageComponents(container).useComponentsV2().queue();
             });
 

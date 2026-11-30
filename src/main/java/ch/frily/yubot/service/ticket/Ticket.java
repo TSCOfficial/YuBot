@@ -404,8 +404,6 @@ public class Ticket {
      * @param member the member who claims the ticket (usually a team-member), if it's the ticket owner, the claim silently rejects it
      */
     public void claim(Member member) throws SQLException {
-        log.info("claim(Member)");
-        log.info("assigneeId: {}", assigneeId);
         if (assigneeId == null && !isOwner(member)){
             this.assigneeId = member.getId();
 
@@ -506,7 +504,6 @@ public class Ticket {
      * @throws InvalidStateException
      */
     public void removePermissionHolder(TextChannelManager ticketManager, List<? extends IPermissionHolder> holders) throws PermissionDeniedException, InvalidStateException {
-        log.info("removing permission holders: {}", holders.stream().map(IPermissionHolder::toString).toList());
         holders.forEach(holder -> {
             ticketManager.removePermissionOverride(holder);
         });

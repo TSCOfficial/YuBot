@@ -45,7 +45,6 @@ public class TicketAccessTeamsModal extends Modal {
         StringSelectMenu.Builder teamsSelect = StringSelectMenu.create("teams-select");
         List<Role> alreadyAllowedRoles = ticket.getChannel().getRolePermissionOverrides().stream().map(PermissionOverride::getRole).toList();
         List<TicketTeam> alreadyAllowedTeams = TicketTeam.getTeamsByRoles(alreadyAllowedRoles);
-        log.info("Already allowed teams: {}", alreadyAllowedTeams.stream().map(TicketTeam::name).toList());
         alreadyAllowedTeams = alreadyAllowedTeams.stream().limit(26).toList();
 
         teamsSelect.addOptions(Arrays.stream(TicketTeam.values()).map(team -> {

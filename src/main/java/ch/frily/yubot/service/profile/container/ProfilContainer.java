@@ -218,9 +218,7 @@ public class ProfilContainer extends Container {
     }
 
     private String getMemberPronouns() {
-        log.info("Getting member pronouns for {}", target);
         Map<Role, Emoji> userPronouns = PRONOUN_ROLES.entrySet().stream().filter(entry -> target.getRoles().contains(entry.getKey())).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-        log.info("Member pronouns: {}", userPronouns);
         List<String> pronouns = userPronouns.entrySet().stream().map(entry -> {
             return entry.getValue().getFormatted();
         }).toList();
