@@ -72,7 +72,7 @@ public class ModTicketSelectorModal extends Modal {
         select.setMinValues(1).setMaxValues(TicketTeam.values().length);
 
         List<SelectOption> options = Arrays.stream(TicketTeam.values()).map(team -> {
-            return SelectOption.of(team.getName(), team.name()).withDescription(team.getDescription()).withDefault(initiatorIsTeamMember(initiator, team));
+            return SelectOption.of(team.getName(), team.name()).withDescription(team.getDescription());
         }).toList();
         select.addOptions(options);
         components.add(Label.of(
@@ -157,9 +157,5 @@ public class ModTicketSelectorModal extends Modal {
             Ticket ticket = TicketRepository.getTicketByChannelId(ticketChannel.getIdLong());
             ticket.claim(event.getMember());
         }));
-    }
-
-    public boolean initiatorIsTeamMember(Member initiator, TicketTeam team) {
-        return team.getRoles().stream().anyMatch(initiator.getRoles()::contains);
     }
 }
