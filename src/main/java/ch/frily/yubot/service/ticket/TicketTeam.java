@@ -56,7 +56,7 @@ public enum TicketTeam {
     ),
     DEVELOPMENT_TEAM(
             "💻 Development-Team",
-            "Das Entwickluns-team",
+            "Das Entwicklungs-team",
             List.of(
                     EnvKey.ROLE_DEVELOPER.getAsRole()
             )
