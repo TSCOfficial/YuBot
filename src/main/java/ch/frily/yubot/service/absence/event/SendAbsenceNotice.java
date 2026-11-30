@@ -8,8 +8,10 @@ import ch.frily.yubot.service.absence.Absence;
 import ch.frily.yubot.service.profile.Setting;
 import ch.frily.yubot.EnvKey;
 import ch.frily.yubot.util.Util;
+import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Message;
+import net.dv8tion.jda.api.entities.MessageReference;
 import net.dv8tion.jda.api.entities.MessageType;
 import net.dv8tion.jda.api.events.Event;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
@@ -19,10 +21,12 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
+@Slf4j
 public class SendAbsenceNotice implements IEvent<MessageReceivedEvent> {
 
     private static SendAbsenceNotice instance;
@@ -44,15 +48,15 @@ public class SendAbsenceNotice implements IEvent<MessageReceivedEvent> {
         MessageReceivedEvent castEvent = (MessageReceivedEvent) event;
         int deleteNoticeDelay = 60; // in seconds
 
-        List<Member> mentionedMembers = castEvent.getMessage().getMentions().getMembers();
+        List<Member> mentionedMembers = new ArrayList<>(castEvent.getMessage().getMentions().getMembers());
 
         // strip message-reply mentions to prevent constant notification while the 'absent' member is in a discussion with someone
         Message repliedToMessage = castEvent.getMessage().getReferencedMessage();
-        if (Objects.nonNull(repliedToMessage) && repliedToMessage.getType().equals(MessageType.INLINE_REPLY)) {
+        if (Objects.nonNull(repliedToMessage)) {
             mentionedMembers.removeIf(member -> member.getId().equals(repliedToMessage.getAuthor().getId()));
         }
-        .rem
-        castEvent.getMessage().getMentions().getMembers().forEach(member -> {
+
+        mentionedMembers.forEach(member -> {
             try {
                 List<Absence> todaysAbsences = AbsenceRepository.getAbsencesByMemberAndDateSpan(member, LocalDateTime.now(), LocalDateTime.now());
                 if (todaysAbsences.isEmpty()) return;
