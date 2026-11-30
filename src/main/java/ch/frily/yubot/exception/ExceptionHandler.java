@@ -70,7 +70,7 @@ public final class ExceptionHandler {
         }
 
         // Unknown / unexpected exception
-        log.error("Unhandled exception: {}", cause.getMessage(), cause);
+        log.error("Unhandled exception: {}", cause.getLocalizedMessage(), cause);
         if (callback != null) {
             String errorMessage = "";
             if (cause.getMessage() != null) {
