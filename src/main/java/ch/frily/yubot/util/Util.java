@@ -132,6 +132,9 @@ public class Util {
      * @return True if they have the required roles or if they are an administrator, false if not
      */
     public static boolean isPermitted(Member member, List<Role> roles) {
+        if (roles == null || roles.isEmpty()) {
+            return false;
+        }
         return member.getRoles().stream().anyMatch(roles::contains) || isAdministrator(member);
     }
 
