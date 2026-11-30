@@ -7,6 +7,7 @@ import ch.frily.yubot.exception.InvalidStateException;
 import ch.frily.yubot.exception.PermissionDeniedException;
 import ch.frily.yubot.interaction.contextmenu.IMessageContextMenu;
 import ch.frily.yubot.service.profile.modal.EditWebhookMessageModal;
+import ch.frily.yubot.util.Util;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.events.interaction.command.MessageContextInteractionEvent;
 import org.jspecify.annotations.NonNull;
@@ -25,12 +26,20 @@ public class EditMessageCtxMenu implements IMessageContextMenu {
 
     @Override
     public void execute(@NonNull MessageContextInteractionEvent event) throws SQLException {
-        // Handle bot messages
+        if (event.getMember() == null) {
+            throw new InvalidStateException("Dieser User ist nicht gültig");
+        }
+
         if (event.getTarget().getAuthor().getId().equals(Client.getInstance().getClient().getSelfUser().getId())) {
-            EditMessageModal modal = new EditMessageModal();
-            modal.setMessage(event.getTarget());
-            modal.addArgument("msgId", event.getTarget().getId());
-            event.replyModal(modal.build()).queue();
+            if (Util.isAdministrator(event.getMember())) {
+                // Handle bot messages
+                EditMessageModal modal = new EditMessageModal();
+                modal.setMessage(event.getTarget());
+                modal.addArgument("msgId", event.getTarget().getId());
+                event.replyModal(modal.build()).queue();
+            } else {
+                throw new PermissionDeniedException("Nur Administratoren können Bot-Nachrichten bearbeiten");
+            }
         } else {
             // handle profile webhook messages
             boolean isOwner = ProfileMessageRepository.isOwner(event.getMember(), event.getTarget());
