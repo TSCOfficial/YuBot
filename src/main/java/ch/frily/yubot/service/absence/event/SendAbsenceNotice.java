@@ -8,6 +8,9 @@ import ch.frily.yubot.service.absence.Absence;
 import ch.frily.yubot.service.profile.Setting;
 import ch.frily.yubot.EnvKey;
 import ch.frily.yubot.util.Util;
+import net.dv8tion.jda.api.entities.Member;
+import net.dv8tion.jda.api.entities.Message;
+import net.dv8tion.jda.api.entities.MessageType;
 import net.dv8tion.jda.api.events.Event;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 
@@ -17,6 +20,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 public class SendAbsenceNotice implements IEvent<MessageReceivedEvent> {
@@ -40,6 +44,14 @@ public class SendAbsenceNotice implements IEvent<MessageReceivedEvent> {
         MessageReceivedEvent castEvent = (MessageReceivedEvent) event;
         int deleteNoticeDelay = 60; // in seconds
 
+        List<Member> mentionedMembers = castEvent.getMessage().getMentions().getMembers();
+
+        // strip message-reply mentions to prevent constant notification while the 'absent' member is in a discussion with someone
+        Message repliedToMessage = castEvent.getMessage().getReferencedMessage();
+        if (Objects.nonNull(repliedToMessage) && repliedToMessage.getType().equals(MessageType.INLINE_REPLY)) {
+            mentionedMembers.removeIf(member -> member.getId().equals(repliedToMessage.getAuthor().getId()));
+        }
+        .rem
         castEvent.getMessage().getMentions().getMembers().forEach(member -> {
             try {
                 List<Absence> todaysAbsences = AbsenceRepository.getAbsencesByMemberAndDateSpan(member, LocalDateTime.now(), LocalDateTime.now());
