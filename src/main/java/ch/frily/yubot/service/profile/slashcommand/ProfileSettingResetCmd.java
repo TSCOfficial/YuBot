@@ -1,5 +1,6 @@
 package ch.frily.yubot.service.profile.slashcommand;
 
+import ch.frily.yubot.exception.InvalidStateException;
 import ch.frily.yubot.exception.PermissionDeniedException;
 import ch.frily.yubot.interaction.command.ISlashSubcommand;
 import ch.frily.yubot.service.profile.Setting;
@@ -41,7 +42,13 @@ public class ProfileSettingResetCmd implements ISlashSubcommand {
     @Override
     public void execute(@NonNull SlashCommandInteractionEvent event) throws SQLException, ClassNotFoundException {
         OptionMapping settingOption = event.getOption("setting");
-        Setting setting = Setting.valueOf(settingOption.getAsString());
+        Setting setting;
+        try {
+            setting = Setting.valueOf(settingOption.getAsString());
+        } catch (IllegalArgumentException e) {
+            throw new InvalidStateException("Die Einstellung '%s' existiert nicht.".formatted(settingOption.getAsString()));
+        }
+
         if (!getAvailableSettings(event.getMember()).contains(setting)) {
             throw new PermissionDeniedException("Du bist nicht berechtigt diese Einstellung zu ändern.");
         }
