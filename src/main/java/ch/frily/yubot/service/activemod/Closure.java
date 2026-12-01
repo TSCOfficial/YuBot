@@ -39,6 +39,7 @@ public class Closure {
 
     private static final List<Permission> PERMISSIONS = List.of(
             Permission.MESSAGE_SEND,
+            Permission.MESSAGE_SEND_IN_THREADS,
             Permission.VIEW_CHANNEL
     );
 
