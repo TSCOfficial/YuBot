@@ -2,6 +2,7 @@ package ch.frily.yubot.service.forummanager.button;
 
 import ch.frily.yubot.EnvKey;
 import ch.frily.yubot.exception.NotFoundException;
+import ch.frily.yubot.exception.PermissionDeniedException;
 import ch.frily.yubot.interaction.button.Button;
 import ch.frily.yubot.service.forummanager.InterestForumManager;
 import ch.frily.yubot.service.forummanager.entity.SpecialInterest;
@@ -44,6 +45,10 @@ public class DenyInterestSubmissionBtn extends Button {
         SpecialInterest interest = SpecialInterestRepository.getInterestById(Integer.parseInt(interestId));
 
         if (Objects.nonNull(interest)) {
+            if (interest.getOriginalPoster().getId().equals(event.getMember().getId())) {
+                throw new PermissionDeniedException("Du darfst deine eigene Anfrage nicht bearbeiten!");
+            }
+
             DenySubmissionReasonModal modal = new DenySubmissionReasonModal();
             modal.setInterest(interest);
             modal.addArgument("interestId", interestId);
