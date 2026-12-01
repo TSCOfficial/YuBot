@@ -5,6 +5,7 @@ import ch.frily.yubot.service.profile.repository.SettingRepository;
 import ch.frily.yubot.exception.ExceptionHandler;
 import ch.frily.yubot.service.profile.modal.ProfileSettingActivemodColorModal;
 import ch.frily.yubot.EnvKey;
+import ch.frily.yubot.service.ticket.TicketType;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.entities.Role;

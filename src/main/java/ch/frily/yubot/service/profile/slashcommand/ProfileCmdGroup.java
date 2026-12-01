@@ -20,7 +20,7 @@ public class ProfileCmdGroup implements ISlashCommandGroup {
     public List<ISlashSubcommand> getSubcommands() {
         return List.of(
             new ProfileShowCmd(),
-            new ProfileSettingCmd(),
+            new ProfileSettingCmdGroup(),
             new ProfileUseCmd(),
             new ProfileListCmd()
         );

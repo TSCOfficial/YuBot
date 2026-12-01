@@ -9,7 +9,7 @@ import javax.annotation.Nullable;
 /**
  * Provides choices/options for the settings
  * <p>
- *     This record is a medium between {@link Command.Choice} & {@link net.dv8tion.jda.api.components.selections.SelectOption}
+ *     This record is a medium between {@link Command.Choice} / {@link net.dv8tion.jda.api.components.selections.SelectOption}
  * </p>
  * @param label the label to display to the user
  * @param description an optional description that can be displayed, if possible

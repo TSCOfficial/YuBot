@@ -6,6 +6,7 @@ import ch.frily.yubot.service.profile.repository.SettingRepository;
 import ch.frily.yubot.interaction.command.ISlashSubcommand;
 import ch.frily.yubot.service.activemod.modal.SelectActiveModSendTypeModal;
 import ch.frily.yubot.EnvKey;
+import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import org.jetbrains.annotations.NotNull;
@@ -15,6 +16,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
 
+@Slf4j
 public class ActiveModOptInCmd implements ISlashSubcommand {
     @Override
     public String getName() {
@@ -35,7 +37,7 @@ public class ActiveModOptInCmd implements ISlashSubcommand {
 
     @Override
     public void execute(@NotNull SlashCommandInteractionEvent event) throws SQLException {
-        if (Objects.isNull(SettingRepository.getSettings(event.getMember())) || Objects.isNull(SettingRepository.getSettings(event.getMember()).activeModSendInDm())) {
+        if (Objects.isNull(SettingRepository.getSettings(event.getMember()))) {
             // If the user does not have set the activeModSendInDm
             event.replyModal(new SelectActiveModSendTypeModal().build()).queue();
             return;
