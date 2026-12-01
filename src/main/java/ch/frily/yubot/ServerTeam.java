@@ -1,26 +1,24 @@
-package ch.frily.yubot.service.ticket;
+package ch.frily.yubot;
 
-import ch.frily.yubot.EnvKey;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.entities.Role;
 
 import java.util.*;
 
-@Slf4j
-public enum TicketTeam {
-    SUPPORT_TEAM(
+public enum ServerTeam {
+    CONNECTOR_TEAM(
             "🧵 Connector*innen",
             "Das Connection-Team",
             List.of(
                 EnvKey.ROLE_CONNECTOR.getAsRole()
             )
     ),
-    SUPPORT_LEITUNG(
+    CONNECTOR_LEITUNG(
             "🧵 Connector*innen-Leitung",
             "Die Connection-Leitung und Stellvertretung",
             List.of(
-                    EnvKey.ROLE_CONNECTOR.getAsRole(),
+                    EnvKey.ROLE_CONNECTORLEITUNG.getAsRole(),
                     EnvKey.ROLE_STVCONNECTORLEITUNG.getAsRole()
             )
     ),
@@ -106,7 +104,7 @@ public enum TicketTeam {
     @Getter
     final List<Role> roles;
 
-    TicketTeam(String name, String description, List<Role> roles) {
+    ServerTeam(String name, String description, List<Role> roles) {
         this.name = name;
         this.description = description;
         this.roles = roles;
@@ -121,20 +119,20 @@ public enum TicketTeam {
      * @param roles
      * @return
      */
-    public static List<TicketTeam> getTeamsByRoles(List<Role> roles) {
+    public static List<ServerTeam> getTeamsByRoles(List<Role> roles) {
         HashSet<Role> roleSet = roles.stream().collect(HashSet::new, HashSet::add, HashSet::addAll);
 
-        Comparator<TicketTeam> teamRoleSizeComperator = new Comparator<TicketTeam>()
+        Comparator<ServerTeam> teamRoleSizeComperator = new Comparator<ServerTeam>()
         {
             @Override
-            public int compare(TicketTeam o1, TicketTeam o2) {
+            public int compare(ServerTeam o1, ServerTeam o2) {
                 return Integer.compare(o1.getRoles().size(), o2.getRoles().size());
             }
         };
 
-        List<TicketTeam> matchingTeams = new ArrayList<>();
+        List<ServerTeam> matchingTeams = new ArrayList<>();
 
-        Arrays.stream(TicketTeam.values())
+        Arrays.stream(ServerTeam.values())
                 .sorted(teamRoleSizeComperator.reversed())
                 .forEachOrdered(team -> {
                     if (roleSet.containsAll(team.getRoles())) {

@@ -5,7 +5,7 @@ import ch.frily.yubot.exception.ThrowingConsumer;
 import ch.frily.yubot.interaction.modal.Modal;
 import ch.frily.yubot.service.ticket.Ticket;
 import ch.frily.yubot.service.ticket.TicketService;
-import ch.frily.yubot.service.ticket.TicketTeam;
+import ch.frily.yubot.ServerTeam;
 import ch.frily.yubot.service.ticket.TicketType;
 import ch.frily.yubot.EnvKey;
 import lombok.Setter;
@@ -69,9 +69,9 @@ public class ModTicketSelectorModal extends Modal {
         // team select
         StringSelectMenu.Builder select = StringSelectMenu.create("modticket-team-select");
         select.setPlaceholder("Fachbereich auswählen");
-        select.setMinValues(1).setMaxValues(TicketTeam.values().length);
+        select.setMinValues(1).setMaxValues(ServerTeam.values().length);
 
-        List<SelectOption> options = Arrays.stream(TicketTeam.values()).map(team -> {
+        List<SelectOption> options = Arrays.stream(ServerTeam.values()).map(team -> {
             return SelectOption.of(team.getName(), team.name()).withDescription(team.getDescription());
         }).toList();
         select.addOptions(options);
@@ -98,7 +98,7 @@ public class ModTicketSelectorModal extends Modal {
     public void execute(@NonNull ModalInteractionEvent event) throws SQLException, NullPointerException {
         ModalMapping roleOption = Objects.requireNonNull(event.getValue("modticket-team-select"));
         ModalMapping proveOption = event.getValue("message-prove");
-        List<Role> roles = roleOption.getAsStringList().stream().map(roleKey -> TicketTeam.valueOf(roleKey).getRoles()).toList().stream().flatMap(List::stream).toList();
+        List<Role> roles = roleOption.getAsStringList().stream().map(roleKey -> ServerTeam.valueOf(roleKey).getRoles()).toList().stream().flatMap(List::stream).toList();
 
         event.deferReply(true).queue();
         String memberId = getArgument(event.getCustomId(), "target");

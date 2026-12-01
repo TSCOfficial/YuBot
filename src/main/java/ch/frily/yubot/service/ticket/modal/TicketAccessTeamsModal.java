@@ -3,7 +3,7 @@ package ch.frily.yubot.service.ticket.modal;
 import ch.frily.yubot.service.ticket.repository.TicketRepository;
 import ch.frily.yubot.interaction.modal.Modal;
 import ch.frily.yubot.service.ticket.Ticket;
-import ch.frily.yubot.service.ticket.TicketTeam;
+import ch.frily.yubot.ServerTeam;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.components.ModalTopLevelComponent;
@@ -44,10 +44,10 @@ public class TicketAccessTeamsModal extends Modal {
     public List<ModalTopLevelComponent> getComponents() throws SQLException {
         StringSelectMenu.Builder teamsSelect = StringSelectMenu.create("teams-select");
         List<Role> alreadyAllowedRoles = ticket.getChannel().getRolePermissionOverrides().stream().map(PermissionOverride::getRole).toList();
-        List<TicketTeam> alreadyAllowedTeams = TicketTeam.getTeamsByRoles(alreadyAllowedRoles);
+        List<ServerTeam> alreadyAllowedTeams = ServerTeam.getTeamsByRoles(alreadyAllowedRoles);
         alreadyAllowedTeams = alreadyAllowedTeams.stream().limit(26).toList();
 
-        teamsSelect.addOptions(Arrays.stream(TicketTeam.values()).map(team -> {
+        teamsSelect.addOptions(Arrays.stream(ServerTeam.values()).map(team -> {
             return SelectOption.of(team.getName(), team.name()).withDescription(team.getDescription());
         }).toList());
 
@@ -83,15 +83,15 @@ public class TicketAccessTeamsModal extends Modal {
         ModalMapping teamsValue = event.getValue("teams-select");
         ModalMapping reasonValue = event.getValue("reason");
         List<String> teamNames = teamsValue.getAsStringList();
-        List<TicketTeam> allSelectedTeams = Stream.of(TicketTeam.values()).filter(team -> teamNames.contains(team.name())).toList();
+        List<ServerTeam> allSelectedTeams = Stream.of(ServerTeam.values()).filter(team -> teamNames.contains(team.name())).toList();
 
         Ticket ticket = TicketRepository.getTicketByChannelId(event.getChannelIdLong());
 
         List<Role> currentAllowedRoles = ticket.getChannel().getRolePermissionOverrides().stream().map(PermissionOverride::getRole).toList();
-        List<TicketTeam> currentlyAllowedTeams = TicketTeam.getTeamsByRoles(currentAllowedRoles);
+        List<ServerTeam> currentlyAllowedTeams = ServerTeam.getTeamsByRoles(currentAllowedRoles);
 
-        List<TicketTeam> teamsToRemove = currentlyAllowedTeams.stream().filter(team -> !teamNames.contains(team.name())).toList(); // removes teams that are no longer selected
-        List<TicketTeam> teamsToAdd = allSelectedTeams.stream().filter(team -> !currentlyAllowedTeams.contains(team)).toList();
+        List<ServerTeam> teamsToRemove = currentlyAllowedTeams.stream().filter(team -> !teamNames.contains(team.name())).toList(); // removes teams that are no longer selected
+        List<ServerTeam> teamsToAdd = allSelectedTeams.stream().filter(team -> !currentlyAllowedTeams.contains(team)).toList();
 
         List<Role> allRolesToAdd = new ArrayList<>();
         teamsToAdd.forEach(team -> {
