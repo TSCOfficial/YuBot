@@ -7,6 +7,7 @@ import ch.frily.yubot.interaction.button.Button;
 import ch.frily.yubot.service.forummanager.InterestForumManager;
 import ch.frily.yubot.service.forummanager.entity.SpecialInterest;
 import ch.frily.yubot.service.forummanager.repository.SpecialInterestRepository;
+import ch.frily.yubot.util.Util;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.components.buttons.ButtonStyle;
 import net.dv8tion.jda.api.entities.Role;
@@ -54,7 +55,7 @@ public class AcceptInterestSubmissionBtn extends Button {
         SpecialInterest interest = SpecialInterestRepository.getInterestById(Integer.parseInt(interestId));
 
         if (Objects.nonNull(interest)) {
-            if (interest.getOriginalPoster().getId().equals(event.getMember().getId())) {
+            if (!Util.isAdministrator(event.getMember()) && interest.getOriginalPoster().getId().equals(event.getMember().getId())) {
                 throw new PermissionDeniedException("Du darfst deine eigene Anfrage nicht bearbeiten!");
             }
 
