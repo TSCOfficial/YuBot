@@ -1,6 +1,7 @@
 package ch.frily.yubot.service;
 
 import ch.frily.yubot.event.EventRegistry;
+import ch.frily.yubot.interaction.command.ISlashCommand;
 import ch.frily.yubot.service.absence.AbsenceService;
 import ch.frily.yubot.service.activemod.ActivemodService;
 import ch.frily.yubot.service.eventtool.EventReminderService;
@@ -25,6 +26,7 @@ import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Registers the features and connects them to the bot
@@ -60,6 +62,7 @@ public class ServiceRegistry {
      * </p>
      */
     public void load() {
+
         this.services = List.of(
                 TicketService.getInstance(),
                 WordChainGameService.getInstance(),
