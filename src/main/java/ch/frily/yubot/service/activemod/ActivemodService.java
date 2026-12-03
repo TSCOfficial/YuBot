@@ -8,7 +8,7 @@ import ch.frily.yubot.interaction.command.ISlashCommandGroup;
 import ch.frily.yubot.interaction.modal.Modal;
 import ch.frily.yubot.interaction.select.ISelect;
 import ch.frily.yubot.scheduler.IScheduler;
-import ch.frily.yubot.service.DynamicServiceRessourceLoader;
+import ch.frily.yubot.DynamicServiceRessourceLoader;
 import ch.frily.yubot.service.Service;
 import ch.frily.yubot.service.activemod.button.*;
 import ch.frily.yubot.service.activemod.event.OnOptInEvent;
@@ -20,7 +20,6 @@ import ch.frily.yubot.service.activemod.repository.ActiveModTrackingRepository;
 import ch.frily.yubot.service.activemod.schedule.ActiveModActivityScheduler;
 import ch.frily.yubot.service.activemod.select.ActiveModTrackingDetailSelect;
 import ch.frily.yubot.service.activemod.slashcommand.ActiveModCmdGroup;
-import ch.frily.yubot.service.activemod.slashcommand.VoiceCheck;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.events.Event;
 
@@ -54,7 +53,7 @@ public class ActivemodService extends Service {
     public List<ISlashCommand> getSlashCommands() {
         List<ISlashCommand> slashCommands = new ArrayList<>(); // todo perfection command instantiation
         try {
-            Set<Class<? extends ISlashCommand>> slashcommandClasses = DynamicServiceRessourceLoader.getClasses("ch.frily.yubot.service.ticket.slashcommand", ISlashCommand.class);
+            Set<Class<? extends ISlashCommand>> slashcommandClasses = DynamicServiceRessourceLoader.getClasses("ch.frily.yubot.service.activemod.slashcommand", ISlashCommand.class);
             slashcommandClasses.forEach(slashcommandClass -> {
                 try {
                     log.info("Dynamic loaded class: " + slashcommandClass.getName());
