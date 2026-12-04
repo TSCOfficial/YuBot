@@ -1,6 +1,7 @@
 package ch.frily.yubot.service.ticket;
 
 import ch.frily.yubot.database.IRepository;
+import ch.frily.yubot.service.IService;
 import ch.frily.yubot.service.ticket.repository.TicketParticipantRepository;
 import ch.frily.yubot.service.ticket.repository.TicketRepository;
 import ch.frily.yubot.service.ticket.repository.TicketTypeControlRepository;
@@ -9,7 +10,6 @@ import ch.frily.yubot.event.IEvent;
 import ch.frily.yubot.exception.NotFoundException;
 import ch.frily.yubot.exception.PermissionDeniedException;
 import ch.frily.yubot.exception.ThrowingConsumer;
-import ch.frily.yubot.service.Service;
 import ch.frily.yubot.service.ticket.button.*;
 import ch.frily.yubot.interaction.button.Button;
 import ch.frily.yubot.interaction.command.ISlashCommandGroup;
@@ -43,7 +43,7 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 @Slf4j
-public class TicketService extends Service {
+public class TicketService implements IService {
 
     private static TicketService instance;
 

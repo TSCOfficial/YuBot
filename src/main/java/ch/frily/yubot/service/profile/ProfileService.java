@@ -3,6 +3,7 @@ package ch.frily.yubot.service.profile;
 import ch.frily.yubot.database.IRepository;
 import ch.frily.yubot.event.IEvent;
 import ch.frily.yubot.interaction.button.Button;
+import ch.frily.yubot.service.IService;
 import ch.frily.yubot.service.profile.button.AddProfileBtn;
 import ch.frily.yubot.service.profile.button.DeleteProfileBtn;
 import ch.frily.yubot.service.profile.button.EditProfileBtn;
@@ -25,12 +26,11 @@ import ch.frily.yubot.service.profile.slashcommand.ProfileCmdGroup;
 import ch.frily.yubot.interaction.contextmenu.IContextMenu;
 import ch.frily.yubot.interaction.modal.Modal;
 import ch.frily.yubot.interaction.select.ISelect;
-import ch.frily.yubot.service.Service;
 import net.dv8tion.jda.api.events.Event;
 
 import java.util.List;
 
-public class ProfileService extends Service {
+public class ProfileService implements IService {
 
     private static ProfileService instance;
 

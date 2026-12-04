@@ -9,7 +9,7 @@ import ch.frily.yubot.interaction.modal.Modal;
 import ch.frily.yubot.interaction.select.ISelect;
 import ch.frily.yubot.scheduler.IScheduler;
 import ch.frily.yubot.DynamicServiceRessourceLoader;
-import ch.frily.yubot.service.Service;
+import ch.frily.yubot.service.IService;
 import ch.frily.yubot.service.activemod.button.*;
 import ch.frily.yubot.service.activemod.event.OnOptInEvent;
 import ch.frily.yubot.service.activemod.event.OnOptOutEvent;
@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Set;
 
 @Slf4j
-public class ActivemodService extends Service {
+public class ActivemodService implements IService {
 
     private static ActivemodService instance;
 

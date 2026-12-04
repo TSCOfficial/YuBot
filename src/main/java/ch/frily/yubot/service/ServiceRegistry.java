@@ -25,6 +25,7 @@ import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.interactions.commands.build.CommandData;
 import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
 
+import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -36,7 +37,7 @@ import java.util.Set;
 public class ServiceRegistry {
 
     @Getter
-    private List<Service> services;
+    private final List<IService> services = new ArrayList<>();
 
     private static ServiceRegistry instance;
     public static ServiceRegistry getInstance() {
@@ -63,27 +64,20 @@ public class ServiceRegistry {
      * </p>
      */
     public void load() {
-        DynamicServiceRessourceLoader.getClasses("ch.frily.yubot.service", Service.class).forEach(service -> {
-            log.info("Service: " + service.getName());
+        DynamicServiceRessourceLoader.getClasses("ch.frily.yubot.service", IService.class).forEach(service -> {
+            try {
+                this.services.add((IService) service.getMethod("getInstance").invoke(null));
+                log.info("Registered service: " + service.getName());
+            } catch (NoSuchMethodException e) {
+                throw new RuntimeException("Could not register service '%s', must have an getInstance() Method: %s".formatted(service.getName(), e.getLocalizedMessage()));
+            } catch (IllegalAccessException | InvocationTargetException e) {
+                throw new RuntimeException("Could not register service'%s' getInstance() method could not be accessed: %s".formatted(service.getName(), e.getLocalizedMessage()));
+            }
         });
-
-        this.services = List.of(
-                TicketService.getInstance(),
-                WordChainGameService.getInstance(),
-                ActivemodService.getInstance(),
-                AbsenceService.getInstance(),
-                SessionStorageService.getInstance(),
-                ProfileService.getInstance(),
-                PostOfficeService.getInstance(),
-                EventReminderService.getInstance(),
-                ForumManagerService.getInstance()
-        );
-
 
         ArrayList<CommandData> commands = new ArrayList<>();
 
         this.services.forEach(feature -> {
-            log.info("Registering feature: " + feature.getClass().getSimpleName());
             List<SlashCommandData> slashcommands = SlashCommandRegistry.getInstance().registerCommands(feature.getSlashCommands());
             commands.addAll(slashcommands);
             List<SlashCommandData> slashcommandGroups = SlashCommandRegistry.getInstance().registerGroups(feature.getSlashCommandGroups());

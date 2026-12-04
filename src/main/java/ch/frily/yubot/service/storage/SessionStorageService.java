@@ -1,7 +1,7 @@
 package ch.frily.yubot.service.storage;
 
 import ch.frily.yubot.scheduler.IScheduler;
-import ch.frily.yubot.service.Service;
+import ch.frily.yubot.service.IService;
 import ch.frily.yubot.service.storage.schedule.CleanStorageScheduler;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
@@ -33,7 +33,7 @@ import java.util.List;
  * </p>
  */
 @Slf4j
-public class SessionStorageService extends Service {
+public class SessionStorageService implements IService {
 
     private static SessionStorageService instance;
 

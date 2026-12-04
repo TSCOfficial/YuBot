@@ -3,14 +3,14 @@ package ch.frily.yubot.service.eventtool;
 import ch.frily.yubot.database.IRepository;
 import ch.frily.yubot.interaction.command.ISlashCommandGroup;
 import ch.frily.yubot.scheduler.IScheduler;
+import ch.frily.yubot.service.IService;
 import ch.frily.yubot.service.eventtool.repository.EventReminderRepository;
 import ch.frily.yubot.service.eventtool.schedule.EventReminderScheduler;
-import ch.frily.yubot.service.Service;
 import ch.frily.yubot.service.eventtool.slashcommand.StageModCmdGroup;
 
 import java.util.List;
 
-public class EventReminderService extends Service {
+public class EventReminderService implements IService {
 
     private static EventReminderService instance;
     public static EventReminderService getInstance() {

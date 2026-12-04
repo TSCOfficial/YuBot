@@ -19,6 +19,10 @@ import java.util.List;
  * <p>
  *     This class is used to define a new feature and contains all connected elements such as slashcommands, modals, schedulers, ...
  * </p>
+ * <p>
+ *     <b>Registration info</b><br>
+ *     Services are getting registered automatically by {@link ServiceRegistry}. For this to work, each service that implements this Interface must have a (public static) <code>getInstance()</code> Method.
+ * </p>
  */
 public interface IService {
 

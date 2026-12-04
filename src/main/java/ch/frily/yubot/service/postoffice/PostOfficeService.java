@@ -6,7 +6,7 @@ import ch.frily.yubot.interaction.command.ISlashCommand;
 import ch.frily.yubot.interaction.command.ISlashCommandGroup;
 import ch.frily.yubot.interaction.modal.Modal;
 import ch.frily.yubot.scheduler.IScheduler;
-import ch.frily.yubot.service.Service;
+import ch.frily.yubot.service.IService;
 import ch.frily.yubot.service.postoffice.button.AddServeropenRoleBtn;
 import ch.frily.yubot.service.postoffice.button.DeleteMessageBtn;
 import ch.frily.yubot.service.postoffice.button.PaginationNavBtn;
@@ -22,7 +22,7 @@ import java.util.List;
 /**
  * The post-office is responsible for any smaller, server-wide tasks, that is used in multiple services.
  */
-public class PostOfficeService extends Service {
+public class PostOfficeService implements IService {
 
     private static PostOfficeService instance;
 

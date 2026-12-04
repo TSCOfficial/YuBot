@@ -5,7 +5,7 @@ import ch.frily.yubot.event.IEvent;
 import ch.frily.yubot.interaction.button.Button;
 import ch.frily.yubot.interaction.command.ISlashCommandGroup;
 import ch.frily.yubot.interaction.modal.Modal;
-import ch.frily.yubot.service.Service;
+import ch.frily.yubot.service.IService;
 import ch.frily.yubot.service.forummanager.button.*;
 import ch.frily.yubot.service.forummanager.event.InterestPostDeleteEvent;
 import ch.frily.yubot.service.forummanager.event.PreventSendMessageEvent;
@@ -24,7 +24,7 @@ import java.util.List;
  * @since v2.5.0
  * @author Aliz Rose Frily
  */
-public class ForumManagerService extends Service {
+public class ForumManagerService implements IService {
 
     private static ForumManagerService instance;
 
@@ -72,11 +72,6 @@ public class ForumManagerService extends Service {
                 new EditAndAcceptInterestModal(),
                 new DenySubmissionReasonModal()
         );
-    }
-
-    @Override
-    public List<IRepository> getRepositories() {
-        return super.getRepositories();
     }
 
     @Override

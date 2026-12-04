@@ -1,7 +1,7 @@
 package ch.frily.yubot.service.game;
 
 import ch.frily.yubot.event.IEvent;
-import ch.frily.yubot.service.Service;
+import ch.frily.yubot.service.IService;
 import ch.frily.yubot.service.game.event.WordInputEvent;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.entities.Member;
@@ -15,7 +15,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 @Slf4j
-public class WordChainGameService extends Service {
+public class WordChainGameService implements IService {
 
     private static WordChainGameService instance;
 
