@@ -1,5 +1,6 @@
 package ch.frily.yubot.service;
 
+import ch.frily.yubot.DynamicServiceRessourceLoader;
 import ch.frily.yubot.event.EventRegistry;
 import ch.frily.yubot.interaction.command.ISlashCommand;
 import ch.frily.yubot.service.absence.AbsenceService;
@@ -62,6 +63,9 @@ public class ServiceRegistry {
      * </p>
      */
     public void load() {
+        DynamicServiceRessourceLoader.getClasses("ch.frily.yubot.service", Service.class).forEach(service -> {
+            log.info("Service: " + service.getName());
+        });
 
         this.services = List.of(
                 TicketService.getInstance(),
