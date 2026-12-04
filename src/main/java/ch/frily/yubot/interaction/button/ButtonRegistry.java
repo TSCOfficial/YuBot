@@ -17,6 +17,13 @@ import java.util.Objects;
 @Slf4j
 public class ButtonRegistry {
 
+    /**
+     * The package name where the button resources are located.<br>
+     * ⚠️ Not using this as a package name will result in the buttons not being registered and therefore unavailable to use!
+     * @since v2.6.0
+     */
+    public static final String REGISTRY_PACKAGE_LOCATION = "button";
+
     private static ButtonRegistry instance;
 
     // id/url, Button

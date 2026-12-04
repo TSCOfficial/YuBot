@@ -13,6 +13,13 @@ import java.util.List;
 @Slf4j
 public class EventRegistry extends ListenerAdapter {
 
+    /**
+     * The package name where the event resources are located.<br>
+     * ⚠️ Not using this as a package name will result in the events not being registered and therefore unavailable to use!
+     * @since v2.6.0
+     */
+    public static final String REGISTRY_PACKAGE_LOCATION = "event";
+
     public static EventRegistry instance;
 
     private final List<IEvent<? extends Event>> events = new ArrayList<>();

@@ -10,6 +10,7 @@ import ch.frily.yubot.interaction.modal.Modal;
 import ch.frily.yubot.interaction.select.ISelect;
 import ch.frily.yubot.event.IEvent;
 import ch.frily.yubot.scheduler.IScheduler;
+import lombok.Getter;
 import net.dv8tion.jda.api.events.Event;
 
 import java.util.List;

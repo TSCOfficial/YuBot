@@ -40,7 +40,6 @@ public class DynamicServiceRessourceLoader {
 
         // remove classes that do not directly implement the given class type (inheritance)
         classes = classes.stream().filter(clazz -> {
-            log.info("class %s has interfaces %s and superclass %s".formatted(clazz.getName(), clazz.getInterfaces(), clazz.getSuperclass().getName()));
             return Arrays.stream(clazz.getInterfaces()).map(Class::getName).anyMatch(iName -> iName.equals(classType.getName())) ||
                     clazz.getSuperclass().getName().equals(classType.getName());
         }).collect(Collectors.toSet());

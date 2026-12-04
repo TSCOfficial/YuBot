@@ -20,6 +20,13 @@ import java.util.Objects;
 
 public class ContextMenuRegistry {
 
+    /**
+     * The package name where the contextmenu resources are located.<br>
+     * ⚠️ Not using this as a package name will result in the context menus not being registered and therefore unavailable to use!
+     * @since v2.6.0
+     */
+    public static final String REGISTRY_PACKAGE_LOCATION = "contextmenu";
+
     private static ContextMenuRegistry instance;
 
     private final Map<String, IContextMenu> contextMenus = new HashMap<>();

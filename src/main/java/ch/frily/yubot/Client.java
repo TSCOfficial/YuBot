@@ -68,7 +68,7 @@ public class Client {
             log.info("Application started successfully!");
 
             // Load actions
-            ServiceRegistry.getInstance().load();
+            ServiceRegistry.getInstance().register();
 
         } catch (Exception exception) {
             ExceptionHandler.handle(exception);

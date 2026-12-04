@@ -17,6 +17,15 @@ import java.util.*;
 @Slf4j
 public class SlashCommandRegistry {
 
+    /**
+     * The package name where the slashcommand resources are located.<br>
+     * ⚠️ Not using this as a package name will result in the slashcommands not being registered and therefore unavailable to use!
+     * @since v2.6.0
+     */
+    public static final String REGISTRY_PACKAGE_LOCATION = "slashcommand";
+
+
+
     private static SlashCommandRegistry instance;
 
     // name, SlashCommand

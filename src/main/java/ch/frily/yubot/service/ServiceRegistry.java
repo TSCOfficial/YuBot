@@ -2,16 +2,7 @@ package ch.frily.yubot.service;
 
 import ch.frily.yubot.DynamicServiceRessourceLoader;
 import ch.frily.yubot.event.EventRegistry;
-import ch.frily.yubot.interaction.command.ISlashCommand;
-import ch.frily.yubot.service.absence.AbsenceService;
-import ch.frily.yubot.service.activemod.ActivemodService;
-import ch.frily.yubot.service.eventtool.EventReminderService;
-import ch.frily.yubot.service.forummanager.ForumManagerService;
-import ch.frily.yubot.service.game.WordChainGameService;
-import ch.frily.yubot.service.postoffice.PostOfficeService;
-import ch.frily.yubot.service.profile.ProfileService;
-import ch.frily.yubot.service.storage.SessionStorageService;
-import ch.frily.yubot.service.ticket.TicketService;
+import ch.frily.yubot.interaction.button.Button;
 import ch.frily.yubot.interaction.button.ButtonRegistry;
 import ch.frily.yubot.interaction.command.SlashCommandRegistry;
 import ch.frily.yubot.interaction.contextmenu.ContextMenuRegistry;
@@ -35,6 +26,8 @@ import java.util.Set;
  */
 @Slf4j
 public class ServiceRegistry {
+
+    private static final String BASE_PACKAGE_DIRECTORY = "ch.frily.yubot.service";
 
     @Getter
     private final List<IService> services = new ArrayList<>();
@@ -63,11 +56,13 @@ public class ServiceRegistry {
      *     Each registered component is then handled in their according register.
      * </p>
      */
-    public void load() {
-        DynamicServiceRessourceLoader.getClasses("ch.frily.yubot.service", IService.class).forEach(service -> {
+    public void register() {
+        DynamicServiceRessourceLoader.getClasses(BASE_PACKAGE_DIRECTORY, IService.class).forEach(service -> {
             try {
                 this.services.add((IService) service.getMethod("getInstance").invoke(null));
-                log.info("Registered service: " + service.getName());
+                log.info("Registering service: " + service.getName());
+
+
             } catch (NoSuchMethodException e) {
                 throw new RuntimeException("Could not register service '%s', must have an getInstance() Method: %s".formatted(service.getName(), e.getLocalizedMessage()));
             } catch (IllegalAccessException | InvocationTargetException e) {
@@ -97,4 +92,38 @@ public class ServiceRegistry {
                 .addCommands(commands)
                 .queue();
     }
+
+    /**
+     * Register any ressource that the given services has to the appropriate registry
+     * @param service
+     */
+    private void registerServiceResources(IService service) {
+        String servicePackage = service.getClass().getPackageName();
+        log.info(servicePackage);
+
+    }
+
+    private void getButtonResources(String servicePackage) {
+        Set<Class<? extends Button>> buttonSet = DynamicServiceRessourceLoader.getClasses(BASE_PACKAGE_DIRECTORY + "." + servicePackage + "." + ButtonRegistry.REGISTRY_PACKAGE_LOCATION, Button.class);
+        List<Button> buttons = buttonSet.stream().map(btn -> {
+            try {
+                return (Button) btn.getConstructor().newInstance();
+            } catch (NoSuchMethodException | InstantiationException | IllegalAccessException | InvocationTargetException e) {
+                throw new RuntimeException(e.getLocalizedMessage());
+            }
+        }).toList();
+        ButtonRegistry.getInstance().register(buttons);
+    }
+
+//    private enum Registrator {
+//        BUTTON(ButtonRegistry.REGISTRY_PACKAGE_LOCATION, Button.class);
+//
+//        final String directory;
+//        final Class classType;
+//
+//        Registrator(String directory, Class classType) {
+//            this.directory = directory;
+//            this.classType = classType;
+//        }
+//    }
 }
