@@ -1,6 +1,10 @@
 package ch.frily.yubot.interaction.command;
 
+import ch.frily.yubot.DynamicServiceRessourceLoader;
 import ch.frily.yubot.exception.PermissionDeniedException;
+import ch.frily.yubot.interaction.button.Button;
+import ch.frily.yubot.interaction.button.ButtonRegistry;
+import ch.frily.yubot.service.ServiceRegistry;
 import ch.frily.yubot.util.Util;
 import javassist.NotFoundException;
 import lombok.extern.slf4j.Slf4j;
@@ -11,6 +15,7 @@ import net.dv8tion.jda.api.interactions.AutoCompleteQuery;
 import net.dv8tion.jda.api.interactions.commands.Command;
 import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
 
+import java.lang.reflect.InvocationTargetException;
 import java.sql.SQLException;
 import java.util.*;
 
@@ -46,6 +51,20 @@ public class SlashCommandRegistry {
             log.info("Registered slashcommand '{}'.", cmd.getName());
         });
         return commands.stream().map(ISlashCommand::build).toList();
+    }
+
+    public List<SlashCommandData> registerCommands(String servicePackage) {
+        Set<Class<? extends ISlashCommand>> cmdSet = DynamicServiceRessourceLoader.getClasses(servicePackage + "." + REGISTRY_PACKAGE_LOCATION, ISlashCommand.class);
+        List<SlashCommandData> commands = cmdSet.stream().map(cmd -> {
+            try {
+                log.info("dynamic ressource: registered command '{}'", cmd.getName());
+                return cmd.getConstructor().newInstance().build();
+            } catch (NoSuchMethodException | InstantiationException | IllegalAccessException |
+                     InvocationTargetException e) {
+                throw new RuntimeException(e.getLocalizedMessage());
+            }
+        }).toList();
+        return commands;
     }
 
     public List<SlashCommandData> registerGroups(List<ISlashCommandGroup> commandGroups) {

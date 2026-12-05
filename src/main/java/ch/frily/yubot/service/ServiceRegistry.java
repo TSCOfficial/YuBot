@@ -27,7 +27,7 @@ import java.util.Set;
 @Slf4j
 public class ServiceRegistry {
 
-    private static final String BASE_PACKAGE_DIRECTORY = "ch.frily.yubot.service";
+    public static final String BASE_PACKAGE_DIRECTORY = "ch.frily.yubot.service";
 
     @Getter
     private final List<IService> services = new ArrayList<>();
@@ -61,7 +61,7 @@ public class ServiceRegistry {
             try {
                 this.services.add((IService) service.getMethod("getInstance").invoke(null));
                 log.info("Registering service: " + service.getName());
-
+                SlashCommandRegistry.getInstance().registerCommands(service.getPackageName());
 
             } catch (NoSuchMethodException e) {
                 throw new RuntimeException("Could not register service '%s', must have an getInstance() Method: %s".formatted(service.getName(), e.getLocalizedMessage()));
