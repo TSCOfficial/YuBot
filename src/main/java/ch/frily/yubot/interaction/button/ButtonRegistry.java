@@ -1,18 +1,19 @@
 package ch.frily.yubot.interaction.button;
 
+import ch.frily.yubot.DynamicServiceRessourceLoader;
 import ch.frily.yubot.exception.PermissionDeniedException;
 import ch.frily.yubot.interaction.ArgumentComponent;
+import ch.frily.yubot.interaction.command.ISlashCommand;
 import ch.frily.yubot.util.Util;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.components.buttons.ButtonStyle;
 import net.dv8tion.jda.api.entities.IMentionable;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
+import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
 
+import java.lang.reflect.InvocationTargetException;
 import java.sql.SQLException;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 
 @Slf4j
 public class ButtonRegistry {
@@ -36,15 +37,26 @@ public class ButtonRegistry {
         return instance;
     }
 
-    public void register(List<Button> buttons) {
-        buttons.forEach(button -> {
-            String idOrUrl = button.getId();
-            if (button.getStyle() == ButtonStyle.LINK && !button.getUrl().isBlank()) {
-                idOrUrl = button.getUrl();
+    /**
+     * Register buttons for the given service
+     * @param servicePackage the package path where the service is located (e.g.: <code>ch.frily.yubot.service.ticket</code>)
+     * @since v2.6.0
+     */
+    public void register(String servicePackage) {
+        Set<Class<? extends Button>> buttons = DynamicServiceRessourceLoader.getClasses(servicePackage + "." + REGISTRY_PACKAGE_LOCATION, Button.class);
+        buttons.forEach(cmdClass -> {
+            try {
+                Button button = cmdClass.getConstructor().newInstance();
+                String idOrUrl = button.getId();
+                if (button.getStyle() == ButtonStyle.LINK && !button.getUrl().isBlank()) {
+                    idOrUrl = button.getUrl();
+                }
+                this.buttons.put(idOrUrl, button);
+                log.info("Registered button '{}'", button.getClass().getSimpleName());
+            } catch (NoSuchMethodException | InstantiationException | IllegalAccessException |
+                     InvocationTargetException e) {
+                throw new RuntimeException(e.getLocalizedMessage());
             }
-            this.buttons.put(idOrUrl, button);
-
-            log.info("Registered button '{}'", button.getClass().getSimpleName());
         });
     }
 

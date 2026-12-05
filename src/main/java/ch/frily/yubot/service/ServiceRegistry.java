@@ -65,6 +65,7 @@ public class ServiceRegistry {
                 log.info("Registering service: " + service.getName());
                 commands.addAll(SlashCommandRegistry.getInstance().registerCommands(service.getPackageName()));
                 commands.addAll(SlashCommandRegistry.getInstance().registerGroups(service.getPackageName()));
+                ButtonRegistry.getInstance().register(service.getPackageName());
             } catch (NoSuchMethodException e) {
                 throw new RuntimeException("Could not register service '%s', must have an getInstance() Method: %s".formatted(service.getName(), e.getLocalizedMessage()));
             } catch (IllegalAccessException | InvocationTargetException e) {
@@ -73,7 +74,6 @@ public class ServiceRegistry {
         });
 
         this.services.forEach(feature -> {
-            ButtonRegistry.getInstance().register(feature.getButtons());
             ModalRegistry.getInstance().register(feature.getModals());
             SelectRegistry.getInstance().register(feature.getSelects());
             SchedulerRegistry.getInstance().register(feature.getSchedulers());
@@ -95,18 +95,6 @@ public class ServiceRegistry {
         String servicePackage = service.getClass().getPackageName();
         log.info(servicePackage);
 
-    }
-
-    private void getButtonResources(String servicePackage) {
-        Set<Class<? extends Button>> buttonSet = DynamicServiceRessourceLoader.getClasses(BASE_PACKAGE_DIRECTORY + "." + servicePackage + "." + ButtonRegistry.REGISTRY_PACKAGE_LOCATION, Button.class);
-        List<Button> buttons = buttonSet.stream().map(btn -> {
-            try {
-                return (Button) btn.getConstructor().newInstance();
-            } catch (NoSuchMethodException | InstantiationException | IllegalAccessException | InvocationTargetException e) {
-                throw new RuntimeException(e.getLocalizedMessage());
-            }
-        }).toList();
-        ButtonRegistry.getInstance().register(buttons);
     }
 
 //    private enum Registrator {
