@@ -35,7 +35,7 @@ public class SlashCommandRegistry {
 
     // name, SlashCommand
     private final Map<String, ISlashCommand> commands = new HashMap<>();
-    // group-subname, Slashcommand
+    // group-subname, SlashCommand (, SlashSubCommand)
     private final Map<String, ISlashSubcommand> subcommands = new HashMap<>();
 
     public static SlashCommandRegistry getInstance() {
@@ -45,20 +45,20 @@ public class SlashCommandRegistry {
         return instance;
     }
 
-    public List<SlashCommandData> registerCommands(List<ISlashCommand> commands) {
-        commands.forEach(cmd -> {
-            this.commands.put(cmd.getName(), cmd);
-            log.info("Registered slashcommand '{}'.", cmd.getName());
-        });
-        return commands.stream().map(ISlashCommand::build).toList();
-    }
-
+    /**
+     * Register slashcommands (one level, without any subcommands) from a given service
+     * @param servicePackage the package path where the service is located (e.g.: <code>ch.frily.yubot.service.ticket</code>)
+     * @return a list of slashcommands
+     * @since v2.6.0
+     */
     public List<SlashCommandData> registerCommands(String servicePackage) {
         Set<Class<? extends ISlashCommand>> cmdSet = DynamicServiceRessourceLoader.getClasses(servicePackage + "." + REGISTRY_PACKAGE_LOCATION, ISlashCommand.class);
-        List<SlashCommandData> commands = cmdSet.stream().map(cmd -> {
+        List<SlashCommandData> commands = cmdSet.stream().map(cmdClass -> {
             try {
-                log.info("dynamic ressource: registered command '{}'", cmd.getName());
-                return cmd.getConstructor().newInstance().build();
+                ISlashCommand cmd = cmdClass.getConstructor().newInstance();
+                this.commands.put(cmd.getName(), cmd);
+                log.info("Registered slashcommand '{}'", cmd.getName());
+                return cmd.build();
             } catch (NoSuchMethodException | InstantiationException | IllegalAccessException |
                      InvocationTargetException e) {
                 throw new RuntimeException(e.getLocalizedMessage());
@@ -67,24 +67,40 @@ public class SlashCommandRegistry {
         return commands;
     }
 
-    public List<SlashCommandData> registerGroups(List<ISlashCommandGroup> commandGroups) {
-        commandGroups.forEach(group -> {
-            List<String> registeredCmdNames = group.getSubcommands().stream().map(cmd -> {
-                if (cmd.getSubcommands().isEmpty()) {
-                    subcommands.put(group.getName() + " " + cmd.getName(), cmd);
-                    return "'" + cmd.getName() + "'";
-                } else {
-                    List<String> registeredSubcmdNames = cmd.getSubcommands().stream().map(subcmd -> {
-                        subcommands.put(group.getName() + " " + cmd.getName() + " " + subcmd.getName(), subcmd);
-                        return "'" + subcmd.getName() + "'";
-                    }).toList();
-                    return "'" + cmd.getName() + "' [with subcommands " + String.join(", ", registeredSubcmdNames) + "]";
-                }
+    /**
+     * Register slashcommand-groups (two & three levels), from a given service
+     * @param servicePackage he package path where the service is located (e.g.: <code>ch.frily.yubot.service.ticket</code>)
+     * @return a list of slashcommands
+     * @since v2.6.0
+     */
+    public List<SlashCommandData> registerGroups(String servicePackage) {
+        Set<Class<? extends ISlashCommandGroup>> cmdSet = DynamicServiceRessourceLoader.getClasses(servicePackage + "." + REGISTRY_PACKAGE_LOCATION, ISlashCommandGroup.class);
+        List<SlashCommandData> commandGroups = cmdSet.stream().map(cmdGroupClass -> {
+            try {
+                ISlashCommandGroup cmdGroup = cmdGroupClass.getConstructor().newInstance();
 
-            }).toList();
-            log.info("Registered slashcommand-group '{}' with subcommands {}.", group.getName(), String.join(", ", registeredCmdNames));
-        });
-        return commandGroups.stream().map(ISlashCommandGroup::build).toList();
+                List<String> registeredCmdNames = cmdGroup.getSubcommands().stream().map(cmd -> {
+                    if (cmd.getSubcommands().isEmpty()) {
+                        subcommands.put(cmdGroup.getName() + " " + cmd.getName(), cmd);
+                        return "'" + cmd.getName() + "'";
+                    } else {
+                        List<String> registeredSubcmdNames = cmd.getSubcommands().stream().map(subcmd -> {
+                            subcommands.put(cmdGroup.getName() + " " + cmd.getName() + " " + subcmd.getName(), subcmd);
+                            return "'" + subcmd.getName() + "'";
+                        }).toList();
+                        return "'" + cmd.getName() + "' [with subcommands " + String.join(", ", registeredSubcmdNames) + "]";
+                    }
+
+                }).toList();
+
+                log.info("Registered slashcommand '{}' with subcommands {}", cmdGroup.getName(), String.join(", ", registeredCmdNames));
+                return cmdGroup.build();
+            } catch (NoSuchMethodException | InstantiationException | IllegalAccessException |
+                     InvocationTargetException e) {
+                throw new RuntimeException(e.getLocalizedMessage());
+            }
+        }).toList();
+        return commandGroups;
     }
 
     /**

@@ -57,12 +57,14 @@ public class ServiceRegistry {
      * </p>
      */
     public void register() {
+        ArrayList<CommandData> commands = new ArrayList<>();
+
         DynamicServiceRessourceLoader.getClasses(BASE_PACKAGE_DIRECTORY, IService.class).forEach(service -> {
             try {
                 this.services.add((IService) service.getMethod("getInstance").invoke(null));
                 log.info("Registering service: " + service.getName());
-                SlashCommandRegistry.getInstance().registerCommands(service.getPackageName());
-
+                commands.addAll(SlashCommandRegistry.getInstance().registerCommands(service.getPackageName()));
+                commands.addAll(SlashCommandRegistry.getInstance().registerGroups(service.getPackageName()));
             } catch (NoSuchMethodException e) {
                 throw new RuntimeException("Could not register service '%s', must have an getInstance() Method: %s".formatted(service.getName(), e.getLocalizedMessage()));
             } catch (IllegalAccessException | InvocationTargetException e) {
@@ -70,15 +72,7 @@ public class ServiceRegistry {
             }
         });
 
-        ArrayList<CommandData> commands = new ArrayList<>();
-
         this.services.forEach(feature -> {
-            List<SlashCommandData> slashcommands = SlashCommandRegistry.getInstance().registerCommands(feature.getSlashCommands());
-            commands.addAll(slashcommands);
-            List<SlashCommandData> slashcommandGroups = SlashCommandRegistry.getInstance().registerGroups(feature.getSlashCommandGroups());
-            commands.addAll(slashcommandGroups);
-            List<CommandData> ctxMenus = ContextMenuRegistry.getInstance().register(feature.getContextMenus());
-            commands.addAll(ctxMenus);
             ButtonRegistry.getInstance().register(feature.getButtons());
             ModalRegistry.getInstance().register(feature.getModals());
             SelectRegistry.getInstance().register(feature.getSelects());
