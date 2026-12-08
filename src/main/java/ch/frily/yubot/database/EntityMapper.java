@@ -71,12 +71,12 @@ public final class EntityMapper {
                     try {
                         field.set(entity, value);
                     } catch (Exception e) {
-                        throw new InvalidStateException("Field mapping failed for " + field.getName(), e.getLocalizedMessage());
+                        throw new InvalidStateException("Field mapping failed for %s: %s".formatted(field.getName(), e.getLocalizedMessage()));
                     }
                 } catch (IllegalAccessException | InvocationTargetException e) {
-                    throw new InvalidStateException("Cannot set field " + field.getName(), e.getMessage());
+                    throw new InvalidStateException("Cannot set field %s: %s".formatted(field.getName(), e.getLocalizedMessage()));
                 } catch (NoSuchMethodException e) {
-                    throw new InvalidStateException("Cannot find customMapping method for field " + field.getName(), e.getLocalizedMessage());
+                    throw new InvalidStateException("Cannot find customMapping method for field %s: %s".formatted(field.getName(), e.getLocalizedMessage()));
                 }
             }
             entities.add(entity);

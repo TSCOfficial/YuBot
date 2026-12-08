@@ -51,7 +51,7 @@ public class MessageManager {
                 ephemeralMessage.getMessage().delete().queue();
             });
         } catch (Exception e) {
-            throw new RuntimeException(e.getLocalizedMessage());
+            log.info(e.getLocalizedMessage());
         }
     }
 }

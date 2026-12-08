@@ -45,7 +45,9 @@ public class EphemeralMessage implements IEntity {
                 if (Objects.isNull(channel)) {
                     throw new InvalidStateException("Can not fetch message from an unset channel");
                 }
-                return channel.retrieveMessageById(value.toString()).complete(); // this fails
+                Message message = channel.retrieveMessageById(value.toString()).complete();
+                log.info(String.valueOf(message));
+                return message;
             }
             default -> {
                 throw new InvalidStateException(String.format("Could not resolve customMapper for field: %s", field.getName()));
