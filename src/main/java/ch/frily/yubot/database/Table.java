@@ -19,7 +19,8 @@ public enum Table {
     PROFILE("profile", "profile", ProfileColumn.class),
     PROFILE_MESSAGE("profile_message", "profile", ProfileMessageColumn.class),
     EVENT_REMINDER("event_reminder", "public", EventReminderColumn.class),
-    SPECIAL_INTEREST("special_interest", "forum", SpecialInterestColumn.class);
+    SPECIAL_INTEREST("special_interest", "forum", SpecialInterestColumn.class),
+    EPHEMERAL_MESSAGE("ephemeral_message", "public", EphemeralMessageColumn.class);
 
     @NotNull
     private final String table;
@@ -209,6 +210,17 @@ public enum Table {
         NOTIFY_OP("notify_op"),
         MODERATOR_ID("moderator_id"),
         DENY_REASON("deny_reason");
+        private final String column;
+    }
+
+    // EPHEMERAL MESSAGE
+    @Getter
+    @RequiredArgsConstructor
+    public enum EphemeralMessageColumn implements Column {
+        ID("ID"),
+        MESSAGE_ID("message_id"),
+        CHANNEL_ID("channel_id"),
+        DELETE_AT("delete_at");
         private final String column;
     }
 }

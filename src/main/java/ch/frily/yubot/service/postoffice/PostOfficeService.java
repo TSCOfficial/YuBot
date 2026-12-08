@@ -12,6 +12,8 @@ import ch.frily.yubot.service.postoffice.button.DeleteMessageBtn;
 import ch.frily.yubot.service.postoffice.button.PaginationNavBtn;
 import ch.frily.yubot.service.postoffice.modal.EditMessageModal;
 import ch.frily.yubot.service.postoffice.repository.DynamicMessageRepository;
+import ch.frily.yubot.service.postoffice.repository.EphemeralMessageRepository;
+import ch.frily.yubot.service.postoffice.schedule.MessageDeletionSchedule;
 import ch.frily.yubot.service.postoffice.schedule.StatusOverwriteSchedule;
 import ch.frily.yubot.service.postoffice.slashcommand.*;
 import lombok.Getter;
@@ -78,7 +80,8 @@ public class PostOfficeService extends Service {
     @Override
     public List<IScheduler> getSchedulers() {
         return List.of(
-                StatusOverwriteSchedule.getInstance()
+                StatusOverwriteSchedule.getInstance(),
+                MessageDeletionSchedule.getInstance()
         );
     }
 

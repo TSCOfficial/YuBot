@@ -1,9 +1,11 @@
 package ch.frily.yubot.service.postoffice.slashcommand;
 
 import ch.frily.yubot.interaction.command.ISlashCommand;
+import ch.frily.yubot.message.MessageManager;
 import ch.frily.yubot.service.forummanager.entity.SpecialInterest;
 import ch.frily.yubot.service.forummanager.repository.SpecialInterestRepository;
 import ch.frily.yubot.service.postoffice.message.TestMessage;
+import ch.frily.yubot.service.postoffice.repository.EphemeralMessageRepository;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.components.mediagallery.MediaGallery;
@@ -40,7 +42,13 @@ public class SystestCmd implements ISlashCommand {
     public void execute(@NonNull SlashCommandInteractionEvent event) throws SQLException, ClassNotFoundException {
 //        event.reply("no content").queue();
 
-        MessageCreateData msg = new TestMessage().build().asCreate();
-        event.reply(msg).setEphemeral(true).queue();
+        TestMessage msg = new TestMessage();
+        event.reply(msg.build().asCreate()).queue(hook -> {
+            try {
+                MessageManager.getInstance().registerEphemeralMessage(msg, hook.getCallbackResponse().getMessage());
+            } catch (SQLException e) {
+                throw new RuntimeException(e);
+            }
+        });
     }
 }

@@ -73,9 +73,9 @@ public final class EntityMapper {
                     } catch (Exception e) {
                         throw new InvalidStateException("Field mapping failed for " + field.getName(), e.getLocalizedMessage());
                     }
-                } catch (IllegalAccessException e) {
+                } catch (IllegalAccessException | InvocationTargetException e) {
                     throw new InvalidStateException("Cannot set field " + field.getName(), e.getMessage());
-                } catch (NoSuchMethodException | InvocationTargetException e) {
+                } catch (NoSuchMethodException e) {
                     throw new InvalidStateException("Cannot find customMapping method for field " + field.getName(), e.getLocalizedMessage());
                 }
             }

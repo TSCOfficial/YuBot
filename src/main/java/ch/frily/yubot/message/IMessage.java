@@ -1,11 +1,15 @@
 package ch.frily.yubot.message;
 
+import ch.frily.yubot.util.Util;
 import net.dv8tion.jda.api.components.MessageTopLevelComponent;
 import net.dv8tion.jda.api.components.MessageTopLevelComponentUnion;
+import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.utils.messages.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Message interface to build messages more easily
@@ -66,12 +70,26 @@ public interface IMessage {
     default BuiltMessageData build() {
         MessageCreateBuilder messageBuilder = new MessageCreateBuilder();
 
+        String deleteInNotice = null;
+        if (deleteIn() > 0) {
+            long formattedTime = Util.toEpochSeconds(LocalDateTime.now().plusMinutes(deleteIn()));
+            deleteInNotice = "\n-# Nachricht wird in <t:%s:R> gelöscht.".formatted(formattedTime);
+        }
+
         if (!content().isBlank()) {
             messageBuilder.addContent(content());
+
+            if (Objects.nonNull(deleteInNotice)) {
+                messageBuilder.addContent(deleteInNotice);
+            }
         }
         if (!components().isEmpty()) {
             messageBuilder.addComponents(components());
             messageBuilder.useComponentsV2(true);
+
+            if (Objects.nonNull(deleteInNotice)) {
+                messageBuilder.addComponents(TextDisplay.of(deleteInNotice));
+            }
         }
         return new BuiltMessageData(messageBuilder.build());
     }

@@ -31,7 +31,7 @@ public interface IEntity {
      * </p>
      * <p>
      *     <b>🔗 Field dependencies</b><br>
-     *     For field that depend on others, such as a {@link net.dv8tion.jda.api.entities.Message} depends on {@link net.dv8tion.jda.api.entities.channel.middleman.MessageChannel}, must be placed after their depending field. So that the message can retrieve itself from the (already set) channel.
+     *     For field that depend on others, such as a {@link net.dv8tion.jda.api.entities.Message} depends on {@link net.dv8tion.jda.api.entities.channel.middleman.MessageChannel}, must be placed AFTER their depending field. So that the message can retrieve itself from the (already set) channel.
      * </p>
      * @param field the field to map
      * @param value the raw value to map into the field

@@ -33,6 +33,6 @@ public class TestMessage implements IMessage {
 
     @Override
     public int deleteIn() {
-        return IMessage.super.deleteIn();
+        return 1;
     }
 }
