@@ -29,13 +29,27 @@ public class MessageManager {
 
     /**
      * Register a new ephemeral message
-     * @param messageStructure the defined structure of the messages, that implements {@link IMessage}
+     * <p>
+     *     To register an ephemeral Message, use the {@link DynamicMessage} implementation and send it.
+     *     Then execute this method using the callback ({@link Message} or {@link net.dv8tion.jda.api.interactions.InteractionHook})<br>
+     *     <pre><code>
+     *         MyMessage message = new MyMessage();
+     *         event.reply(message.build().asCreate()).queue(hook -> {
+     *             registerEphemeralMessage(message, hook.getCallbackResponse().getMessage());
+     *         }
+     *     </code></pre>
+     * </p>
+     * @param messageStructure the defined structure of the messages, that implements {@link DynamicMessage}
      * @param originalMessage the original discord message.
      *                        This can be retrieved from a {@link net.dv8tion.jda.api.interactions.InteractionHook} using <code>.getCallbackResponse().getMessage()</code>
      */
-    public void registerEphemeralMessage(IMessage messageStructure, Message originalMessage) throws SQLException {
-        EphemeralMessageRepository.createEphemeralMessage(messageStructure, originalMessage);
-        originalMessage.delete().queueAfter(messageStructure.deleteIn(), TimeUnit.MINUTES); // schedules the deletion for the current session
+    public void registerEphemeralMessage(DynamicMessage messageStructure, Message originalMessage) {
+        try {
+            EphemeralMessageRepository.createEphemeralMessage(messageStructure, originalMessage);
+            originalMessage.delete().queueAfter(messageStructure.deleteIn(), TimeUnit.MINUTES); // schedules the deletion for the current session
+        } catch (SQLException e) {
+            log.info("Could not register ephemeral message '{}'", messageStructure.getId());
+        }
     }
 
     /**

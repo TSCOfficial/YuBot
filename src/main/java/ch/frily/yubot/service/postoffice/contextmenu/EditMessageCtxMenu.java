@@ -1,7 +1,7 @@
 package ch.frily.yubot.service.postoffice.contextmenu;
 
 import ch.frily.yubot.Client;
-import ch.frily.yubot.service.postoffice.modal.EditMessageModal;
+import ch.frily.yubot.service.postoffice.modal.SendEditMessageModal;
 import ch.frily.yubot.service.profile.repository.ProfileMessageRepository;
 import ch.frily.yubot.exception.InvalidStateException;
 import ch.frily.yubot.exception.PermissionDeniedException;
@@ -33,7 +33,7 @@ public class EditMessageCtxMenu implements IMessageContextMenu {
         if (event.getTarget().getAuthor().getId().equals(Client.getInstance().getClient().getSelfUser().getId())) {
             if (Util.isAdministrator(event.getMember())) {
                 // Handle bot messages
-                EditMessageModal modal = new EditMessageModal();
+                SendEditMessageModal modal = new SendEditMessageModal();
                 modal.setMessage(event.getTarget());
                 modal.addArgument("msgId", event.getTarget().getId());
                 event.replyModal(modal.build()).queue();

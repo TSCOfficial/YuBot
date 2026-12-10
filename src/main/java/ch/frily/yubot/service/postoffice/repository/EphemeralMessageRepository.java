@@ -3,7 +3,7 @@ package ch.frily.yubot.service.postoffice.repository;
 import ch.frily.yubot.database.DatabaseQuery;
 import ch.frily.yubot.database.EntityMapper;
 import ch.frily.yubot.database.Table;
-import ch.frily.yubot.message.IMessage;
+import ch.frily.yubot.message.DynamicMessage;
 import ch.frily.yubot.service.postoffice.entity.EphemeralMessage;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.entities.Message;
@@ -29,7 +29,7 @@ public class EphemeralMessageRepository {
         return EntityMapper.build(rs, EphemeralMessage.class);
     }
 
-    public static void createEphemeralMessage(IMessage messageStructure, Message originalMessage) throws SQLException {
+    public static void createEphemeralMessage(DynamicMessage messageStructure, Message originalMessage) throws SQLException {
         DatabaseQuery query = new DatabaseQuery(Table.EPHEMERAL_MESSAGE);
         query.insert(Table.EphemeralMessageColumn.ID, messageStructure.getId());
         query.insert(Table.EphemeralMessageColumn.MESSAGE_ID, originalMessage.getId());

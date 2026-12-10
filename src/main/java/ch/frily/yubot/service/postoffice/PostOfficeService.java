@@ -10,9 +10,8 @@ import ch.frily.yubot.service.Service;
 import ch.frily.yubot.service.postoffice.button.AddServeropenRoleBtn;
 import ch.frily.yubot.service.postoffice.button.DeleteMessageBtn;
 import ch.frily.yubot.service.postoffice.button.PaginationNavBtn;
-import ch.frily.yubot.service.postoffice.modal.EditMessageModal;
+import ch.frily.yubot.service.postoffice.modal.SendEditMessageModal;
 import ch.frily.yubot.service.postoffice.repository.DynamicMessageRepository;
-import ch.frily.yubot.service.postoffice.repository.EphemeralMessageRepository;
 import ch.frily.yubot.service.postoffice.schedule.MessageDeletionSchedule;
 import ch.frily.yubot.service.postoffice.schedule.StatusOverwriteSchedule;
 import ch.frily.yubot.service.postoffice.slashcommand.*;
@@ -95,7 +94,7 @@ public class PostOfficeService extends Service {
     @Override
     public List<Modal> getModals() {
         return List.of(
-                new EditMessageModal()
+                new SendEditMessageModal()
         );
     }
 }

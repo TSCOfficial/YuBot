@@ -1,32 +1,24 @@
 package ch.frily.yubot.service.postoffice.modal;
 
-import ch.frily.yubot.EnvKey;
 import ch.frily.yubot.container.ContainerContext;
 import ch.frily.yubot.container.StaticContainerRegistry;
 import ch.frily.yubot.embed.StaticEmbedRegistry;
 import ch.frily.yubot.exception.ExceptionHandler;
 import ch.frily.yubot.exception.InvalidStateException;
 import ch.frily.yubot.interaction.modal.Modal;
-import ch.frily.yubot.service.storage.SessionStorageService;
+import ch.frily.yubot.message.MessageManager;
+import ch.frily.yubot.service.postoffice.message.SayMessage;
+import ch.frily.yubot.util.Util;
 import lombok.Setter;
 import net.dv8tion.jda.api.components.ModalTopLevelComponent;
-import net.dv8tion.jda.api.components.attachmentupload.AttachmentUpload;
 import net.dv8tion.jda.api.components.label.Label;
 import net.dv8tion.jda.api.components.selections.StringSelectMenu;
 import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
 import net.dv8tion.jda.api.components.textinput.TextInput;
 import net.dv8tion.jda.api.components.textinput.TextInputStyle;
-import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Message;
-import net.dv8tion.jda.api.entities.channel.concrete.ForumChannel;
-import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
-import net.dv8tion.jda.api.entities.channel.middleman.GuildChannel;
-import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.ModalInteractionEvent;
-import net.dv8tion.jda.api.interactions.callbacks.IReplyCallback;
 import net.dv8tion.jda.api.interactions.modals.ModalMapping;
-import net.dv8tion.jda.api.utils.FileUpload;
-import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
 import net.dv8tion.jda.api.utils.messages.MessageCreateData;
 import net.dv8tion.jda.api.utils.messages.MessageEditBuilder;
 import net.dv8tion.jda.api.utils.messages.MessageEditData;
@@ -37,6 +29,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -44,7 +37,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * @since v2.5.0
  * @author Aliz Rose Frily
  */
-public class EditMessageModal extends Modal {
+public class SendEditMessageModal extends Modal {
 
     @Setter
     private Message message;
@@ -56,7 +49,10 @@ public class EditMessageModal extends Modal {
 
     @Override
     public String getTitle() {
-        return "Nachricht bearbeiten";
+        if (message != null) {
+            return "Nachricht bearbeiten";
+        }
+        return "Nachricht senden";
     }
 
     @Override
@@ -92,6 +88,10 @@ public class EditMessageModal extends Modal {
             });
         }
 
+        TextInput.Builder deleteInInput = TextInput.create("delete-after", TextInputStyle.SHORT);
+        deleteInInput.setPlaceholder("0");
+        deleteInInput.setMaxLength(4);
+
         List<ModalTopLevelComponent> modalChildren = new ArrayList<>();
         modalChildren.add(TextDisplay.of(modalDescription));
         if (!message.isUsingComponentsV2()) {
@@ -103,6 +103,11 @@ public class EditMessageModal extends Modal {
         modalChildren.add(Label.of(
                 containerEmbedLabel,
                 containerEmbedSelect.build()
+        ));
+        modalChildren.add(Label.of(
+                "Löschen nach...",
+                "Nachricht nach x Minuten löschen. *Gib nur die Nummer ein, nach welchen Minuten gelöscht werden soll.",
+                deleteInInput.build()
         ));
 
         return modalChildren;
@@ -136,34 +141,56 @@ public class EditMessageModal extends Modal {
 
     @Override
     public void execute(@NonNull ModalInteractionEvent event) throws SQLException, NullPointerException {
-        String messageId = getArgument(event.getCustomId(), "msgId");
-
+        event.deferReply(true).queue();
         ModalMapping messageMapping = event.getValue("message");
-        ModalMapping containerEmbeds = event.getValue("container-embed-select");
+        ModalMapping containerEmbedMapping = event.getValue("container-embed-select");
+        ModalMapping deleteAfterMapping = event.getValue("delete-after");
+        int deleteAfter = Integer.parseInt(deleteAfterMapping.getAsString());
 
         String newMessageString = Objects.nonNull(messageMapping) ? messageMapping.getAsString() : null;
-        String containerEmbedName = !containerEmbeds.getAsStringList().isEmpty() ? containerEmbeds.getAsStringList().getFirst() : null;
+        String containerEmbedName = !containerEmbedMapping.getAsStringList().isEmpty() ? containerEmbedMapping.getAsStringList().getFirst() : null;
 
-        event.deferReply(true).queue();
-        event.getChannel().retrieveMessageById(messageId).queue(
-                originalMessage -> {
-                    try {
-                        MessageEditData newMessageData = buildMessage(event, newMessageString, containerEmbedName);
-                        originalMessage.editMessage(newMessageData).queue(
-                                updatedMessage -> {
-                                    event.getHook().editOriginalFormat("✅ %s wurde erfolgreich aktualisiert", updatedMessage.getJumpUrl()).queue();
-                                },
-                                exception -> {
-                                    ExceptionHandler.handle(exception, event);
-                                }
-                        );
-                    } catch (Exception exception) {
+        try {
+            // edit message
+            String messageId = getArgument(event.getCustomId(), "msgId");
+
+            event.getChannel().retrieveMessageById(messageId).queue(
+                    originalMessage -> {
+                        try {
+                            MessageEditData newMessageData = buildMessage(event, newMessageString, containerEmbedName);
+                            originalMessage.editMessage(newMessageData).queue(
+                                    updatedMessage -> {
+                                        event.getHook().editOriginalFormat("✅ %s wurde erfolgreich aktualisiert", updatedMessage.getJumpUrl()).queue();
+                                    },
+                                    exception -> {
+                                        ExceptionHandler.handle(exception, event);
+                                    }
+                            );
+                        } catch (Exception exception) {
+                            ExceptionHandler.handle(exception, event);
+                        }
+                    },
+                    exception -> {
                         ExceptionHandler.handle(exception, event);
-                    }
-                },
-                exception -> {
-                    ExceptionHandler.handle(exception, event);
-                });
+                    });
+        } catch (InvalidStateException _) {
+            // send new message
+            SayMessage message = new SayMessage();
+            message.
+            MessageEditData editMessage = buildMessage(event, newMessageString, containerEmbedName);
+            MessageCreateData sayMessage = MessageCreateData.fromEditData(editMessage);
+
+            event.getChannel().sendMessage(sayMessage).queue(message -> {
+                MessageManager.getInstance().registerEphemeralMessage(sayMessage, message);
+                String deleteAfterInfo = "";
+                if (deleteAfter > 0) {
+                    message.delete().queueAfter(deleteAfter, TimeUnit.SECONDS);
+                    deleteAfterInfo = String.format(" und wird in %s gelöscht.", Util.calcDurationSeconds(deleteAfter));
+                }
+                event.reply(String.format("✅ Die Nachricht wurde erfolgreich gesendet%s", deleteAfterInfo.isBlank() ? "." : deleteAfterInfo)).setEphemeral(true).queue();
+            });
+        }
+
 
 
     }
