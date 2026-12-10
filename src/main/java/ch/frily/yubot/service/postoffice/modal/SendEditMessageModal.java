@@ -6,6 +6,7 @@ import ch.frily.yubot.embed.StaticEmbedRegistry;
 import ch.frily.yubot.exception.ExceptionHandler;
 import ch.frily.yubot.exception.InvalidStateException;
 import ch.frily.yubot.interaction.modal.Modal;
+import ch.frily.yubot.message.DynamicMessage;
 import ch.frily.yubot.message.MessageManager;
 import ch.frily.yubot.service.postoffice.message.SayMessage;
 import ch.frily.yubot.util.Util;
@@ -19,6 +20,7 @@ import net.dv8tion.jda.api.components.textinput.TextInputStyle;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.events.interaction.ModalInteractionEvent;
 import net.dv8tion.jda.api.interactions.modals.ModalMapping;
+import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
 import net.dv8tion.jda.api.utils.messages.MessageCreateData;
 import net.dv8tion.jda.api.utils.messages.MessageEditBuilder;
 import net.dv8tion.jda.api.utils.messages.MessageEditData;
@@ -57,31 +59,45 @@ public class SendEditMessageModal extends Modal {
 
     @Override
     public List<ModalTopLevelComponent> getComponents() throws SQLException {
-        String modalDescription = message.isUsingComponentsV2() ? """
+        String modalDescription;
+        if (Objects.nonNull(message)) {
+            modalDescription = message.isUsingComponentsV2() ? """
                 Überschreibe die Nachricht mit einem Container.
                 -# Die Nachricht verwendet das ComponentsV2-Format, du kannst also ein container auswählen, aber kein Text definieren.
                 """ : """
                 Überschreibe die Nachricht mit einer TextNachricht und/oder einer Einbettung.
                 -# Die Nachricht verwendet das standard MessageV1-Format, du kannst also die Nachricht und Einbettung bearbeiten/überschreiben.
                 """;
+        } else {
+            modalDescription = """
+                    Formuliere eine Nachricht.
+                    Du kannst entweder Text mit/ohne Einbettungen senden, oder Container.
+                    """;
+        }
 
         TextInput.Builder messageContent = TextInput.create("message", TextInputStyle.PARAGRAPH);
         messageContent.setRequiredRange(10, Message.MAX_CONTENT_LENGTH);
         messageContent.setRequired(false);
         messageContent.setPlaceholder("Nachricht eingeben...");
-        if (!message.getContentRaw().isBlank()) {
+        if (Objects.nonNull(message) && !message.getContentRaw().isBlank()) {
             messageContent.setValue(message.getContentRaw());
         }
 
-        String containerEmbedLabel = message.isUsingComponentsV2() ? "Container" : "Embed";
+        String containerEmbedLabel;
+        if (Objects.nonNull(message)) {
+            containerEmbedLabel = message.isUsingComponentsV2() ? "Container" : "Embed";
+        } else {
+            containerEmbedLabel = "Container / Embed";
+        }
         StringSelectMenu.Builder containerEmbedSelect = StringSelectMenu.create("container-embed-select");
         containerEmbedSelect.setRequired(false);
-        if (message.isUsingComponentsV2()) {
+        if (Objects.isNull(message) || message.isUsingComponentsV2()) {
             StaticContainerRegistry.sendable().forEach(container -> {
                 String option = buildOptionName(container);
                 containerEmbedSelect.addOption(option, option);
             });
-        } else {
+        }
+        if (Objects.isNull(message) || !message.isUsingComponentsV2()) {
             Arrays.stream(StaticEmbedRegistry.values()).forEach(embed -> {
                 String option = buildOptionName(embed);
                 containerEmbedSelect.addOption(option, option);
@@ -91,10 +107,11 @@ public class SendEditMessageModal extends Modal {
         TextInput.Builder deleteInInput = TextInput.create("delete-after", TextInputStyle.SHORT);
         deleteInInput.setPlaceholder("0");
         deleteInInput.setMaxLength(4);
+        deleteInInput.setRequired(false);
 
         List<ModalTopLevelComponent> modalChildren = new ArrayList<>();
         modalChildren.add(TextDisplay.of(modalDescription));
-        if (!message.isUsingComponentsV2()) {
+        if (Objects.isNull(message) || !message.isUsingComponentsV2()) {
             modalChildren.add(Label.of(
                     "Textnachricht",
                     messageContent.build()
@@ -106,7 +123,7 @@ public class SendEditMessageModal extends Modal {
         ));
         modalChildren.add(Label.of(
                 "Löschen nach...",
-                "Nachricht nach x Minuten löschen. *Gib nur die Nummer ein, nach welchen Minuten gelöscht werden soll.",
+                "Nachricht nach x Minuten löschen.",
                 deleteInInput.build()
         ));
 
@@ -150,6 +167,11 @@ public class SendEditMessageModal extends Modal {
         String newMessageString = Objects.nonNull(messageMapping) ? messageMapping.getAsString() : null;
         String containerEmbedName = !containerEmbedMapping.getAsStringList().isEmpty() ? containerEmbedMapping.getAsStringList().getFirst() : null;
 
+        MessageCreateData newMessageData = buildMessage(event, newMessageString, containerEmbedName);
+        DynamicMessage dynamicMessage = new DynamicMessage();
+        dynamicMessage.setMessageData(newMessageData);
+        dynamicMessage.setDeleteAfter(deleteAfter);
+
         try {
             // edit message
             String messageId = getArgument(event.getCustomId(), "msgId");
@@ -157,8 +179,7 @@ public class SendEditMessageModal extends Modal {
             event.getChannel().retrieveMessageById(messageId).queue(
                     originalMessage -> {
                         try {
-                            MessageEditData newMessageData = buildMessage(event, newMessageString, containerEmbedName);
-                            originalMessage.editMessage(newMessageData).queue(
+                            originalMessage.editMessage(dynamicMessage.getAsEditData()).queue(
                                     updatedMessage -> {
                                         event.getHook().editOriginalFormat("✅ %s wurde erfolgreich aktualisiert", updatedMessage.getJumpUrl()).queue();
                                     },
@@ -175,19 +196,14 @@ public class SendEditMessageModal extends Modal {
                     });
         } catch (InvalidStateException _) {
             // send new message
-            SayMessage message = new SayMessage();
-            message.
-            MessageEditData editMessage = buildMessage(event, newMessageString, containerEmbedName);
-            MessageCreateData sayMessage = MessageCreateData.fromEditData(editMessage);
-
-            event.getChannel().sendMessage(sayMessage).queue(message -> {
-                MessageManager.getInstance().registerEphemeralMessage(sayMessage, message);
+            event.getChannel().sendMessage(dynamicMessage.getAsCreateData()).queue(message -> {
+                MessageManager.getInstance().registerEphemeralMessage(dynamicMessage, message);
                 String deleteAfterInfo = "";
                 if (deleteAfter > 0) {
                     message.delete().queueAfter(deleteAfter, TimeUnit.SECONDS);
                     deleteAfterInfo = String.format(" und wird in %s gelöscht.", Util.calcDurationSeconds(deleteAfter));
                 }
-                event.reply(String.format("✅ Die Nachricht wurde erfolgreich gesendet%s", deleteAfterInfo.isBlank() ? "." : deleteAfterInfo)).setEphemeral(true).queue();
+                event.getHook().editOriginal(String.format("✅ Die Nachricht wurde erfolgreich gesendet%s", deleteAfterInfo.isBlank() ? "." : deleteAfterInfo)).queue();
             });
         }
 
@@ -202,7 +218,7 @@ public class SendEditMessageModal extends Modal {
      * @param containerEmbedKey the new container/embed-key
      * @return the new message as {@link MessageCreateData}
      */
-    private MessageEditData buildMessage(ModalInteractionEvent event, String message, String containerEmbedKey) {
+    private MessageCreateData buildMessage(ModalInteractionEvent event, String message, String containerEmbedKey) {
 
         // sort the selected embeds/containers
         StaticContainerRegistry container = null;
@@ -221,7 +237,7 @@ public class SendEditMessageModal extends Modal {
 
         // Build the message
         List<String> clashingMessageComponents = new ArrayList<>(); // some components can't be used in the same message
-        MessageEditBuilder messageBuilder = new MessageEditBuilder();
+        MessageCreateBuilder messageBuilder = new MessageCreateBuilder();
         AtomicBoolean hasContent = new AtomicBoolean(false);
         if (container != null) {
             ContainerContext ctx = ContainerContext.of(event);

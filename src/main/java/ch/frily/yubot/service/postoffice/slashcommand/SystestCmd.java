@@ -33,12 +33,8 @@ public class SystestCmd implements ISlashCommand {
 //        event.reply("no content").queue();
 
         SayMessage msg = new SayMessage();
-        event.reply(msg.build().asCreate()).queue(hook -> {
-            try {
-                MessageManager.getInstance().registerEphemeralMessage(msg, hook.getCallbackResponse().getMessage());
-            } catch (SQLException e) {
-                throw new RuntimeException(e);
-            }
+        event.reply(msg.getAsCreateData()).queue(hook -> {
+            MessageManager.getInstance().registerEphemeralMessage(msg, hook.getCallbackResponse().getMessage());
         });
     }
 }

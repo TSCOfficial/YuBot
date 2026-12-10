@@ -46,7 +46,7 @@ public class MessageManager {
     public void registerEphemeralMessage(DynamicMessage messageStructure, Message originalMessage) {
         try {
             EphemeralMessageRepository.createEphemeralMessage(messageStructure, originalMessage);
-            originalMessage.delete().queueAfter(messageStructure.deleteIn(), TimeUnit.MINUTES); // schedules the deletion for the current session
+            originalMessage.delete().queueAfter(messageStructure.getDeleteAfter(), TimeUnit.MINUTES); // schedules the deletion for the current session
         } catch (SQLException e) {
             log.info("Could not register ephemeral message '{}'", messageStructure.getId());
         }

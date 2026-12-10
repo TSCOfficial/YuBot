@@ -1,6 +1,7 @@
 package ch.frily.yubot.message;
 
 import ch.frily.yubot.EnvKey;
+import ch.frily.yubot.util.Randomizer;
 import ch.frily.yubot.util.Util;
 import lombok.Getter;
 import lombok.Setter;
@@ -21,15 +22,16 @@ import java.util.Objects;
  * @author Aliz Rose Frily
  * @since v2.7.0
  */
-public abstract class DynamicMessage {
+public class DynamicMessage {
 
     @Setter
     @Getter
-    private String id;
+    private String id = Randomizer.alphaNumeric(24);
 
     @Setter
     private MessageCreateData messageData;
 
+    /** Delete after <code>x</code> minutes */
     @Getter
     @Setter
     private int deleteAfter = 0;
@@ -42,13 +44,21 @@ public abstract class DynamicMessage {
     /** Displays the context of the given message, when the message is sent via DM ({@link #setPrivate setPrivate(true)})*/
     @Getter
     @Setter
-    private String privateMsgContext;
+    private String privateMessageContext;
 
-    public MessageCreateData asCreateData() {
+    @Getter
+    @Setter
+    private boolean autoUpdated = true;
+
+    public boolean isDynamic() {
+        return deleteAfter > 0 || autoUpdated;
+    }
+
+    public MessageCreateData getAsCreateData() {
         return build();
     }
 
-    public MessageEditData asEditData() {
+    public MessageEditData getAsEditData() {
         return MessageEditData.fromCreateData(build());
     }
 
@@ -68,9 +78,9 @@ public abstract class DynamicMessage {
             deleteInNotice = "\n-# Nachricht wird in <t:%s:R> gelöscht.".formatted(formattedTime);
         }
 
-        String dmMessageFooter = String.format("-# <:ServerIconrund:1574129338222125287> %s ∙ Interest-Forum Management | <t:%s:F>", EnvKey.GUILD_YUSERVER.getAsGuild().getName(), Util.toEpochSeconds(LocalDateTime.now())));
+        String dmMessageFooter = String.format("-# <:ServerIconrund:1574129338222125287> %s ∙ Interest-Forum Management | <t:%s:F>", EnvKey.GUILD_YUSERVER.getAsGuild().getName(), Util.toEpochSeconds(LocalDateTime.now()));
 
-        // add context to message v1 (content)
+        // add private msg context to message v1 (content)
         if (!messageData.getContent().isBlank()) {
             if (Objects.nonNull(deleteInNotice)) {
                 messageBuilder.addContent(deleteInNotice);
@@ -80,7 +90,7 @@ public abstract class DynamicMessage {
             }
         }
 
-        // add context to message v2 (component)
+        // add private msg context to message v2 (component)
         if (!messageData.getComponents().isEmpty()) {
             messageBuilder.addComponents(messageData.getComponents());
             messageBuilder.useComponentsV2(true);
@@ -89,14 +99,10 @@ public abstract class DynamicMessage {
                 messageBuilder.addComponents(TextDisplay.of(deleteInNotice));
             }
             if (isPrivate) {
-                notificationMessage.addComponents(Separator.createDivider(Separator.Spacing.SMALL));
-                notificationMessage.addComponents(TextDisplay.ofFormat("-# <:ServerIconrund:1574129338222125287> %s ∙ Interest-Forum Management | <t:%s:F>", EnvKey.GUILD_YUSERVER.getAsGuild().getName(), Util.toEpochSeconds(LocalDateTime.now())));
+                messageBuilder.addComponents(Separator.createDivider(Separator.Spacing.SMALL));
+                messageBuilder.addComponents(TextDisplay.ofFormat("-# <:ServerIconrund:1574129338222125287> %s ∙ Interest-Forum Management | <t:%s:F>", EnvKey.GUILD_YUSERVER.getAsGuild().getName(), Util.toEpochSeconds(LocalDateTime.now())));
             }
         }
         return messageBuilder.build();
-    }
-
-    private void appendContent(String content) {
-
     }
 }

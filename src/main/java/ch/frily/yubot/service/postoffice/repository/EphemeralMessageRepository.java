@@ -34,7 +34,7 @@ public class EphemeralMessageRepository {
         query.insert(Table.EphemeralMessageColumn.ID, messageStructure.getId());
         query.insert(Table.EphemeralMessageColumn.MESSAGE_ID, originalMessage.getId());
         query.insert(Table.EphemeralMessageColumn.CHANNEL_ID, originalMessage.getChannelId());
-        query.insert(Table.EphemeralMessageColumn.DELETE_AT, originalMessage.getTimeCreated().plusMinutes(messageStructure.deleteIn()));
+        query.insert(Table.EphemeralMessageColumn.DELETE_AT, originalMessage.getTimeCreated().plusMinutes(messageStructure.getDeleteAfter()));
 
         query.executeQuery();
     }
