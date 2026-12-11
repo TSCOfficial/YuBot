@@ -5,6 +5,7 @@ import ch.frily.yubot.service.activemod.ActiveMod;
 import ch.frily.yubot.service.activemod.Closure;
 import ch.frily.yubot.service.activemod.repository.ActiveModRepository;
 import ch.frily.yubot.interaction.button.Button;
+import ch.frily.yubot.service.postoffice.DynamicMessageList;
 import ch.frily.yubot.util.Util;
 import net.dv8tion.jda.api.components.buttons.ButtonStyle;
 import net.dv8tion.jda.api.entities.Member;
@@ -52,6 +53,7 @@ public class ActiveModActivityProveBtn extends Button {
         if (member.equals(forActiveMod.member())) {
             Closure.handleModActivity(member);
             event.reply("✅ Vielen dank, deine Aktivität wurde erfolgreich bestätigt.").setEphemeral(true).queue();
+            DynamicMessageList.ACTIVE_MOD_DASHBOARD.update();
         } else {
             throw new PermissionDeniedException(String.format("Nur %s kann seine/ihre Anfrage bestätigen.", forActiveMod.member().getAsMention()));
         }

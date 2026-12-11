@@ -285,9 +285,11 @@ public class Closure {
                     .queue(ThrowingConsumer.wrap(null, message -> {
                         ActiveMod updatedActiveMod = new ActiveMod(moderator.member(), moderator.lastActivityAt(), LocalDateTime.now(), message.getIdLong(), moderator.requestedAttentionMessageId());
                         ActiveModRepository.updateModerator(updatedActiveMod);
+                        DynamicMessageList.ACTIVE_MOD_DASHBOARD.update();
                     }
                     ));
             ActiveModTrackingRepository.incrementTotalActivityRequestCount(moderator.member());
+            DynamicMessageList.ACTIVE_MOD_DASHBOARD.update();
         } else {
             handleActivityProveTimeout(moderator);
         }
@@ -310,11 +312,11 @@ public class Closure {
                         .queue(ThrowingConsumer.wrap(null, message -> {
                                     ActiveMod updatedActiveMod = new ActiveMod(moderator.member(), moderator.lastActivityAt(), LocalDateTime.now(), message.getIdLong(), moderator.requestedAttentionMessageId());
                                     ActiveModRepository.updateModerator(updatedActiveMod);
+                                    DynamicMessageList.ACTIVE_MOD_DASHBOARD.update();
                                 }
                         ));
                 ActiveModTrackingRepository.incrementTotalActivityRequestCount(moderator.member());
             }));
-
         } else {
             handleActivityProveTimeout(moderator);
         }

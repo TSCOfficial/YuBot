@@ -17,7 +17,14 @@ import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.concurrent.CompletableFuture;
 
-@Slf4j
+/**
+ *
+ * @param member the activemod
+ * @param lastActivityAt when the activemod proved their activity the last time
+ * @param activityRequestedAt when the activity request was sent (null if none were sent)
+ * @param activityRequestMessageId the id of the activity request message, to be able to delete/modify (null if none were sent)
+ * @param requestedAttentionMessageId the id of the request attention message, to be able to delete/modify (null if none were sent)
+ */
 public record ActiveMod(
         Member member,
         LocalDateTime lastActivityAt,

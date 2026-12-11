@@ -2,6 +2,7 @@ package ch.frily.yubot.service.activemod.button;
 
 import ch.frily.yubot.exception.ExceptionHandler;
 import ch.frily.yubot.service.activemod.ActiveMod;
+import ch.frily.yubot.service.postoffice.DynamicMessageList;
 import ch.frily.yubot.service.profile.repository.SettingRepository;
 import ch.frily.yubot.interaction.button.Button;
 import ch.frily.yubot.service.activemod.modal.SelectActiveModSendTypeModal;
@@ -44,6 +45,7 @@ public class ActiveModOptInBtn extends Button {
         }
 
         event.deferReply(true).queue();
+        DynamicMessageList.ACTIVE_MOD_DASHBOARD.update();
 
         ActiveMod.registerModerator(event.getMember()).thenAccept(response -> {
             event.getHook().sendMessage(response).setEphemeral(true).queue();

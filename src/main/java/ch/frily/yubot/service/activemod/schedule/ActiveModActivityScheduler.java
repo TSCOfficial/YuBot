@@ -5,6 +5,7 @@ import ch.frily.yubot.service.activemod.ActiveMod;
 import ch.frily.yubot.service.activemod.repository.ActiveModRepository;
 import ch.frily.yubot.service.activemod.repository.ActiveModTrackingRepository;
 import ch.frily.yubot.service.activemod.Closure;
+import ch.frily.yubot.service.postoffice.DynamicMessageList;
 import ch.frily.yubot.service.profile.repository.SettingRepository;
 import ch.frily.yubot.scheduler.IScheduler;
 import lombok.extern.slf4j.Slf4j;
@@ -49,7 +50,6 @@ public class ActiveModActivityScheduler implements IScheduler {
                 } else {
                     Closure.requestActivityProve(activeMod);
                 }
-
             } catch (Exception exception) {
                 ExceptionHandler.handle(exception);
             }
