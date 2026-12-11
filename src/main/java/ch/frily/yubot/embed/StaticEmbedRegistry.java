@@ -9,6 +9,7 @@ import java.util.function.Supplier;
 /**
  * This is a list of Embeds that can be used statically via the send embed command
  */
+@Deprecated
 public enum StaticEmbedRegistry {
 
     TEAMLIST(() -> new TeamlistEmbed().build());

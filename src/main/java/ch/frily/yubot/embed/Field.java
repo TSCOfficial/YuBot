@@ -2,6 +2,7 @@ package ch.frily.yubot.embed;
 
 import net.dv8tion.jda.api.entities.MessageEmbed;
 
+@Deprecated
 public class Field extends MessageEmbed.Field {
 
     /**

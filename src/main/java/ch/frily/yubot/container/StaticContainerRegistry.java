@@ -22,6 +22,7 @@ import java.util.function.Function;
  * the signature.
  */
 @Slf4j
+@Deprecated
 public enum StaticContainerRegistry {
 
     SERVER_CLOSE(true, ctx -> {
