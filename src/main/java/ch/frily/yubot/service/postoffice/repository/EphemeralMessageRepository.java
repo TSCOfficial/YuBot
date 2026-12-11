@@ -38,4 +38,12 @@ public class EphemeralMessageRepository {
 
         query.executeQuery();
     }
+
+    public static void deleteEphemeralMessage(String messageId) throws SQLException {
+        DatabaseQuery query = new DatabaseQuery(Table.EPHEMERAL_MESSAGE);
+        query.delete();
+        query.where(Table.EphemeralMessageColumn.MESSAGE_ID, DatabaseQuery.Operator.EQUALS, messageId);
+
+        query.executeQuery();
+    }
 }

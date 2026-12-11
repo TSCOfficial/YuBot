@@ -24,34 +24,34 @@ public class EphemeralMessage implements IEntity {
 
     @Getter
     @Setter
-    private MessageChannel channel;
+    private String channelId;
 
     @Getter
     @Setter
-    private Message message;
+    private String messageId;
 
     @Getter
     @Setter
-    private LocalDateTime delete_at;
+    private LocalDateTime deleteAt;
 
-    @Override
-    public Object customMapping(Field field, Object value) {
-        switch (field.getName()) {
-            case "channel" -> {
-                GuildChannel guildChannelById = EnvKey.GUILD_YUSERVER.getAsGuild().getGuildChannelById(value.toString());
-                return MessageUtil.getMessageChannelFromGuild(guildChannelById);
-            }
-            case "message" -> {
-                if (Objects.isNull(channel)) {
-                    throw new InvalidStateException("Can not fetch message from an unset channel");
-                }
-                Message message = channel.retrieveMessageById(value.toString()).complete();
-                log.info(String.valueOf(message));
-                return message;
-            }
-            default -> {
-                throw new InvalidStateException(String.format("Could not resolve customMapper for field: %s", field.getName()));
-            }
-        }
-    }
+//    @Override
+//    public Object customMapping(Field field, Object value) {
+//        switch (field.getName()) {
+//            case "channel" -> {
+//                GuildChannel guildChannelById = EnvKey.GUILD_YUSERVER.getAsGuild().getGuildChannelById(value.toString());
+//                return MessageUtil.getMessageChannelFromGuild(guildChannelById);
+//            }
+//            case "message" -> {
+//                if (Objects.isNull(channel)) {
+//                    throw new InvalidStateException("Can not fetch message from an unset channel");
+//                }
+//                Message message = channel.retrieveMessageById(value.toString()).complete();
+//                log.info(String.valueOf(message));
+//                return message;
+//            }
+//            default -> {
+//                throw new InvalidStateException(String.format("Could not resolve customMapper for field: %s", field.getName()));
+//            }
+//        }
+//    }
 }

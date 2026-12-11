@@ -200,8 +200,7 @@ public class SendEditMessageModal extends Modal {
                 MessageManager.getInstance().registerEphemeralMessage(dynamicMessage, message);
                 String deleteAfterInfo = "";
                 if (deleteAfter > 0) {
-                    message.delete().queueAfter(deleteAfter, TimeUnit.SECONDS);
-                    deleteAfterInfo = String.format(" und wird in %s gelöscht.", Util.calcDurationSeconds(deleteAfter));
+                    deleteAfterInfo = String.format(" und wird in %s gelöscht.", Util.calcDuration(deleteAfter));
                 }
                 event.getHook().editOriginal(String.format("✅ Die Nachricht wurde erfolgreich gesendet%s", deleteAfterInfo.isBlank() ? "." : deleteAfterInfo)).queue();
             });

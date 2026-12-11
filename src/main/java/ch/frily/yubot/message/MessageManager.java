@@ -1,10 +1,16 @@
 package ch.frily.yubot.message;
 
+import ch.frily.yubot.EnvKey;
+import ch.frily.yubot.exception.ExceptionHandler;
+import ch.frily.yubot.exception.HandledException;
 import ch.frily.yubot.service.postoffice.repository.EphemeralMessageRepository;
+import ch.frily.yubot.util.MessageUtil;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.entities.Message;
+import net.dv8tion.jda.api.entities.channel.middleman.GuildChannel;
 
 import java.sql.SQLException;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -46,6 +52,7 @@ public class MessageManager {
     public void registerEphemeralMessage(DynamicMessage messageStructure, Message originalMessage) {
         try {
             EphemeralMessageRepository.createEphemeralMessage(messageStructure, originalMessage);
+            log.info("delete message after {}", messageStructure.getDeleteAfter());
             originalMessage.delete().queueAfter(messageStructure.getDeleteAfter(), TimeUnit.MINUTES); // schedules the deletion for the current session
         } catch (SQLException e) {
             log.info("Could not register ephemeral message '{}'", messageStructure.getId());
@@ -62,7 +69,20 @@ public class MessageManager {
         try {
             log.info("deleting pending messages");
             EphemeralMessageRepository.getOutdatedEphemeralMessages().forEach(ephemeralMessage -> {
-                ephemeralMessage.getMessage().delete().queue();
+                try {
+                    GuildChannel channel = EnvKey.GUILD_YUSERVER.getAsGuild().getGuildChannelById(ephemeralMessage.getChannelId());
+                    MessageUtil.getMessageChannelFromGuild(channel).retrieveMessageById(ephemeralMessage.getMessageId()).queue(message -> {
+                        try {
+                            message.delete().queue();
+                            EphemeralMessageRepository.deleteEphemeralMessage(message.getId());
+                        } catch (SQLException e) {
+                            ExceptionHandler.handle(e);
+                        }
+                    });
+                } catch (IllegalArgumentException e) {
+                    log.info("coulnt delete message - message or channel doesnt exist");
+                }
+
             });
         } catch (Exception e) {
             log.info(e.getLocalizedMessage());

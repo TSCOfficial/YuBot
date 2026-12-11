@@ -75,7 +75,7 @@ public class DynamicMessage {
         String deleteInNotice = null;
         if (deleteAfter > 0) {
             long formattedTime = Util.toEpochSeconds(LocalDateTime.now().plusMinutes(deleteAfter));
-            deleteInNotice = "\n-# Nachricht wird in <t:%s:R> gelöscht.".formatted(formattedTime);
+            deleteInNotice = "\n-# Nachricht wird <t:%s:R> gelöscht.".formatted(formattedTime);
         }
 
         String dmMessageFooter = String.format("-# <:ServerIconrund:1574129338222125287> %s ∙ Interest-Forum Management | <t:%s:F>", EnvKey.GUILD_YUSERVER.getAsGuild().getName(), Util.toEpochSeconds(LocalDateTime.now()));
@@ -100,7 +100,7 @@ public class DynamicMessage {
             }
             if (isPrivate) {
                 messageBuilder.addComponents(Separator.createDivider(Separator.Spacing.SMALL));
-                messageBuilder.addComponents(TextDisplay.ofFormat("-# <:ServerIconrund:1574129338222125287> %s ∙ Interest-Forum Management | <t:%s:F>", EnvKey.GUILD_YUSERVER.getAsGuild().getName(), Util.toEpochSeconds(LocalDateTime.now())));
+                messageBuilder.addComponents(TextDisplay.of(dmMessageFooter));
             }
         }
         return messageBuilder.build();
