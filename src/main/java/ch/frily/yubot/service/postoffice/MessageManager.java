@@ -1,8 +1,7 @@
-package ch.frily.yubot.message;
+package ch.frily.yubot.service.postoffice;
 
 import ch.frily.yubot.EnvKey;
 import ch.frily.yubot.exception.ExceptionHandler;
-import ch.frily.yubot.exception.HandledException;
 import ch.frily.yubot.service.postoffice.repository.EphemeralMessageRepository;
 import ch.frily.yubot.util.MessageUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -10,7 +9,6 @@ import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.channel.middleman.GuildChannel;
 
 import java.sql.SQLException;
-import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 /**

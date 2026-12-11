@@ -3,7 +3,7 @@ package ch.frily.yubot.service.postoffice.repository;
 import ch.frily.yubot.database.DatabaseQuery;
 import ch.frily.yubot.database.EntityMapper;
 import ch.frily.yubot.database.Table;
-import ch.frily.yubot.message.DynamicMessage;
+import ch.frily.yubot.service.postoffice.DynamicMessage;
 import ch.frily.yubot.service.postoffice.entity.EphemeralMessage;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.entities.Message;

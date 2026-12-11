@@ -115,7 +115,7 @@ public enum DynamicMessageList {
      * @throws SQLException Database failure
      */
     public void remember(Message message) throws SQLException {
-        DynamicMessageRepository.upsertDynamicMessage(new DynamicMessage(name(), message));
+        DynamicMessageRepository.upsertDynamicMessage(new DynamicMessageRecord(name(), message));
     }
 
     /**
@@ -140,7 +140,7 @@ public enum DynamicMessageList {
         DynamicMessageRepository.DynamicMessageReference reference =
                 DynamicMessageRepository.getDynamicMessageReference(name());
 
-        DynamicMessage.retrieve(reference.name(), reference.channelId(), reference.messageId())
+        DynamicMessageRecord.retrieve(reference.name(), reference.channelId(), reference.messageId())
                 .thenAccept(dynamicMessage -> update(dynamicMessage, context))
                 .exceptionally(exception -> {
                     sendNewMessage(reference, context);
@@ -156,12 +156,12 @@ public enum DynamicMessageList {
      * @param dynamicMessage the dynamic message to update
      * @param context the context that supplies the dynamic message with the required arguments
      */
-    public void update(DynamicMessage dynamicMessage, ContainerContext context) {
+    public void update(DynamicMessageRecord dynamicMessage, ContainerContext context) {
         if (type == DynamicMessageType.EMBED) {
             dynamicMessage.message()
                     .editMessageEmbeds(embedSupplier.apply(context))
                     .queue(
-                            ThrowingConsumer.wrap(null, message -> DynamicMessageRepository.upsertDynamicMessage(new DynamicMessage(name(), message))),
+                            ThrowingConsumer.wrap(null, message -> DynamicMessageRepository.upsertDynamicMessage(new DynamicMessageRecord(name(), message))),
                             exception -> {
                                 ExceptionHandler.handle(exception);
                                 sendNewMessage(
@@ -183,7 +183,7 @@ public enum DynamicMessageList {
                     .useComponentsV2()
                     .setAllowedMentions(List.of())
                     .queue(
-                            ThrowingConsumer.wrap(null, message -> DynamicMessageRepository.upsertDynamicMessage(new DynamicMessage(name(), message))),
+                            ThrowingConsumer.wrap(null, message -> DynamicMessageRepository.upsertDynamicMessage(new DynamicMessageRecord(name(), message))),
                             exception -> {
                                 ExceptionHandler.handle(exception);
                                 sendNewMessage(
@@ -219,7 +219,7 @@ public enum DynamicMessageList {
             if (type == DynamicMessageType.EMBED) {
                 channel.sendMessageEmbeds(embedSupplier.apply(context))
                         .queue(
-                                ThrowingConsumer.wrap(null, message -> DynamicMessageRepository.upsertDynamicMessage(new DynamicMessage(name(), message))),
+                                ThrowingConsumer.wrap(null, message -> DynamicMessageRepository.upsertDynamicMessage(new DynamicMessageRecord(name(), message))),
                                 ExceptionHandler::handle
                         );
                 return;
@@ -230,7 +230,7 @@ public enum DynamicMessageList {
                         .useComponentsV2()
                         .setAllowedMentions(List.of())
                         .queue(
-                                ThrowingConsumer.wrap(null, message -> DynamicMessageRepository.upsertDynamicMessage(new DynamicMessage(name(), message))),
+                                ThrowingConsumer.wrap(null, message -> DynamicMessageRepository.upsertDynamicMessage(new DynamicMessageRecord(name(), message))),
                                 ExceptionHandler::handle
                         );
             }

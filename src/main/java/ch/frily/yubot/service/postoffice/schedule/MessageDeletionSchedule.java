@@ -1,6 +1,6 @@
 package ch.frily.yubot.service.postoffice.schedule;
 
-import ch.frily.yubot.message.MessageManager;
+import ch.frily.yubot.service.postoffice.MessageManager;
 import ch.frily.yubot.scheduler.IScheduler;
 
 import java.sql.SQLException;

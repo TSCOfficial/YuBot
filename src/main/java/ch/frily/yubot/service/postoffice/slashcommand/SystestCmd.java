@@ -1,7 +1,7 @@
 package ch.frily.yubot.service.postoffice.slashcommand;
 
 import ch.frily.yubot.interaction.command.ISlashCommand;
-import ch.frily.yubot.message.MessageManager;
+import ch.frily.yubot.service.postoffice.MessageManager;
 import ch.frily.yubot.service.postoffice.message.SayMessage;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.Permission;

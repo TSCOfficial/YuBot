@@ -6,9 +6,8 @@ import ch.frily.yubot.embed.StaticEmbedRegistry;
 import ch.frily.yubot.exception.ExceptionHandler;
 import ch.frily.yubot.exception.InvalidStateException;
 import ch.frily.yubot.interaction.modal.Modal;
-import ch.frily.yubot.message.DynamicMessage;
-import ch.frily.yubot.message.MessageManager;
-import ch.frily.yubot.service.postoffice.message.SayMessage;
+import ch.frily.yubot.service.postoffice.DynamicMessage;
+import ch.frily.yubot.service.postoffice.MessageManager;
 import ch.frily.yubot.util.Util;
 import lombok.Setter;
 import net.dv8tion.jda.api.components.ModalTopLevelComponent;
@@ -22,8 +21,6 @@ import net.dv8tion.jda.api.events.interaction.ModalInteractionEvent;
 import net.dv8tion.jda.api.interactions.modals.ModalMapping;
 import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
 import net.dv8tion.jda.api.utils.messages.MessageCreateData;
-import net.dv8tion.jda.api.utils.messages.MessageEditBuilder;
-import net.dv8tion.jda.api.utils.messages.MessageEditData;
 import org.jspecify.annotations.NonNull;
 
 import java.sql.SQLException;
@@ -31,7 +28,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**

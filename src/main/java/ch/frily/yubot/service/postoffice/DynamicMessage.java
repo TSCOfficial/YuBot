@@ -1,38 +1,108 @@
 package ch.frily.yubot.service.postoffice;
 
-import ch.frily.yubot.exception.ExceptionHandler;
 import ch.frily.yubot.EnvKey;
-import ch.frily.yubot.exception.InvalidStateException;
-import ch.frily.yubot.exception.NotFoundException;
-import ch.frily.yubot.util.MessageUtil;
-import net.dv8tion.jda.api.entities.Guild;
-import net.dv8tion.jda.api.entities.Message;
-import net.dv8tion.jda.api.entities.channel.ChannelType;
-import net.dv8tion.jda.api.entities.channel.middleman.GuildChannel;
-import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
+import ch.frily.yubot.util.Randomizer;
+import ch.frily.yubot.util.Util;
+import lombok.Getter;
+import lombok.Setter;
+import net.dv8tion.jda.api.components.separator.Separator;
+import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
+import net.dv8tion.jda.api.utils.messages.*;
 
+import java.time.LocalDateTime;
 import java.util.Objects;
-import java.util.concurrent.CompletableFuture;
 
-public record DynamicMessage(String name, Message message) {
+/**
+ * Message Context superclass<br>
+ * <p>
+ *     Using this class, you can create dynamic messages that keep their context depending on the defined uses.<br>
+ *     The possible uses are dynamic managed updates of the message, or the deletion of the message.
+ * </p>
+ *
+ * @author Aliz Rose Frily
+ * @since v2.7.0
+ */
+public class DynamicMessage {
+
+    @Setter
+    @Getter
+    private String id = Randomizer.alphaNumeric(24);
+
+    @Setter
+    private MessageCreateData messageData;
+
+    /** Delete after <code>x</code> minutes */
+    @Getter
+    @Setter
+    private int deleteAfter = 0;
+
+    /** If the message is for direct messag */
+    @Getter
+    @Setter
+    private boolean isPrivate = false;
+
+    /** Displays the context of the given message, when the message is sent via DM ({@link #setPrivate setPrivate(true)})*/
+    @Getter
+    @Setter
+    private String privateMessageContext;
+
+    @Getter
+    @Setter
+    private boolean autoUpdated = true;
+
+    public boolean isDynamic() {
+        return deleteAfter > 0 || autoUpdated;
+    }
+
+    public MessageCreateData getAsCreateData() {
+        return build();
+    }
+
+    public MessageEditData getAsEditData() {
+        return MessageEditData.fromCreateData(build());
+    }
 
     /**
-     * Retrieve a dynamic message
-     * @param registryName the registry name of the dynamic message
-     * @param channelId current channel id
-     * @param messageId current message id
-     * @return a {@link CompletableFuture}, consisting of the {@link DynamicMessage}
+     * Builds the message, appending any message style depending on the set options
+     * <p>
+     *     Use
+     * </p>
+     * @return
      */
-    public static CompletableFuture<DynamicMessage> retrieve(String registryName, long channelId, long messageId) {
-        Guild guild = EnvKey.GUILD_YUSERVER.getAsGuild();
-        GuildChannel guildChannel = guild.getGuildChannelById(channelId);
-        if (Objects.isNull(guildChannel)) {
-            throw new NotFoundException("Channel with ID '%s' not found.".formatted(channelId));
-        }
-        MessageChannel messageChannel = MessageUtil.getMessageChannelFromGuild(guildChannel);
+    private MessageCreateData build() {
+        MessageCreateBuilder messageBuilder = MessageCreateBuilder.from(messageData);
 
-        return messageChannel.retrieveMessageById(messageId).submit()
-                .thenApply(Message -> new DynamicMessage(registryName, Message))
-                .exceptionally(ExceptionHandler::fail);
+        String deleteInNotice = null;
+        if (deleteAfter > 0) {
+            long formattedTime = Util.toEpochSeconds(LocalDateTime.now().plusMinutes(deleteAfter));
+            deleteInNotice = "\n-# Nachricht wird <t:%s:R> gelöscht.".formatted(formattedTime);
+        }
+
+        String dmMessageFooter = String.format("-# <:ServerIconrund:1574129338222125287> %s ∙ Interest-Forum Management | <t:%s:F>", EnvKey.GUILD_YUSERVER.getAsGuild().getName(), Util.toEpochSeconds(LocalDateTime.now()));
+
+        // add private msg context to message v1 (content)
+        if (!messageData.getContent().isBlank()) {
+            if (Objects.nonNull(deleteInNotice)) {
+                messageBuilder.addContent(deleteInNotice);
+            }
+            if (isPrivate) {
+                messageBuilder.addContent("\n" + dmMessageFooter);
+            }
+        }
+
+        // add private msg context to message v2 (component)
+        if (!messageData.getComponents().isEmpty()) {
+            messageBuilder.addComponents(messageData.getComponents());
+            messageBuilder.useComponentsV2(true);
+
+            if (Objects.nonNull(deleteInNotice)) {
+                messageBuilder.addComponents(TextDisplay.of(deleteInNotice));
+            }
+            if (isPrivate) {
+                messageBuilder.addComponents(Separator.createDivider(Separator.Spacing.SMALL));
+                messageBuilder.addComponents(TextDisplay.of(dmMessageFooter));
+            }
+        }
+        return messageBuilder.build();
     }
 }
