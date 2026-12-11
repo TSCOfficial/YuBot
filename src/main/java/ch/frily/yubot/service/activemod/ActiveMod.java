@@ -6,6 +6,7 @@ import ch.frily.yubot.exception.ExceptionHandler;
 import ch.frily.yubot.exception.InvalidStateException;
 import ch.frily.yubot.exception.PermissionDeniedException;
 import ch.frily.yubot.EnvKey;
+import ch.frily.yubot.service.postoffice.DynamicMessageList;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.OnlineStatus;
 import net.dv8tion.jda.api.entities.Guild;
@@ -53,6 +54,7 @@ public record ActiveMod(
         Role activeMod = EnvKey.ROLE_ACTIVEMOD.getAsRole();
         if (member.getRoles().contains(activeMod)) {
             ActiveModRepository.updateModeratorActivity(member);
+            DynamicMessageList.ACTIVE_MOD_DASHBOARD.update();
             return CompletableFuture.completedFuture("✅ Du hast deine Aktivität erfolgreich bestätigt.");
         }
         Guild guild = EnvKey.GUILD_YUSERVER.getAsGuild();

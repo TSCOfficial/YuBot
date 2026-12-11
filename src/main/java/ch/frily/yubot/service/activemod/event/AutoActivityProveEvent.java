@@ -10,6 +10,15 @@ import java.io.IOException;
 import java.sql.SQLException;
 
 public class AutoActivityProveEvent implements IEvent<MessageReceivedEvent> {
+
+    private static AutoActivityProveEvent instance;
+
+    public static AutoActivityProveEvent getInstance() {
+        if (instance == null) {
+            instance = new AutoActivityProveEvent();
+        }
+        return instance;
+    }
     @Override
     public Class<? extends Event> getListenerType() {
         return MessageReceivedEvent.class;

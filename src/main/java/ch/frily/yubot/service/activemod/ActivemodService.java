@@ -10,6 +10,7 @@ import ch.frily.yubot.interaction.select.ISelect;
 import ch.frily.yubot.scheduler.IScheduler;
 import ch.frily.yubot.service.Service;
 import ch.frily.yubot.service.activemod.button.*;
+import ch.frily.yubot.service.activemod.event.AutoActivityProveEvent;
 import ch.frily.yubot.service.activemod.event.OnOptInEvent;
 import ch.frily.yubot.service.activemod.event.OnOptOutEvent;
 import ch.frily.yubot.service.activemod.modal.SelectActiveModSendTypeModal;
@@ -97,6 +98,7 @@ public class ActivemodService extends Service {
     @Override
     public List<IEvent<? extends Event>> getEvents() {
         return List.of(
+                AutoActivityProveEvent.getInstance(),
                 OnOptInEvent.getInstance(),
                 OnOptOutEvent.getInstance()
         );

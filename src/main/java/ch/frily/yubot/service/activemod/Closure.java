@@ -262,7 +262,7 @@ public class Closure {
 
         }
         ActiveModRepository.updateModeratorActivity(member);
-
+        DynamicMessageList.ACTIVE_MOD_DASHBOARD.update();
 
     }
 

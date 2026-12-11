@@ -45,7 +45,6 @@ public class ActiveModOptInBtn extends Button {
         }
 
         event.deferReply(true).queue();
-        DynamicMessageList.ACTIVE_MOD_DASHBOARD.update();
 
         ActiveMod.registerModerator(event.getMember()).thenAccept(response -> {
             event.getHook().sendMessage(response).setEphemeral(true).queue();
