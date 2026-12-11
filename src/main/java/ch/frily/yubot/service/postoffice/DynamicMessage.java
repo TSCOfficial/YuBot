@@ -18,6 +18,10 @@ import java.util.Objects;
  *     Using this class, you can create dynamic messages that keep their context depending on the defined uses.<br>
  *     The possible uses are dynamic managed updates of the message, or the deletion of the message.
  * </p>
+ * <p>
+ *     <b>Reactive message</b><br>
+ *     To set a message as reactive, use the callback from the reply/send to register it to the database
+ * </p>
  *
  * @author Aliz Rose Frily
  * @since v2.7.0
@@ -45,14 +49,6 @@ public class DynamicMessage {
     @Getter
     @Setter
     private String privateMessageContext;
-
-    @Getter
-    @Setter
-    private boolean autoUpdated = true;
-
-    public boolean isDynamic() {
-        return deleteAfter > 0 || autoUpdated;
-    }
 
     public MessageCreateData getAsCreateData() {
         return build();

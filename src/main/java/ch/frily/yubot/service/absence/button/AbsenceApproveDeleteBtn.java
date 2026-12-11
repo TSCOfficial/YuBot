@@ -2,7 +2,7 @@ package ch.frily.yubot.service.absence.button;
 
 import ch.frily.yubot.service.absence.repository.AbsenceRepository;
 import ch.frily.yubot.interaction.button.Button;
-import ch.frily.yubot.service.postoffice.DynamicMessageList;
+import ch.frily.yubot.service.postoffice.ReactiveMessageList;
 import net.dv8tion.jda.api.components.buttons.ButtonStyle;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.jspecify.annotations.NonNull;
@@ -31,6 +31,6 @@ public class AbsenceApproveDeleteBtn extends Button {
         AbsenceRepository.deleteAbsenceById(Integer.parseInt(absenceId));
         event.getMessage().delete().queue();
         event.reply("Abwesenheit gelöscht").setEphemeral(true).queue();
-        DynamicMessageList.ABSENCES.update();
+        ReactiveMessageList.ABSENCES.update();
     }
 }

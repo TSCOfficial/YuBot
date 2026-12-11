@@ -2,7 +2,7 @@ package ch.frily.yubot.service.activemod.event;
 
 import ch.frily.yubot.event.IEvent;
 import ch.frily.yubot.service.activemod.Closure;
-import ch.frily.yubot.service.postoffice.DynamicMessageList;
+import ch.frily.yubot.service.postoffice.ReactiveMessageList;
 import ch.frily.yubot.EnvKey;
 import ch.frily.yubot.util.Util;
 import lombok.extern.slf4j.Slf4j;
@@ -38,7 +38,7 @@ public class OnOptInEvent implements IEvent<GuildMemberRoleAddEvent> {
                 Closure.getInstance().triggerUpdate();
             }
 
-            DynamicMessageList.TEAMLIST.update();
+            ReactiveMessageList.TEAMLIST.update();
         }
     }
 }

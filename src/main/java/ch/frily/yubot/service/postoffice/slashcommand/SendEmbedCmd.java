@@ -2,7 +2,7 @@ package ch.frily.yubot.service.postoffice.slashcommand;
 
 import ch.frily.yubot.embed.StaticEmbedRegistry;
 import ch.frily.yubot.exception.ThrowingConsumer;
-import ch.frily.yubot.service.postoffice.DynamicMessageList;
+import ch.frily.yubot.service.postoffice.ReactiveMessageList;
 import ch.frily.yubot.interaction.command.ISlashSubcommand;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
@@ -45,7 +45,7 @@ public class SendEmbedCmd implements ISlashSubcommand {
                 .sendMessageEmbeds(embed)
                 .queue(
                         ThrowingConsumer.wrap(event, message -> {
-                            DynamicMessageList dynamicMessage = DynamicMessageList.fromRegistryName(embedValue);
+                            ReactiveMessageList dynamicMessage = ReactiveMessageList.fromRegistryName(embedValue);
 
                             if (dynamicMessage != null) {
                                 dynamicMessage.remember(message);

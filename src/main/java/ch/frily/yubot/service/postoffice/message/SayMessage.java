@@ -15,7 +15,6 @@ public class SayMessage extends DynamicMessage {
 
     public SayMessage() {
         setId("test-msg");
-        setDeleteAfter(1);
         MessageCreateBuilder messageCreateBuilder = new MessageCreateBuilder();
         messageCreateBuilder.setContent("Hello World!");
         messageCreateBuilder.addContent(content);

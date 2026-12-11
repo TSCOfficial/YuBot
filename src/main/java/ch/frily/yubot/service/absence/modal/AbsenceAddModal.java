@@ -5,7 +5,7 @@ import ch.frily.yubot.service.absence.Absence;
 import ch.frily.yubot.service.absence.entity.AbsenceModalAddStorage;
 import ch.frily.yubot.service.absence.repository.AbsenceRepository;
 import ch.frily.yubot.service.absence.AbsenceType;
-import ch.frily.yubot.service.postoffice.DynamicMessageList;
+import ch.frily.yubot.service.postoffice.ReactiveMessageList;
 import ch.frily.yubot.service.absence.button.AbsenceApproveDeleteBtn;
 import ch.frily.yubot.service.absence.button.AbsenceCancelDeleteBtn;
 import ch.frily.yubot.interaction.modal.Modal;
@@ -219,7 +219,7 @@ public class AbsenceAddModal extends Modal {
 
             event.reply(responseText).setEphemeral(true).queue();
 
-            DynamicMessageList.ABSENCES.update();
+            ReactiveMessageList.ABSENCES.update();
 
         } catch (DateTimeParseException dateTimeParseException) {
             throw new InvalidStateException("Ungltiges Zeitformat angegeben.", "Versuche es erneut und korrigiere das Format der Start- und Endzeit.");

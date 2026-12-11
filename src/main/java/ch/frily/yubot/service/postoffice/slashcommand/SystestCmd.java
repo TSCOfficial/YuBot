@@ -1,8 +1,9 @@
 package ch.frily.yubot.service.postoffice.slashcommand;
 
 import ch.frily.yubot.interaction.command.ISlashCommand;
-import ch.frily.yubot.service.postoffice.MessageManager;
+import ch.frily.yubot.service.postoffice.ReactiveMessageData;
 import ch.frily.yubot.service.postoffice.message.SayMessage;
+import ch.frily.yubot.service.postoffice.repository.ReactiveMessageRepository;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
@@ -34,7 +35,15 @@ public class SystestCmd implements ISlashCommand {
 
         SayMessage msg = new SayMessage();
         event.reply(msg.getAsCreateData()).queue(hook -> {
-            MessageManager.getInstance().registerEphemeralMessage(msg, hook.getCallbackResponse().getMessage());
+            log.info("defining reactive message...");
+            //MessageManager.getInstance().registerEphemeralMessage(msg, hook.getCallbackResponse().getMessage());
+            ReactiveMessageData msgData = new ReactiveMessageData("TEST_MESSAGE", hook.getCallbackResponse().getMessage());
+            try {
+                log.info("upserting reactive message");
+                ReactiveMessageRepository.upsertDynamicMessage(msgData);
+            } catch (SQLException e) {
+                throw new RuntimeException(e);
+            }
         });
     }
 }

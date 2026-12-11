@@ -13,7 +13,7 @@ import ch.frily.yubot.service.postoffice.button.DeleteMessageBtn;
 import ch.frily.yubot.service.postoffice.button.PaginationNavBtn;
 import ch.frily.yubot.service.postoffice.event.RemoveEphemeralMessageEvent;
 import ch.frily.yubot.service.postoffice.modal.SendEditMessageModal;
-import ch.frily.yubot.service.postoffice.repository.DynamicMessageRepository;
+import ch.frily.yubot.service.postoffice.repository.ReactiveMessageRepository;
 import ch.frily.yubot.service.postoffice.schedule.MessageDeletionSchedule;
 import ch.frily.yubot.service.postoffice.schedule.StatusOverwriteSchedule;
 import ch.frily.yubot.service.postoffice.slashcommand.*;
@@ -65,7 +65,8 @@ public class PostOfficeService extends Service {
         return List.of(
                 new SayCmd(),
                 new SystestCmd(),
-                new LegalNoticeCmd()
+                new LegalNoticeCmd(),
+                new UpdateTestCmd()
         );
     }
 
@@ -90,7 +91,7 @@ public class PostOfficeService extends Service {
     @Override
     public List<IRepository> getRepositories() {
         return List.of(
-                new DynamicMessageRepository()
+                new ReactiveMessageRepository()
         );
     }
 

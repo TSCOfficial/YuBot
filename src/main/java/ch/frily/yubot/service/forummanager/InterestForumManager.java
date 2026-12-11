@@ -5,7 +5,7 @@ import ch.frily.yubot.exception.ExceptionHandler;
 import ch.frily.yubot.service.forummanager.container.NewInterestSubmittedContainer;
 import ch.frily.yubot.service.forummanager.entity.SpecialInterest;
 import ch.frily.yubot.service.forummanager.repository.SpecialInterestRepository;
-import ch.frily.yubot.service.postoffice.DynamicMessageList;
+import ch.frily.yubot.service.postoffice.ReactiveMessageList;
 import ch.frily.yubot.util.MessageUtil;
 import ch.frily.yubot.util.Util;
 import lombok.extern.slf4j.Slf4j;
@@ -62,7 +62,7 @@ public class InterestForumManager {
                 ExceptionHandler.handle(e);
             }
         });
-        DynamicMessageList.INTEREST_FORUM_DASHBOARD.update(); // todo awaiting forum channel processing
+        ReactiveMessageList.INTEREST_FORUM_DASHBOARD.update(); // todo awaiting forum channel processing
     }
 
     public static void denyInterestSubmission(User moderator, SpecialInterest interest, String reason) throws SQLException {
@@ -78,7 +78,7 @@ public class InterestForumManager {
             messageBuilder.append("Grund: %s".formatted(reason));
             interest.notifyOP(messageBuilder);
         }
-         DynamicMessageList.INTEREST_FORUM_DASHBOARD.update(); // todo awaiting forum channel processing
+         ReactiveMessageList.INTEREST_FORUM_DASHBOARD.update(); // todo awaiting forum channel processing
     }
 
     /**
@@ -96,7 +96,7 @@ public class InterestForumManager {
                 .sendMessageComponents(requestContainer.build()).useComponentsV2().setAllowedMentions(List.of()).queue(_ -> {
                     onRequested.run();
                 });
-         DynamicMessageList.INTEREST_FORUM_DASHBOARD.update(); // todo awaiting forum channel processing
+         ReactiveMessageList.INTEREST_FORUM_DASHBOARD.update(); // todo awaiting forum channel processing
     }
 
     /**

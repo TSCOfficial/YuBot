@@ -1,7 +1,7 @@
 package ch.frily.yubot.service.ticket.slashcommand;
 
 import ch.frily.yubot.exception.ExceptionHandler;
-import ch.frily.yubot.service.postoffice.DynamicMessageList;
+import ch.frily.yubot.service.postoffice.ReactiveMessageList;
 import ch.frily.yubot.service.ticket.TicketType;
 import ch.frily.yubot.service.ticket.repository.TicketTypeControlRepository;
 import ch.frily.yubot.interaction.command.ISlashSubcommand;
@@ -71,7 +71,7 @@ public class TicketTypeControlCmd implements ISlashSubcommand {
 
         event.reply(String.format("✅ Tickettyp '%s' erfolgreich auf **%s** gesetzt", type.getLabel(), isLocked ? "geschlossen" : "geöffnet")).setEphemeral(true).queue();
 
-        DynamicMessageList.TICKET_PANEL.update();
-        DynamicMessageList.TEAMLIST.update();
+        ReactiveMessageList.TICKET_PANEL.update();
+        ReactiveMessageList.TEAMLIST.update();
     }
 }

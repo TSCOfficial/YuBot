@@ -5,8 +5,8 @@ import ch.frily.yubot.service.activemod.repository.ActiveModTrackingRepository;
 import ch.frily.yubot.service.activemod.embed.ActiveModActivityRequestEmbed;
 import ch.frily.yubot.service.activemod.embed.ClosureLogEmbed;
 import ch.frily.yubot.exception.ThrowingConsumer;
+import ch.frily.yubot.service.postoffice.ReactiveMessageList;
 import ch.frily.yubot.service.profile.repository.SettingRepository;
-import ch.frily.yubot.service.postoffice.DynamicMessageList;
 import ch.frily.yubot.service.activemod.button.ActiveModActivityProveBtn;
 import ch.frily.yubot.service.activemod.button.ActiveModOptOutBtn;
 import ch.frily.yubot.service.postoffice.button.DeleteMessageBtn;
@@ -116,8 +116,8 @@ public class Closure {
             guild.getManager().setIcon(Icon.from(serverIcon)).queue();
             guild.getManager().setBanner(Icon.from(serverBanner)).queue();
         }
-        DynamicMessageList.TICKET_PANEL.update();
-        DynamicMessageList.ACTIVE_MOD_DASHBOARD.update();
+        ReactiveMessageList.TICKET_PANEL.update();
+        ReactiveMessageList.ACTIVE_MOD_DASHBOARD.update();
     }
 
     /**

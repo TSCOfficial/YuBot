@@ -1,7 +1,7 @@
 package ch.frily.yubot.service.activemod.slashcommand;
 
 import ch.frily.yubot.service.activemod.repository.ActiveModControlRepository;
-import ch.frily.yubot.service.postoffice.DynamicMessageList;
+import ch.frily.yubot.service.postoffice.ReactiveMessageList;
 import ch.frily.yubot.interaction.command.ISlashSubcommand;
 import ch.frily.yubot.EnvKey;
 import net.dv8tion.jda.api.Permission;
@@ -76,6 +76,6 @@ public class ActiveModControlCmd implements ISlashSubcommand {
                 """, timestamp)).queue(message -> message.delete().queueAfter(delay, TimeUnit.SECONDS));
             event.reply("Die Opt-in Funktion wurde deaktiviert.").setEphemeral(true).queue();
         }
-        DynamicMessageList.ACTIVE_MOD_DASHBOARD.update();
+        ReactiveMessageList.ACTIVE_MOD_DASHBOARD.update();
     }
 }

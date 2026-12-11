@@ -2,7 +2,7 @@ package ch.frily.yubot.service.activemod.event;
 
 import ch.frily.yubot.event.IEvent;
 import ch.frily.yubot.service.activemod.Closure;
-import ch.frily.yubot.service.postoffice.DynamicMessageList;
+import ch.frily.yubot.service.postoffice.ReactiveMessageList;
 import net.dv8tion.jda.api.events.guild.member.GuildMemberRoleRemoveEvent;
 import ch.frily.yubot.EnvKey;
 import ch.frily.yubot.util.Util;
@@ -35,7 +35,7 @@ public class OnOptOutEvent implements IEvent<GuildMemberRoleRemoveEvent> {
                 Closure.getInstance().triggerUpdate();
             }
 
-            DynamicMessageList.TEAMLIST.update();
+            ReactiveMessageList.TEAMLIST.update();
         }
     }
 }
