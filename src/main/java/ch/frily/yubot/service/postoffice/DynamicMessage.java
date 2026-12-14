@@ -10,13 +10,20 @@ import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
 import net.dv8tion.jda.api.utils.messages.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 /**
  * Message Context superclass<br>
  * <p>
  *     Using this class, you can create dynamic messages that keep their context depending on the defined uses.<br>
- *     The possible uses are dynamic managed updates of the message, or the deletion of the message.
+ *     The possibility are:
+ *     <ul>
+ *         <li>Reactive message - The message updates itself</li>
+ *         <li>Ephemeral message - The message deletes itself</li>
+ *         <li>Paginate - Message with pagination control</li>
+ *     </ul>
  * </p>
  * <p>
  *     <b>Reactive message</b><br>
@@ -32,6 +39,9 @@ public class DynamicMessage {
     @Getter
     private String id = Randomizer.alphaNumeric(24);
 
+    /**
+     * The data of the message
+     */
     @Setter
     private MessageCreateData messageData;
 
@@ -49,6 +59,11 @@ public class DynamicMessage {
     @Getter
     @Setter
     private String privateMessageContext;
+
+    @Getter
+    @Setter
+    public boolean isPaginated = false;
+
 
     public MessageCreateData getAsCreateData() {
         return build();

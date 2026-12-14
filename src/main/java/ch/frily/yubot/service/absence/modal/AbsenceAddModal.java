@@ -264,7 +264,7 @@ public class AbsenceAddModal extends Modal {
     }
 
     /**
-     * Check if the absence would exceed the maximum number ({@link #MAX_ABSENCES_AT_SAME_TIME}) of items that can be displayed at the same time on the container
+     * Check if the absence would exceed the maximum number ({@link #MAX_ABSENCES_AT_SAME_TIME}) of sections that can be displayed at the same time on the container
      * @param startTime start date-time of the absence
      * @param endTime end date-time of the absence
      * @throws SQLException Database failure

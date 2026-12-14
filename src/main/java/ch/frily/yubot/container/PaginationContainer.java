@@ -22,7 +22,7 @@ public abstract class PaginationContainer extends Container {
     private static final Logger log = LoggerFactory.getLogger(PaginationContainer.class);
 
     /**
-     * Holds a list of items that build up a page
+     * Holds a list of sections that build up a page
      * @param number
      * @param items
      */
@@ -44,7 +44,7 @@ public abstract class PaginationContainer extends Container {
     @Setter
     private int currentPageComponentCount = 0;
 
-    /** List of the items */
+    /** List of the sections */
     private final List<PaginationItem> items = new ArrayList<>();
 
     @Getter
@@ -91,8 +91,8 @@ public abstract class PaginationContainer extends Container {
      * <p>
      * Discord limits a message to {@value Message#MAX_COMPONENT_COUNT_IN_COMPONENT_TREE} components
      * including all nested ones, so everything that is rendered on every page has to be subtracted
-     * from that budget before the items get distributed.
-     * @return The components left over for the items of one page
+     * from that budget before the sections get distributed.
+     * @return The components left over for the sections of one page
      */
     public int getItemComponentBudget(){
         int reserved = CONTAINER_COMPONENT_COUNT
@@ -103,7 +103,7 @@ public abstract class PaginationContainer extends Container {
     }
 
     /**
-     * Build the pages from the items
+     * Build the pages from the sections
      * <p>
      * Items that exceed the {@link #getItemComponentBudget() component budget} of a page get
      * {@link PaginationItem#split(PaginationContainer) split} into several chunks that each keep the item's title.
@@ -115,8 +115,8 @@ public abstract class PaginationContainer extends Container {
         int budget = getItemComponentBudget();
         List<PaginationItem> currentProcessedItems = new ArrayList<>();
 
-        // todo das splitten funktioniert zwar, aber splittet nur seine eigenen items auf. alle absenzen müssen demnach in eine liste verpackt werden und dann werden sie erst gesplittet
-        //List<ContainerChildComponent> splittedItem = items.stream().flatMap(item -> item.getChildren().stream()).toList();
+        // todo das splitten funktioniert zwar, aber splittet nur seine eigenen sections auf. alle absenzen müssen demnach in eine liste verpackt werden und dann werden sie erst gesplittet
+        //List<ContainerChildComponent> splittedItem = sections.stream().flatMap(item -> item.getChildren().stream()).toList();
         for (PaginationItem item : items) {
 
             // Start the next page before the current one runs over the budget
@@ -144,7 +144,7 @@ public abstract class PaginationContainer extends Container {
     public net.dv8tion.jda.api.components.container.Container buildPagination() {
         buildPages();
 
-        // The requested page may no longer exist, e.g. when items were removed in the meantime
+        // The requested page may no longer exist, e.g. when sections were removed in the meantime
         currentPage = Math.clamp(currentPage, 0, pages.size() - 1);
 
         List<ContainerChildComponent> components = new ArrayList<>();
