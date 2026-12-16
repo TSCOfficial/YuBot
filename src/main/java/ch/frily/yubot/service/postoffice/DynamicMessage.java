@@ -5,8 +5,12 @@ import ch.frily.yubot.util.Randomizer;
 import ch.frily.yubot.util.Util;
 import lombok.Getter;
 import lombok.Setter;
+import net.dv8tion.jda.api.components.MessageTopLevelComponent;
 import net.dv8tion.jda.api.components.separator.Separator;
 import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
+import net.dv8tion.jda.api.entities.Message;
+import net.dv8tion.jda.api.entities.MessageEmbed;
+import net.dv8tion.jda.api.utils.FileUpload;
 import net.dv8tion.jda.api.utils.messages.*;
 
 import java.time.LocalDateTime;
@@ -39,11 +43,25 @@ public class DynamicMessage {
     @Getter
     private String id = Randomizer.alphaNumeric(24);
 
-    /**
-     * The data of the message
-     */
     @Setter
-    private MessageCreateData messageData;
+    @Getter
+    private String content;
+
+    @Setter
+    @Getter
+    private List<MessageEmbed> embeds = new ArrayList<>();
+
+    @Getter
+    @Setter
+    private List<MessageTopLevelComponent> components = new ArrayList<>();
+
+    @Setter
+    @Getter
+    private List<FileUpload> files = new ArrayList<>();
+
+    @Setter
+    @Getter
+    private List<Message.MentionType> allowedMentions = new ArrayList<>();
 
     /** Delete after <code>x</code> minutes */
     @Getter
@@ -62,8 +80,15 @@ public class DynamicMessage {
 
     @Getter
     @Setter
-    public boolean isPaginated = false;
+    private List<PaginationPage> pages = new ArrayList<>();
 
+    public boolean isPaginated() {
+        return pages != null && !pages.isEmpty();
+    }
+
+    public boolean isEphemeral() {
+        return deleteAfter > 0;
+    }
 
     public MessageCreateData getAsCreateData() {
         return build();
@@ -81,29 +106,15 @@ public class DynamicMessage {
      * @return
      */
     private MessageCreateData build() {
-        MessageCreateBuilder messageBuilder = MessageCreateBuilder.from(messageData);
 
-        String deleteInNotice = null;
-        if (deleteAfter > 0) {
-            long formattedTime = Util.toEpochSeconds(LocalDateTime.now().plusMinutes(deleteAfter));
-            deleteInNotice = "\n-# Nachricht wird <t:%s:R> gelöscht.".formatted(formattedTime);
-        }
-
-        String dmMessageFooter = String.format("-# <:ServerIconrund:1574129338222125287> %s ∙ Interest-Forum Management | <t:%s:F>", EnvKey.GUILD_YUSERVER.getAsGuild().getName(), Util.toEpochSeconds(LocalDateTime.now()));
-
-        // add private msg context to message v1 (content)
-        if (!messageData.getContent().isBlank()) {
-            if (Objects.nonNull(deleteInNotice)) {
-                messageBuilder.addContent(deleteInNotice);
-            }
-            if (isPrivate) {
-                messageBuilder.addContent("\n" + dmMessageFooter);
-            }
-        }
-
-        // add private msg context to message v2 (component)
-        if (!messageData.getComponents().isEmpty()) {
-            messageBuilder.addComponents(messageData.getComponents());
+        // Building message
+        MessageCreateBuilder messageBuilder = new MessageCreateBuilder();
+        messageBuilder.setContent(content);
+        messageBuilder.setEmbeds(embeds);
+        messageBuilder.setFiles(files);
+        messageBuilder.setAllowedMentions(allowedMentions);
+        if (!components.isEmpty()) {
+            messageBuilder.setComponents(components);
             messageBuilder.useComponentsV2(true);
 
             if (Objects.nonNull(deleteInNotice)) {
@@ -114,6 +125,71 @@ public class DynamicMessage {
                 messageBuilder.addComponents(TextDisplay.of(dmMessageFooter));
             }
         }
+
+        // add private msg context to message v1 (content)
+        if (!content.isBlank()) {
+            if (isPrivate) {
+                messageBuilder.addContent("\n" + dmMessageFooter);
+            }
+        }
+
+        // add private msg context to message v2 (component)
+        if (!components.isEmpty()) {
+            messageBuilder.addComponents(components);
+            messageBuilder.useComponentsV2(true);
+
+
+        }
         return messageBuilder.build();
     }
+
+    /**
+     * Get the notice telling the user that this message will sonn be deleted.
+     * @return
+     */
+    private String getEphemeralNotice() {
+        if (isEphemeral()) {
+            long formattedTime = Util.toEpochSeconds(LocalDateTime.now().plusMinutes(deleteAfter));
+            return "\n-# Nachricht wird <t:%s:R> gelöscht.".formatted(formattedTime);
+        } else {
+            return "";
+        }
+    }
+
+    private String getPrivateMessageFooter() {
+        if (isPrivate) {
+            return String.format("-# <:ServerIconrund:1574129338222125287> %s ∙ %s | <t:%s:F>", EnvKey.GUILD_YUSERVER.getAsGuild().getName(), getPrivateMessageContext(), Util.toEpochSeconds(LocalDateTime.now()));
+        } else {
+            return "";
+        }
+    }
+
+    /**
+     * Builds the message that is compatible with the components v2 format
+     * @return
+     */
+    private MessageCreateBuilder buildComponentsV2() {
+        MessageCreateBuilder messageBuilder = new MessageCreateBuilder();
+        messageBuilder.setFiles(files);
+        messageBuilder.setAllowedMentions(allowedMentions);
+
+        if (!components.isEmpty()) {
+            messageBuilder.setComponents(components);
+            messageBuilder.useComponentsV2(true);
+
+            if (isEphemeral()) {
+                messageBuilder.addComponents(TextDisplay.of(getEphemeralNotice()));
+            }
+            if (isPrivate) {
+                messageBuilder.addComponents(Separator.createDivider(Separator.Spacing.SMALL));
+                messageBuilder.addComponents(TextDisplay.of(getPrivateMessageFooter()));
+            }
+        }
+    }
+
+    /**
+     * Builds the message that is compatible with the message v1 format
+     * @return
+     */
+    private MessageCreateBuilder buildMessageV1()
 }
