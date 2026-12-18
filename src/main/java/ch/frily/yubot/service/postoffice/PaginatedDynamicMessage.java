@@ -14,6 +14,8 @@ import net.dv8tion.jda.api.components.separator.Separator;
 import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
 import net.dv8tion.jda.api.components.utils.ComponentIterator;
 import net.dv8tion.jda.api.entities.Message;
+import net.dv8tion.jda.api.entities.emoji.Emoji;
+import net.dv8tion.jda.api.entities.emoji.EmojiUnion;
 import net.dv8tion.jda.api.utils.messages.MessageCreateData;
 import net.dv8tion.jda.api.utils.messages.MessageEditData;
 import org.reflections.Reflections;
@@ -239,23 +241,25 @@ public abstract class PaginatedDynamicMessage extends DynamicMessage {
     }
 
     private List<ContainerChildComponent> getNavigationComponents(int currentPage, int pageCount) {
-        DynamicPaginationNavBtn home = navButton(0, "≪", currentPage == 0);
-        DynamicPaginationNavBtn previous = navButton(currentPage - 1, "‹", currentPage == 0);
-        DynamicPaginationNavBtn indicator = navButton(currentPage, (currentPage + 1) + "/" + pageCount, true);
-        DynamicPaginationNavBtn next = navButton(currentPage + 1, "›", currentPage >= pageCount - 1);
+        DynamicPaginationNavBtn home = navButton(0, ButtonStyle.PRIMARY,"≪", Emoji.fromFormatted("<:home:1526737131282763816>"), currentPage == 0);
+        DynamicPaginationNavBtn previous = navButton(currentPage - 1, ButtonStyle.SECONDARY, "‹", null, currentPage == 0);
+        DynamicPaginationNavBtn indicator = navButton(currentPage, ButtonStyle.SECONDARY, (currentPage + 1) + "/" + pageCount, null, true);
+        DynamicPaginationNavBtn next = navButton(currentPage + 1, ButtonStyle.SECONDARY, "›", null, currentPage >= pageCount - 1);
         return List.of(
                 Separator.createDivider(Separator.Spacing.SMALL),
                 ActionRow.of(home.build(), previous.build(), indicator.build(), next.build())
         );
     }
 
-    private DynamicPaginationNavBtn navButton(int targetPage, String label, boolean disabled) {
+    private DynamicPaginationNavBtn navButton(int targetPage, ButtonStyle style, String label, EmojiUnion emoji, boolean disabled) {
         DynamicPaginationNavBtn button = new DynamicPaginationNavBtn();
         button.addArgument("name", this.getClass().getName());
-        log.info("Creating nav button with id {}", this.getClass().getName());
         button.addArgument("p", Math.max(0, targetPage));
+        if (Objects.nonNull(emoji)) {
+            button.setEmoji(emoji);
+        }
         button.setLabel(label);
-        button.setStyle(ButtonStyle.SECONDARY);
+        button.setStyle(style);
         button.setDisabled(disabled);
         return button;
     }

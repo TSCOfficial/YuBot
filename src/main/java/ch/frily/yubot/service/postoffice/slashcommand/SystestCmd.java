@@ -43,6 +43,5 @@ public class SystestCmd implements ISlashCommand {
         //new TestPagination().replyTo(event);
 
         DynamicMessage msg = new DynamicMessage();
-        msg.set
     }
 }
