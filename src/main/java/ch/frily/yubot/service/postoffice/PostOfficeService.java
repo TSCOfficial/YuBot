@@ -10,6 +10,7 @@ import ch.frily.yubot.scheduler.IScheduler;
 import ch.frily.yubot.service.Service;
 import ch.frily.yubot.service.postoffice.button.AddServeropenRoleBtn;
 import ch.frily.yubot.service.postoffice.button.DeleteMessageBtn;
+import ch.frily.yubot.service.postoffice.button.DynamicPaginationNavBtn;
 import ch.frily.yubot.service.postoffice.button.PaginationNavBtn;
 import ch.frily.yubot.service.postoffice.event.RemoveEphemeralMessageEvent;
 import ch.frily.yubot.service.postoffice.modal.SendEditMessageModal;
@@ -75,6 +76,7 @@ public class PostOfficeService extends Service {
         return List.of(
                 new AddServeropenRoleBtn(),
                 new DeleteMessageBtn(),
+                new DynamicPaginationNavBtn(),
                 new PaginationNavBtn()
         );
     }

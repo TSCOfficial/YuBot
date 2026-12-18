@@ -5,18 +5,26 @@ import ch.frily.yubot.util.Randomizer;
 import ch.frily.yubot.util.Util;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.components.MessageTopLevelComponent;
 import net.dv8tion.jda.api.components.separator.Separator;
 import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.MessageEmbed;
+import net.dv8tion.jda.api.entities.User;
+import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
+import net.dv8tion.jda.api.interactions.InteractionHook;
+import net.dv8tion.jda.api.interactions.callbacks.IReplyCallback;
 import net.dv8tion.jda.api.utils.FileUpload;
-import net.dv8tion.jda.api.utils.messages.*;
+import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
+import net.dv8tion.jda.api.utils.messages.MessageCreateData;
+import net.dv8tion.jda.api.utils.messages.MessageEditData;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Consumer;
 
 /**
  * Message Context superclass<br>
@@ -37,7 +45,13 @@ import java.util.Objects;
  * @author Aliz Rose Frily
  * @since v2.7.0
  */
+@Slf4j
 public class DynamicMessage {
+
+    public enum Format {
+        V1,
+        V2
+    }
 
     @Setter
     @Getter
@@ -47,149 +61,231 @@ public class DynamicMessage {
     @Getter
     private String content;
 
-    @Setter
     @Getter
     private List<MessageEmbed> embeds = new ArrayList<>();
 
     @Getter
-    @Setter
     private List<MessageTopLevelComponent> components = new ArrayList<>();
 
-    @Setter
     @Getter
     private List<FileUpload> files = new ArrayList<>();
 
-    @Setter
     @Getter
     private List<Message.MentionType> allowedMentions = new ArrayList<>();
 
-    /** Delete after <code>x</code> minutes */
+    @Getter
+    private Format format = Format.V1;
+
+    /** Delete after this many minutes. Zero disables automatic deletion. */
+    @Getter
+    private int deleteAfter;
+
+    /** Whether to append the private-message context footer. */
     @Getter
     @Setter
-    private int deleteAfter = 0;
+    private boolean isPrivate;
 
-    /** If the message is for direct messag */
-    @Getter
-    @Setter
-    private boolean isPrivate = false;
-
-    /** Displays the context of the given message, when the message is sent via DM ({@link #setPrivate setPrivate(true)})*/
+    /** Context displayed in the footer of a private message. */
     @Getter
     @Setter
     private String privateMessageContext;
 
+    /** Optional database-backed identity for a message that should update itself. */
     @Getter
     @Setter
-    private List<PaginationPage> pages = new ArrayList<>();
+    private ReactiveMessageList reactiveMessage;
+
+    public void setEmbeds(List<MessageEmbed> embeds) {
+        this.embeds = new ArrayList<>(Objects.requireNonNull(embeds, "embeds"));
+    }
+
+    public void setComponents(List<MessageTopLevelComponent> components) {
+        this.components = new ArrayList<>(Objects.requireNonNull(components, "components"));
+    }
+
+    public void setFiles(List<FileUpload> files) {
+        this.files = new ArrayList<>(Objects.requireNonNull(files, "files"));
+    }
+
+    public void setAllowedMentions(List<Message.MentionType> allowedMentions) {
+        this.allowedMentions = new ArrayList<>(Objects.requireNonNull(allowedMentions, "allowedMentions"));
+    }
+
+    public void setDeleteAfter(int deleteAfter) {
+        if (deleteAfter < 0) {
+            throw new IllegalArgumentException("deleteAfter must not be negative");
+        }
+        this.deleteAfter = deleteAfter;
+    }
+
+    public void setFormat(Format format) {
+        this.format = Objects.requireNonNull(format, "format");
+    }
 
     public boolean isPaginated() {
-        return pages != null && !pages.isEmpty();
+        return false;
     }
 
     public boolean isEphemeral() {
         return deleteAfter > 0;
     }
 
+    /**
+     * Copies a JDA message template into this instance. This keeps templates built with JDA's
+     * builders compatible with the dynamic-message metadata and send helpers.
+     */
+    public void setMessageData(MessageCreateData messageData) {
+        Objects.requireNonNull(messageData, "messageData");
+        setContent(messageData.getContent());
+        setEmbeds(new ArrayList<>(messageData.getEmbeds()));
+        setComponents(new ArrayList<>(messageData.getComponents()));
+        setFiles(new ArrayList<>(messageData.getFiles()));
+        setAllowedMentions(new ArrayList<>(messageData.getAllowedMentions()));
+        setFormat(messageData.isUsingComponentsV2() ? Format.V2 : Format.V1);
+    }
+
     public MessageCreateData getAsCreateData() {
-        return build();
+        return buildCreateData(components, format == Format.V2);
     }
 
     public MessageEditData getAsEditData() {
-        return MessageEditData.fromCreateData(build());
+        return MessageEditData.fromCreateData(getAsCreateData());
     }
 
     /**
-     * Builds the message, appending any message style depending on the set options
-     * <p>
-     *     Use
-     * </p>
-     * @return
+     * Build a message using the requested component format. V2 messages cannot contain a
+     * traditional message body or embeds, so ambiguous combinations fail immediately.
      */
-    private MessageCreateData build() {
-
-        // Building message
-        MessageCreateBuilder messageBuilder = new MessageCreateBuilder();
-        messageBuilder.setContent(content);
-        messageBuilder.setEmbeds(embeds);
-        messageBuilder.setFiles(files);
-        messageBuilder.setAllowedMentions(allowedMentions);
-        if (!components.isEmpty()) {
-            messageBuilder.setComponents(components);
-            messageBuilder.useComponentsV2(true);
-
-            if (Objects.nonNull(deleteInNotice)) {
-                messageBuilder.addComponents(TextDisplay.of(deleteInNotice));
-            }
-            if (isPrivate) {
-                messageBuilder.addComponents(Separator.createDivider(Separator.Spacing.SMALL));
-                messageBuilder.addComponents(TextDisplay.of(dmMessageFooter));
-            }
+    protected MessageCreateData buildCreateData(List<MessageTopLevelComponent> messageComponents, boolean componentsV2) {
+        if (componentsV2 && (content != null && !content.isBlank() || !embeds.isEmpty())) {
+            throw new IllegalStateException("Components V2 messages cannot contain content or embeds");
         }
 
-        // add private msg context to message v1 (content)
-        if (!content.isBlank()) {
-            if (isPrivate) {
-                messageBuilder.addContent("\n" + dmMessageFooter);
-            }
-        }
+        MessageCreateBuilder builder = new MessageCreateBuilder()
+                .setFiles(files)
+                .setAllowedMentions(allowedMentions);
 
-        // add private msg context to message v2 (component)
-        if (!components.isEmpty()) {
-            messageBuilder.addComponents(components);
-            messageBuilder.useComponentsV2(true);
-
-
-        }
-        return messageBuilder.build();
-    }
-
-    /**
-     * Get the notice telling the user that this message will sonn be deleted.
-     * @return
-     */
-    private String getEphemeralNotice() {
-        if (isEphemeral()) {
-            long formattedTime = Util.toEpochSeconds(LocalDateTime.now().plusMinutes(deleteAfter));
-            return "\n-# Nachricht wird <t:%s:R> gelöscht.".formatted(formattedTime);
+        if (componentsV2) {
+            List<MessageTopLevelComponent> renderedComponents = new ArrayList<>(messageComponents);
+            appendV2Footer(renderedComponents);
+            builder.setComponents(renderedComponents).useComponentsV2(true);
         } else {
-            return "";
+            builder.setContent(appendV1Footer(content))
+                    .setEmbeds(embeds)
+                    .setComponents(messageComponents)
+                    .useComponentsV2(false);
         }
+        return builder.build();
+    }
+
+    private String appendV1Footer(String messageContent) {
+        List<String> additions = new ArrayList<>();
+        if (isEphemeral()) {
+            additions.add(getEphemeralNotice().stripLeading());
+        }
+        if (isPrivate) {
+            additions.add(getPrivateMessageFooter());
+        }
+        if (additions.isEmpty()) {
+            return messageContent;
+        }
+
+        String baseContent = messageContent == null ? "" : messageContent;
+        if (baseContent.isBlank()) {
+            return String.join("\n", additions);
+        }
+        return baseContent + "\n" + String.join("\n", additions);
+    }
+
+    private void appendV2Footer(List<MessageTopLevelComponent> renderedComponents) {
+        if (isEphemeral()) {
+            renderedComponents.add(TextDisplay.of(getEphemeralNotice().stripLeading()));
+        }
+        if (isPrivate) {
+            renderedComponents.add(Separator.createDivider(Separator.Spacing.SMALL));
+            renderedComponents.add(TextDisplay.of(getPrivateMessageFooter()));
+        }
+    }
+
+    /** Number of extra V2 components appended by ephemeral/private message decorations. */
+    protected int getV2FooterComponentCount() {
+        return (isEphemeral() ? 1 : 0) + (isPrivate ? 2 : 0);
+    }
+
+    private String getEphemeralNotice() {
+        long deleteAt = Util.toEpochSeconds(LocalDateTime.now().plusMinutes(deleteAfter));
+        return "-# Nachricht wird <t:%s:R> gelöscht.".formatted(deleteAt);
     }
 
     private String getPrivateMessageFooter() {
-        if (isPrivate) {
-            return String.format("-# <:ServerIconrund:1574129338222125287> %s ∙ %s | <t:%s:F>", EnvKey.GUILD_YUSERVER.getAsGuild().getName(), getPrivateMessageContext(), Util.toEpochSeconds(LocalDateTime.now()));
+        String guildName = EnvKey.GUILD_YUSERVER.getAsGuild().getName();
+        String context = privateMessageContext == null ? "" : privateMessageContext;
+        return "-# <:ServerIconrund:1574129338222125287> %s ∙ %s | <t:%s:F>"
+                .formatted(guildName, context, Util.toEpochSeconds(LocalDateTime.now()));
+    }
+
+    /** Send this message to a channel and apply its reactive/ephemeral behavior after success. */
+    public void sendTo(MessageChannel channel) {
+        sendTo(channel, null, null);
+    }
+
+    /** Send this message and invoke callbacks after the message has been recorded. */
+    public void sendTo(MessageChannel channel, Consumer<? super Message> onSuccess, Consumer<? super Throwable> onFailure) {
+        Objects.requireNonNull(channel, "channel").sendMessage(getAsCreateData()).queue(message -> {
+            registerSentMessage(message);
+            if (onSuccess != null) {
+                onSuccess.accept(message);
+            }
+        }, onFailure == null ? exception -> log.error("Could not send dynamic message {}", id, exception) : onFailure);
+    }
+
+    /** Open a DM and send this message there. */
+    public void sendTo(User user) {
+        Objects.requireNonNull(user, "user").openPrivateChannel().queue(channel -> sendTo(channel),
+                exception -> log.error("Could not open a private channel for dynamic message {}", id, exception));
+    }
+
+    /** Reply to an interaction and register the resulting message for reactive/ephemeral behavior. */
+    public void replyTo(IReplyCallback interaction) {
+        interaction = Objects.requireNonNull(interaction, "interaction");
+        if (interaction.isAcknowledged()) {
+            sendTo(interaction.getHook());
         } else {
-            return "";
+            interaction.reply(getAsCreateData()).queue(hook -> {
+                Message message = hook.getCallbackResponse().getMessage();
+                if (message != null) {
+                    registerSentMessage(message);
+                }
+            }, exception -> log.error("Could not reply with dynamic message {}", id, exception));
         }
+
+    }
+
+    /** Send a follow-up through an interaction hook. */
+    public void sendTo(InteractionHook hook) {
+        Objects.requireNonNull(hook, "hook").sendMessage(getAsCreateData()).queue(this::registerSentMessage,
+                exception -> log.error("Could not send dynamic message {} through interaction hook", id, exception));
     }
 
     /**
-     * Builds the message that is compatible with the components v2 format
-     * @return
+     * Call from an interaction callback after sending {@link #getAsCreateData()} when the
+     * message was created by an interaction rather than {@link #sendTo(MessageChannel)}.
      */
-    private MessageCreateBuilder buildComponentsV2() {
-        MessageCreateBuilder messageBuilder = new MessageCreateBuilder();
-        messageBuilder.setFiles(files);
-        messageBuilder.setAllowedMentions(allowedMentions);
-
-        if (!components.isEmpty()) {
-            messageBuilder.setComponents(components);
-            messageBuilder.useComponentsV2(true);
-
-            if (isEphemeral()) {
-                messageBuilder.addComponents(TextDisplay.of(getEphemeralNotice()));
+    public void registerSentMessage(Message message) {
+        Objects.requireNonNull(message, "message");
+        if (isEphemeral()) {
+            if (message.isFromGuild()) {
+                MessageManager.getInstance().registerEphemeralMessage(this, message);
+            } else {
+                message.delete().queueAfter(deleteAfter, java.util.concurrent.TimeUnit.MINUTES);
             }
-            if (isPrivate) {
-                messageBuilder.addComponents(Separator.createDivider(Separator.Spacing.SMALL));
-                messageBuilder.addComponents(TextDisplay.of(getPrivateMessageFooter()));
+        }
+        if (reactiveMessage != null) {
+            try {
+                reactiveMessage.remember(message);
+            } catch (Exception exception) {
+                log.error("Could not remember reactive dynamic message {}", id, exception);
             }
         }
     }
-
-    /**
-     * Builds the message that is compatible with the message v1 format
-     * @return
-     */
-    private MessageCreateBuilder buildMessageV1()
 }

@@ -1,7 +1,10 @@
 package ch.frily.yubot.service.postoffice;
 
 import java.util.List;
+import java.util.Objects;
 
-public record PaginationPage<I>(PaginationSection<I> header, List<PaginationSection<I>> sections, PaginationSection<I> footer) {
-
+public record PaginationPage(PaginationSection header, List<PaginationSection> sections, PaginationSection footer) {
+    public PaginationPage {
+        sections = List.copyOf(Objects.requireNonNull(sections, "sections"));
+    }
 }
