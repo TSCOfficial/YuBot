@@ -40,8 +40,8 @@ public class SystestCmd implements ISlashCommand {
     public void execute(@NonNull SlashCommandInteractionEvent event) throws SQLException, ClassNotFoundException {
 //        event.reply("no content").queue();
 
-        //new TestPagination().replyTo(event);
+        new TestPagination().replyTo(event);
 
-        DynamicMessage msg = new DynamicMessage();
+        //DynamicMessage msg = new DynamicMessage();
     }
 }

@@ -2,15 +2,23 @@ package ch.frily.yubot.service.postoffice.message;
 
 import ch.frily.yubot.service.postoffice.PaginatedDynamicMessage;
 import ch.frily.yubot.service.postoffice.PaginationSection;
+import net.dv8tion.jda.api.components.container.Container;
 import net.dv8tion.jda.api.components.separator.Separator;
 import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
 
+import java.awt.*;
 import java.time.LocalDateTime;
 
 public class TestPagination extends PaginatedDynamicMessage {
     
     public TestPagination() {
         super();
+        this.setHeader(PaginationSection.of(
+                TextDisplay.of("Pagination Testing")
+        ));
+        this.setFooter(PaginationSection.of(
+                TextDisplay.ofFormat("Tested at %s", LocalDateTime.now())
+        ));
         this.addSection(PaginationSection.of(
                 TextDisplay.of("#1"),
                 TextDisplay.of("Current time is:"),
@@ -88,5 +96,6 @@ public class TestPagination extends PaginatedDynamicMessage {
                 Separator.createDivider(Separator.Spacing.LARGE),
                 TextDisplay.of("End of message")
         ));
+        this.setAccentColor(Color.orange);
     }
 }

@@ -1,5 +1,6 @@
 package ch.frily.yubot.service.postoffice;
 
+import net.dv8tion.jda.api.components.Component;
 import net.dv8tion.jda.api.components.MessageTopLevelComponent;
 import net.dv8tion.jda.api.components.container.ContainerChildComponent;
 

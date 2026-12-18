@@ -1,14 +1,17 @@
 package ch.frily.yubot.service.postoffice;
 
+import ch.frily.yubot.container.PaginationContainer;
 import ch.frily.yubot.exception.InvalidStateException;
 import ch.frily.yubot.service.postoffice.button.DynamicPaginationNavBtn;
 import ch.frily.yubot.util.Randomizer;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.extern.java.Log;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.components.MessageTopLevelComponent;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import net.dv8tion.jda.api.components.buttons.ButtonStyle;
+import net.dv8tion.jda.api.components.container.Container;
 import net.dv8tion.jda.api.components.container.ContainerChildComponent;
 import net.dv8tion.jda.api.components.separator.Separator;
 import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
@@ -18,6 +21,7 @@ import net.dv8tion.jda.api.entities.emoji.Emoji;
 import net.dv8tion.jda.api.entities.emoji.EmojiUnion;
 import net.dv8tion.jda.api.utils.messages.MessageCreateData;
 import net.dv8tion.jda.api.utils.messages.MessageEditData;
+import org.jetbrains.annotations.Nullable;
 import org.reflections.Reflections;
 
 import java.awt.Color;
@@ -47,6 +51,9 @@ public abstract class PaginatedDynamicMessage extends DynamicMessage {
     @Getter
     @Setter
     private Color accentColor;
+    @Getter
+    @Setter
+    private boolean useContainer;
     private String sessionId;
 
     public void setHeaderComponents(Collection<? extends ContainerChildComponent> components) {
@@ -241,24 +248,34 @@ public abstract class PaginatedDynamicMessage extends DynamicMessage {
     }
 
     private List<ContainerChildComponent> getNavigationComponents(int currentPage, int pageCount) {
-        DynamicPaginationNavBtn home = navButton(0, ButtonStyle.PRIMARY,"≪", Emoji.fromFormatted("<:home:1526737131282763816>"), currentPage == 0);
+        List<ContainerChildComponent> navigation = new ArrayList<>();
+        navigation.add(Separator.createDivider(Separator.Spacing.LARGE));
+        log.info("current page: {}, page count: {}", currentPage, pageCount);
+        DynamicPaginationNavBtn home = navButton(0, ButtonStyle.PRIMARY,null, Emoji.fromFormatted("<:home:1526737131282763816>"), currentPage == 0);
         DynamicPaginationNavBtn previous = navButton(currentPage - 1, ButtonStyle.SECONDARY, "‹", null, currentPage == 0);
-        DynamicPaginationNavBtn indicator = navButton(currentPage, ButtonStyle.SECONDARY, (currentPage + 1) + "/" + pageCount, null, true);
+        DynamicPaginationNavBtn indicator = navButton(currentPage, ButtonStyle.SECONDARY, String.valueOf(currentPage + 1), null, true);
         DynamicPaginationNavBtn next = navButton(currentPage + 1, ButtonStyle.SECONDARY, "›", null, currentPage >= pageCount - 1);
-        return List.of(
-                Separator.createDivider(Separator.Spacing.SMALL),
-                ActionRow.of(home.build(), previous.build(), indicator.build(), next.build())
-        );
+        navigation.add(ActionRow.of(home.build(), previous.build(), indicator.build(), next.build()));
+        if (!pages.isEmpty()) {
+            log.info("current page: {}, current items: {}, total items: {}", currentPage, pages.get(currentPage).sections().size(), pages.stream().mapToInt(page -> page.sections().size()).sum());
+            navigation.add(TextDisplay.ofFormat("-# Resultat %d-%d von %d ∙ Seite %d / %d", pages.get(currentPage).sections().size(), pages.stream().mapToInt(page -> page.sections().size()).sum(), pageCount, currentPage + 1, pageCount));
+        } else {
+            navigation.add(TextDisplay.ofFormat("-# Keine Ergebnisse gefunden"));
+        }
+
+        return navigation;
     }
 
-    private DynamicPaginationNavBtn navButton(int targetPage, ButtonStyle style, String label, EmojiUnion emoji, boolean disabled) {
+    private DynamicPaginationNavBtn navButton(int targetPage, ButtonStyle style, @Nullable String label, @Nullable EmojiUnion emoji, boolean disabled) {
         DynamicPaginationNavBtn button = new DynamicPaginationNavBtn();
         button.addArgument("name", this.getClass().getName());
         button.addArgument("p", Math.max(0, targetPage));
         if (Objects.nonNull(emoji)) {
             button.setEmoji(emoji);
         }
+        if (Objects.nonNull(label)) {
         button.setLabel(label);
+        }
         button.setStyle(style);
         button.setDisabled(disabled);
         return button;
