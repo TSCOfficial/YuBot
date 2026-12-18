@@ -10,6 +10,10 @@ import ch.frily.yubot.service.postoffice.message.TestPagination;
 import ch.frily.yubot.service.postoffice.repository.ReactiveMessageRepository;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.Permission;
+import net.dv8tion.jda.api.components.actionrow.ActionRow;
+import net.dv8tion.jda.api.components.buttons.Button;
+import net.dv8tion.jda.api.components.buttons.ButtonStyle;
+import net.dv8tion.jda.api.components.container.Container;
 import net.dv8tion.jda.api.components.separator.Separator;
 import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
@@ -40,8 +44,19 @@ public class SystestCmd implements ISlashCommand {
     public void execute(@NonNull SlashCommandInteractionEvent event) throws SQLException, ClassNotFoundException {
 //        event.reply("no content").queue();
 
-        new TestPagination().replyTo(event);
+        //new TestPagination().replyTo(event);
 
-        //DynamicMessage msg = new DynamicMessage();
+        DynamicMessage msg = new DynamicMessage();
+        msg.setComponents(List.of(
+                Container.of(
+                TextDisplay.of("Test"),
+                Separator.createDivider(Separator.Spacing.LARGE),
+                TextDisplay.ofFormat("Tested at %s", LocalDateTime.now()),
+                ActionRow.of(Button.of(ButtonStyle.PRIMARY, "Test", "test"))
+                )
+        ));
+        msg.setFormat(DynamicMessage.Format.V2);
+        msg.setDeleteAfter(1);
+        msg.replyTo(event);
     }
 }

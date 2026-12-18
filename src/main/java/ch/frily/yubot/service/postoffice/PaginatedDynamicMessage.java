@@ -162,21 +162,12 @@ public abstract class PaginatedDynamicMessage extends DynamicMessage {
         return getAsEditData(0);
     }
 
-    /** Resolve a navigation click while its in-memory pagination session is still available. */
-    public static MessageEditData getPageData(String name, int pageIndex) throws NoSuchMethodException, InvocationTargetException, InstantiationException, IllegalAccessException {
-        Set<Class<? extends PaginatedDynamicMessage>> paginationMessages = getPaginatedMessage(name).stream().filter(paginationMsg -> {
-            return paginationMsg.getName().equals(name);
-        }).collect(Collectors.toSet());
-        Class<? extends PaginatedDynamicMessage> message = paginationMessages.stream().findFirst().orElseThrow(IllegalStateException::new);
-        return message.getDeclaredConstructor().newInstance().getAsEditData(pageIndex);
-    }
-
     /**
      * Retrieves the paginated dynamic message class with the given name.
      * @param name the class name of the pagination message to search for
      * @return
      */
-    public static Set<Class<? extends PaginatedDynamicMessage>> getPaginatedMessage(String name) {
+    public static PaginatedDynamicMessage getPaginatedMessage(String name) throws NoSuchMethodException, InvocationTargetException, InstantiationException, IllegalAccessException {
         // todo replace with Util's dynamic search, once the branches were merged
         Reflections reflections = new Reflections("ch.frily.yubot.service");
         Set<Class<? extends PaginatedDynamicMessage>> classes = reflections.getSubTypesOf(PaginatedDynamicMessage.class);
@@ -190,7 +181,11 @@ public abstract class PaginatedDynamicMessage extends DynamicMessage {
             return Arrays.stream(clazz.getInterfaces()).map(Class::getName).anyMatch(iName -> iName.equals(PaginatedDynamicMessage.class.getName())) ||
                     clazz.getSuperclass().getName().equals(PaginatedDynamicMessage.class.getName());
         }).collect(Collectors.toSet());
-        return classes;
+
+        Set<Class<? extends PaginatedDynamicMessage>> paginationMessages = classes.stream().filter(paginationMsg -> {
+            return paginationMsg.getName().equals(name);
+        }).collect(Collectors.toSet());
+        return paginationMessages.stream().findFirst().orElseThrow(IllegalStateException::new).getDeclaredConstructor().newInstance();
     }
 
     private void buildPages() {
@@ -250,14 +245,12 @@ public abstract class PaginatedDynamicMessage extends DynamicMessage {
     private List<ContainerChildComponent> getNavigationComponents(int currentPage, int pageCount) {
         List<ContainerChildComponent> navigation = new ArrayList<>();
         navigation.add(Separator.createDivider(Separator.Spacing.LARGE));
-        log.info("current page: {}, page count: {}", currentPage, pageCount);
         DynamicPaginationNavBtn home = navButton(0, ButtonStyle.PRIMARY,null, Emoji.fromFormatted("<:home:1526737131282763816>"), currentPage == 0);
         DynamicPaginationNavBtn previous = navButton(currentPage - 1, ButtonStyle.SECONDARY, "‹", null, currentPage == 0);
         DynamicPaginationNavBtn indicator = navButton(currentPage, ButtonStyle.SECONDARY, String.valueOf(currentPage + 1), null, true);
         DynamicPaginationNavBtn next = navButton(currentPage + 1, ButtonStyle.SECONDARY, "›", null, currentPage >= pageCount - 1);
         navigation.add(ActionRow.of(home.build(), previous.build(), indicator.build(), next.build()));
         if (!pages.isEmpty()) {
-            log.info("current page: {}, current items: {}, total items: {}", currentPage, pages.get(currentPage).sections().size(), pages.stream().mapToInt(page -> page.sections().size()).sum());
             navigation.add(TextDisplay.ofFormat("-# Resultat %d-%d von %d ∙ Seite %d / %d", pages.get(currentPage).sections().size(), pages.stream().mapToInt(page -> page.sections().size()).sum(), pageCount, currentPage + 1, pageCount));
         } else {
             navigation.add(TextDisplay.ofFormat("-# Keine Ergebnisse gefunden"));

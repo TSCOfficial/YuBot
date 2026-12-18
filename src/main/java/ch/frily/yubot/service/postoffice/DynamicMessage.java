@@ -245,13 +245,17 @@ public class DynamicMessage {
                 exception -> log.error("Could not open a private channel for dynamic message {}", id, exception));
     }
 
-    /** Reply to an interaction and register the resulting message for reactive/ephemeral behavior. */
     public void replyTo(IReplyCallback interaction) {
+        replyTo(interaction, false);
+    }
+
+    /** Reply to an interaction and register the resulting message for reactive/ephemeral behavior. */
+    public void replyTo(IReplyCallback interaction, boolean ephemeral) {
         interaction = Objects.requireNonNull(interaction, "interaction");
         if (interaction.isAcknowledged()) {
             sendTo(interaction.getHook());
         } else {
-            interaction.reply(getAsCreateData()).queue(hook -> {
+            interaction.reply(getAsCreateData()).setEphemeral(ephemeral).queue(hook -> {
                 Message message = hook.getCallbackResponse().getMessage();
                 if (message != null) {
                     registerSentMessage(message);
