@@ -1,6 +1,7 @@
 package ch.frily.yubot.service.postoffice.slashcommand;
 
 import ch.frily.yubot.interaction.command.ISlashCommand;
+import ch.frily.yubot.service.absence.message.AbsenceOverviewMessage;
 import ch.frily.yubot.service.postoffice.DynamicMessage;
 import ch.frily.yubot.service.postoffice.PaginatedDynamicMessage;
 import ch.frily.yubot.service.postoffice.PaginationSection;
@@ -44,19 +45,6 @@ public class SystestCmd implements ISlashCommand {
     public void execute(@NonNull SlashCommandInteractionEvent event) throws SQLException, ClassNotFoundException {
 //        event.reply("no content").queue();
 
-        //new TestPagination().replyTo(event);
-
-        DynamicMessage msg = new DynamicMessage();
-        msg.setComponents(List.of(
-                Container.of(
-                TextDisplay.of("Test"),
-                Separator.createDivider(Separator.Spacing.LARGE),
-                TextDisplay.ofFormat("Tested at %s", LocalDateTime.now()),
-                ActionRow.of(Button.of(ButtonStyle.PRIMARY, "Test", "test"))
-                )
-        ));
-        msg.setFormat(DynamicMessage.Format.V2);
-        msg.setDeleteAfter(1);
-        msg.replyTo(event);
+        new AbsenceOverviewMessage().replyTo(event);
     }
 }

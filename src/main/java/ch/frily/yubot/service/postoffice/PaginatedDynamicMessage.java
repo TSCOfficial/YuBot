@@ -36,9 +36,9 @@ import java.util.stream.Collectors;
 @Slf4j
 public abstract class PaginatedDynamicMessage extends DynamicMessage {
 
-    @Getter
-    @Setter
-    private String id;
+    public PaginatedDynamicMessage(String id) {
+        setId(id);
+    }
 
     @Getter
     @Setter
