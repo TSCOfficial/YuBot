@@ -42,6 +42,8 @@ public class TeamlistEmbed implements IEmbed {
             ROLES.put("Development-Leitung", List.of(EnvKey.ROLE_DEVLEITUNG));
             ROLES.put("Development-Team", List.of(EnvKey.ROLE_DEVELOPER));
             ROLES.put("Design-Team", List.of(EnvKey.ROLE_DESIGN));
+            ROLES.put("SocialMedia-Leitung", List.of(EnvKey.ROLE_SOCIALMEDIALEITUNG));
+            ROLES.put("SocialMedia-Team", List.of(EnvKey.ROLE_SOCIALMEDIATEAM));
         }
     }
 
@@ -96,6 +98,7 @@ public class TeamlistEmbed implements IEmbed {
             case BEWERBUNG_MODERATION ->  EnvKey.ROLE_MODERATOR.getAsRole();
             case BEWERBUNG_EVENT ->  EnvKey.ROLE_EVENT.getAsRole();
             case BEWERBUNG_AWARENESS ->  EnvKey.ROLE_AWARENESS.getAsRole();
+            case BEWERBUNG_SOCIALMEDIA -> EnvKey.ROLE_SOCIALMEDIATEAM.getAsRole();
             default -> null;
         }).filter(Objects::nonNull).toList();
 

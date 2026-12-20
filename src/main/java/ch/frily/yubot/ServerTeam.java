@@ -7,6 +7,20 @@ import net.dv8tion.jda.api.entities.Role;
 import java.util.*;
 
 public enum ServerTeam {
+    SOCIALMEDIA_TEAM(
+            "📱 SocialMedia-Team",
+            "Das SocialMedia-Team",
+            List.of(
+                EnvKey.ROLE_SOCIALMEDIATEAM.getAsRole()
+            )
+    ),
+    SOCIALMEDIA_LEITUNG(
+            "📱 SocialMedia-Leitung",
+            "Die SocialMedia-Leitung",
+            List.of(
+                    EnvKey.ROLE_SOCIALMEDIALEITUNG.getAsRole()
+            )
+    ),
     CONNECTOR_TEAM(
             "🧵 Connector*innen",
             "Das Connection-Team",
