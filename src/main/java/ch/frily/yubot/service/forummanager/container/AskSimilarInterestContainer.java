@@ -29,7 +29,7 @@ public class AskSimilarInterestContainer extends Container {
      * @param similarInterests existing interests that are similar to registeringInterest
      */
     public AskSimilarInterestContainer(SpecialInterest registeringInterest, List<SpecialInterest> similarInterests) {
-        similarInterests = similarInterests.stream().filter(interest -> interest.getRequestStatus() != SpecialInterest.RequestStatus.DENIED).toList();
+        log.info("Similar interests count: {}", similarInterests.size());
         Objects.requireNonNull(similarInterests);
         if (similarInterests.isEmpty()) {
                 throw new InvalidStateException("Liste der ähnlichen Special-Interests darf nicht leer sein.");

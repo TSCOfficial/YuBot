@@ -2,10 +2,12 @@ package ch.frily.yubot.service.forummanager.button;
 
 import ch.frily.yubot.EnvKey;
 import ch.frily.yubot.exception.NotFoundException;
+import ch.frily.yubot.exception.PermissionDeniedException;
 import ch.frily.yubot.interaction.button.Button;
 import ch.frily.yubot.service.forummanager.entity.SpecialInterest;
 import ch.frily.yubot.service.forummanager.modal.EditAndAcceptInterestModal;
 import ch.frily.yubot.service.forummanager.repository.SpecialInterestRepository;
+import ch.frily.yubot.util.Util;
 import net.dv8tion.jda.api.components.buttons.ButtonStyle;
 import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
@@ -44,6 +46,9 @@ public class EditAndAcceptInterestSubmissionBtn extends Button {
         SpecialInterest interest = SpecialInterestRepository.getInterestById(Integer.parseInt(interestId));
 
         if (Objects.nonNull(interest)) {
+            if (!Util.isAdministrator(event.getMember()) && interest.getOriginalPoster().getId().equals(event.getMember().getId())) {
+                throw new PermissionDeniedException("Du darfst deine eigene Anfrage nicht bearbeiten!");
+            }
             EditAndAcceptInterestModal modal = new EditAndAcceptInterestModal();
             modal.setInterest(interest);
             modal.addArgument("interestId", interestId);

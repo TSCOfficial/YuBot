@@ -91,6 +91,7 @@ public class SubmitNewInterestModal extends Modal {
         int pendingInterestCount = SpecialInterestRepository.getInterestsByUser(event.getUser()).stream().filter(interest -> {
             return interest.getRequestStatus() == SpecialInterest.RequestStatus.PENDING;
         }).toList().size();
+        log.info("Pending interest count: {}", pendingInterestCount);
 
         if (pendingInterestCount < SpecialInterest.MAX_SIMULTANEOUS_PENDING_INTERESTS) {
             ModalMapping nameMapping = event.getValue("interest-name");
@@ -99,6 +100,7 @@ public class SubmitNewInterestModal extends Modal {
 
             List<SpecialInterest> similarInterests = InterestForumManager.getSimilarInterests(nameMapping.getAsString());
 
+            log.info("Similar interests count: {}", similarInterests.size());
             try {
                 SpecialInterest existingInterest = SpecialInterestRepository.getInterestByName(nameMapping.getAsString());
                 String additionalInfo = "";
@@ -118,7 +120,11 @@ public class SubmitNewInterestModal extends Modal {
             submittedInterest.setOriginalPoster(event.getUser());
             submittedInterest.setNotifyOP(notifyOPMapping.getAsBoolean());
 
+            log.info("Submitted interest: {}", submittedInterest);
+
             beta_SubmissionFuzzySearchDebug(submittedInterest, similarInterests, SpecialInterestRepository.getInterests());
+
+            log.info("debug view sent");
 
             if (similarInterests.isEmpty()) {
                 int interestId = SpecialInterestRepository.createInterest(submittedInterest);
@@ -134,6 +140,7 @@ public class SubmitNewInterestModal extends Modal {
                 });
 
             } else {
+                log.info("asking for similar interest prove");
                 int randomId = Math.toIntExact(Math.round(Math.random() * 100));
                 submittedInterest.setId(randomId); // generate random pseudo id for session storage. This id will get overwritten when later saved to the database
                 SessionStorageService.getInstance().addStorage("special-interest-registration-" + submittedInterest.getId(), event.getMember(), submittedInterest, 15);

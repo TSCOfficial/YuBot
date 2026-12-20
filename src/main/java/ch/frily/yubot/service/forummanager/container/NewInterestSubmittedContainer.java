@@ -35,7 +35,7 @@ public class NewInterestSubmittedContainer extends Container {
 
 
         try {
-            List<SpecialInterest> similarInterests = InterestForumManager.getSimilarInterests(interest.getName(), 0.5);
+            List<SpecialInterest> similarInterests = InterestForumManager.getSimilarInterests(interest.getName(), 0.5).stream().filter(similarInterest -> interest.getId() != similarInterest.getId()).toList();
             if (!similarInterests.isEmpty()) {
                 addTextDisplay("### Potenziell ähnliche Special-Interests");
                 for (SpecialInterest similarInterest : similarInterests) {
