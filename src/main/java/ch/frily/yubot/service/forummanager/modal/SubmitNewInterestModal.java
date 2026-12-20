@@ -101,7 +101,13 @@ public class SubmitNewInterestModal extends Modal {
 
             try {
                 SpecialInterest existingInterest = SpecialInterestRepository.getInterestByName(nameMapping.getAsString());
-                event.getHook().editOriginalFormat("❌ Das Special-Interest \"%s\" kann nicht eingereicht werden, da es bereits existiert. Siehe %s.", existingInterest.getName(), existingInterest.getPost().getJumpUrl()).queue();
+                String additionalInfo = "";
+                switch (existingInterest.getRequestStatus()) {
+                    case APPROVED -> additionalInfo = ", da es bereits existiert. Siehe %s".formatted(existingInterest.getPost().getJumpUrl());
+                    case DENIED -> additionalInfo = ", da dieses Thema bereits abgelehnt wurde.";
+                    case PENDING -> additionalInfo = ", da es momentan bereits auf die Freigabe warten muss. Warte bis das Thema freigegeben wurde, um dort teilzuhaben.";
+                }
+                event.getHook().editOriginalFormat("❌ Das Special-Interest \"%s\" kann nicht eingereicht werden%s.", existingInterest.getName(), additionalInfo).queue();
                 return;
             } catch (NotFoundException _) {}
 

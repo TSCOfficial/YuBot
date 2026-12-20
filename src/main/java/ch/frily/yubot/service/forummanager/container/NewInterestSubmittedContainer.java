@@ -39,9 +39,15 @@ public class NewInterestSubmittedContainer extends Container {
             if (!similarInterests.isEmpty()) {
                 addTextDisplay("### Potenziell ähnliche Special-Interests");
                 for (SpecialInterest similarInterest : similarInterests) {
+                    String additionalInfo = "";
+                    switch (similarInterest.getRequestStatus()) {
+                        case APPROVED -> additionalInfo = similarInterest.getPost().getJumpUrl();
+                        case DENIED -> additionalInfo = "*Freigabe abgelehnt*";
+                        case PENDING -> additionalInfo = "*Freigabe ausstehend*";
+                    }
                     addFormatedText("""
                     - "%s" (%s)
-                    """, similarInterest.getName(), similarInterest.getPost().getJumpUrl());
+                    """, similarInterest.getName(), additionalInfo);
                 }
             }
         } catch (SQLException _) {}

@@ -4,6 +4,14 @@ import java.lang.reflect.Field;
 
 /**
  * Interface for database entities.
+ * <p>
+ *     This automates the mapping of fields with custom objects.
+ *     <ul>
+ *         <b>Valid mappings</b>
+ *         <li>snake_case to camelCase: [DB] <code>first_name</code> -> <code>firstName</code> [Field]</-></li>
+ *         <li>_id suffix recognition: [DB] <code>user_id</code> -> <code>user</code> [Field]</li>
+ *     </ul>
+ * </p>
  * @since v2.5.0
  * @author Aliz Rose Frily
  */

@@ -36,7 +36,7 @@ public class InterestSubmissionInfoContainer extends Container {
                 """);
         addTextDisplay("Bitte beachte, dass deine Einsendung den Serverregeln entspricht und nicht bereits ein ähnliches Special-Interest existiert.");
 
-        try { // todo awaiting forum channel processing
+        try {
             displayPendingSubmissions();
         } catch (SQLException _) {}
 

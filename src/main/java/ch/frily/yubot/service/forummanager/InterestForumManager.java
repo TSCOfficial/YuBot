@@ -105,7 +105,7 @@ public class InterestForumManager {
      * @throws SQLException
      */
     public static List<SpecialInterest> getSimilarInterests(String term, double threshold) throws SQLException {
-        List<SpecialInterest> approvedInterests = SpecialInterestRepository.getInterests(SpecialInterest.RequestStatus.APPROVED);
+        List<SpecialInterest> approvedInterests = SpecialInterestRepository.getInterests();
         Map<String, SpecialInterest> terms = approvedInterests.stream().collect(Collectors.toMap(SpecialInterest::getName, Function.identity()));
         List<String> similarTerms = Util.fuzzySearch(term, terms.keySet().stream().toList(), threshold);
         return approvedInterests.stream().filter(interest -> similarTerms.contains(MessageUtil.normalize(interest.getName()))).toList();
