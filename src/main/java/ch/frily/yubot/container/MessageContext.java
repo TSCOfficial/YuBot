@@ -14,8 +14,6 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 
-import static org.reflections.Reflections.log;
-
 /**
  * Everything a {@link StaticContainerRegistry} entry needs to build its container.
  * <p>
@@ -39,7 +37,7 @@ import static org.reflections.Reflections.log;
  * @param args Foreign arguments that survive a navigation round-trip, never containing the
  *             reserved {@link #ARG_IDENTIFIER} and {@link #ARG_PAGE} keys
  */
-public record ContainerContext(
+public record MessageContext(
         int page,
         @Nullable Interaction interaction,
         @NonNull Map<String, String> args
@@ -51,7 +49,7 @@ public record ContainerContext(
     /** Component ID argument holding the page to navigate to */
     public static final String ARG_PAGE = "p";
 
-    public ContainerContext {
+    public MessageContext {
         args = Map.copyOf(args);
     }
 
@@ -59,7 +57,7 @@ public record ContainerContext(
      * Context for the first page of a container rendered from an interaction
      * @param interaction The interaction to derive the initiator (member)
      */
-    public static ContainerContext of(Interaction interaction) {
+    public static MessageContext of(Interaction interaction) {
         return of(interaction, 0);
     }
 
@@ -68,15 +66,15 @@ public record ContainerContext(
      * @param interaction The interaction to derive the initiator (member)
      * @param page Zero-based index of the page to render
      */
-    public static ContainerContext of(Interaction interaction, int page) {
-        return new ContainerContext(page, interaction, Map.of());
+    public static MessageContext of(Interaction interaction, int page) {
+        return new MessageContext(page, interaction, Map.of());
     }
 
     /**
      * Context without any interaction
      */
-    public static ContainerContext defaults() {
-        return new ContainerContext(0, null, Map.of());
+    public static MessageContext defaults() {
+        return new MessageContext(0, null, Map.of());
     }
 
     /**
@@ -86,7 +84,7 @@ public record ContainerContext(
      * carries, and the interaction supplies the member.
      * @param event The button interaction to restore the context from
      */
-    public static ContainerContext fromComponentId(ButtonInteractionEvent event) {
+    public static MessageContext fromComponentId(ButtonInteractionEvent event) {
         Map<String, String> parsedArguments =
                 new LinkedHashMap<>(ArgumentComponent.parseArguments(event.getComponentId()));
 
@@ -102,7 +100,7 @@ public record ContainerContext(
         }
         parsedArguments.remove(ARG_IDENTIFIER);
 
-        return new ContainerContext(page, event, parsedArguments);
+        return new MessageContext(page, event, parsedArguments);
     }
 
     /**
@@ -173,8 +171,8 @@ public record ContainerContext(
         return arg(key).map(guild::getMemberById).orElse(null);
     }
 
-    public ContainerContext withPage(int page) {
-        return new ContainerContext(page, interaction, args);
+    public MessageContext withPage(int page) {
+        return new MessageContext(page, interaction, args);
     }
 
     /**
@@ -183,12 +181,12 @@ public record ContainerContext(
      * Keep keys and values short, the whole component ID may not exceed
      * {@value ArgumentComponent#MAX_COMPONENT_ID_LENGTH} characters.
      */
-    public ContainerContext with(String key, String value) {
+    public MessageContext with(String key, String value) {
         if (ARG_IDENTIFIER.equals(key) || ARG_PAGE.equals(key)) {
             throw new IllegalArgumentException(String.format("Der Argument-Schlüssel '%s' ist reserviert.", key));
         }
         Map<String, String> merged = new LinkedHashMap<>(args);
         merged.put(key, value);
-        return new ContainerContext(page, interaction, merged);
+        return new MessageContext(page, interaction, merged);
     }
 }

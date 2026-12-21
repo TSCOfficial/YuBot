@@ -1,9 +1,6 @@
 package ch.frily.yubot.service.absence.message;
 
 import ch.frily.yubot.EnvKey;
-import ch.frily.yubot.container.ContainerContext;
-import ch.frily.yubot.container.PaginationItem;
-import ch.frily.yubot.container.StaticContainerRegistry;
 import ch.frily.yubot.exception.ExceptionHandler;
 import ch.frily.yubot.service.absence.Absence;
 import ch.frily.yubot.service.absence.button.AbsenceAddBtn;
@@ -15,7 +12,6 @@ import ch.frily.yubot.service.postoffice.PaginationSection;
 import ch.frily.yubot.util.MessageUtil;
 import ch.frily.yubot.util.Util;
 import lombok.Getter;
-import net.dv8tion.jda.api.components.MessageTopLevelComponent;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import net.dv8tion.jda.api.components.container.ContainerChildComponent;
 import net.dv8tion.jda.api.components.section.Section;

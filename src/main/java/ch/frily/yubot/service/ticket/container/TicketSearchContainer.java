@@ -29,9 +29,9 @@ import java.util.stream.Collectors;
 @Slf4j
 public class TicketSearchContainer extends PaginationContainer {
 
-    private ContainerContext context;
+    private MessageContext context;
 
-    public TicketSearchContainer(ContainerContext context) {
+    public TicketSearchContainer(MessageContext context) {
         super(StaticContainerRegistry.TICKET_SEARCH_OVERVIEW, context);
         this.context = context;
 

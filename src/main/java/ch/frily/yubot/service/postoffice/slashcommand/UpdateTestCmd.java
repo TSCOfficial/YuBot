@@ -13,6 +13,8 @@ import org.jspecify.annotations.NonNull;
 import java.sql.SQLException;
 import java.util.List;
 
+import static org.reflections.Reflections.log;
+
 /** DEVNOTE: TESTING CLASS */
 public class UpdateTestCmd implements ISlashCommand {
     @Override
@@ -34,6 +36,7 @@ public class UpdateTestCmd implements ISlashCommand {
     public void execute(@NonNull SlashCommandInteractionEvent event) throws SQLException, ClassNotFoundException {
 //        event.reply("no content").queue();
 
+        log.info("Updating test message");
         ReactiveMessageList.TEST_MESSAGE.update();
     }
 }

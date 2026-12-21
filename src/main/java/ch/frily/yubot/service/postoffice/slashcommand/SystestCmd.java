@@ -45,6 +45,7 @@ public class SystestCmd implements ISlashCommand {
     public void execute(@NonNull SlashCommandInteractionEvent event) throws SQLException, ClassNotFoundException {
 //        event.reply("no content").queue();
 
-        new AbsenceOverviewMessage().replyTo(event);
+//        new AbsenceOverviewMessage().replyTo(event);
+        new SayMessage().replyTo(event);
     }
 }

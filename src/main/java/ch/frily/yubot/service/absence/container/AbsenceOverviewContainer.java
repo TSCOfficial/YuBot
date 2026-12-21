@@ -1,6 +1,6 @@
 package ch.frily.yubot.service.absence.container;
 
-import ch.frily.yubot.container.ContainerContext;
+import ch.frily.yubot.container.MessageContext;
 import ch.frily.yubot.container.PaginationContainer;
 import ch.frily.yubot.container.PaginationItem;
 import ch.frily.yubot.container.StaticContainerRegistry;
@@ -55,7 +55,7 @@ public class AbsenceOverviewContainer extends PaginationContainer {
     @Getter
     private Map<LocalDate, List<Absence>> dayAbsences = new TreeMap<>();
 
-    public AbsenceOverviewContainer(ContainerContext context) {
+    public AbsenceOverviewContainer(MessageContext context) {
         super(StaticContainerRegistry.ABSENCE_OVERVIEW, context);
         try {
             this.dayAbsences = AbsenceRepository.getAbsencesPerDay();

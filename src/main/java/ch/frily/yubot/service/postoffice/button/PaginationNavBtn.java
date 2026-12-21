@@ -1,6 +1,6 @@
 package ch.frily.yubot.service.postoffice.button;
 
-import ch.frily.yubot.container.ContainerContext;
+import ch.frily.yubot.container.MessageContext;
 import ch.frily.yubot.container.StaticContainerRegistry;
 import ch.frily.yubot.interaction.button.Button;
 import lombok.Setter;
@@ -66,8 +66,8 @@ public class PaginationNavBtn extends Button {
         log.info("Pagination navigation for component ID {}", componentId);
 
         StaticContainerRegistry registry = StaticContainerRegistry.valueOf(
-                getArgument(componentId, ContainerContext.ARG_IDENTIFIER));
-        ContainerContext context = ContainerContext.fromComponentId(event);
+                getArgument(componentId, MessageContext.ARG_IDENTIFIER));
+        MessageContext context = MessageContext.fromComponentId(event);
 
         if (!event.getMessage().isEphemeral()) {
             event.replyComponents(registry.getContainer(context))

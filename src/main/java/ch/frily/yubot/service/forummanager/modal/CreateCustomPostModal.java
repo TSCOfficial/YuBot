@@ -1,7 +1,7 @@
 package ch.frily.yubot.service.forummanager.modal;
 
 import ch.frily.yubot.EnvKey;
-import ch.frily.yubot.container.ContainerContext;
+import ch.frily.yubot.container.MessageContext;
 import ch.frily.yubot.container.StaticContainerRegistry;
 import ch.frily.yubot.embed.StaticEmbedRegistry;
 import ch.frily.yubot.interaction.modal.Modal;
@@ -181,7 +181,7 @@ public class CreateCustomPostModal extends Modal {
         MessageCreateBuilder messageBuilder = new MessageCreateBuilder();
         AtomicBoolean hasContent = new AtomicBoolean(false);
         if (container != null) {
-            ContainerContext ctx = ContainerContext.of(event);
+            MessageContext ctx = MessageContext.of(event);
             messageBuilder.setComponents(container.getContainer(ctx));
             messageBuilder.useComponentsV2();
             hasContent.set(true);

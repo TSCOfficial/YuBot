@@ -1,6 +1,6 @@
 package ch.frily.yubot.service.ticket.slashcommand;
 
-import ch.frily.yubot.container.ContainerContext;
+import ch.frily.yubot.container.MessageContext;
 import ch.frily.yubot.service.ticket.container.TicketSearchContainer;
 import ch.frily.yubot.interaction.command.ISlashSubcommand;
 import ch.frily.yubot.EnvKey;
@@ -53,7 +53,7 @@ public class TicketSearchParticipantSubCmd implements ISlashSubcommand {
                 "search", TicketSearchSubCmdGroup.SearchType.PARTICIPANT.name()
         );
 
-        ContainerContext ctx = new ContainerContext(0, event, ctxArguments);
+        MessageContext ctx = new MessageContext(0, event, ctxArguments);
         TicketSearchContainer container = new TicketSearchContainer(ctx);
         event.getHook().editOriginalComponents(container.build()).setAllowedMentions(List.of()).useComponentsV2().queue();
     }

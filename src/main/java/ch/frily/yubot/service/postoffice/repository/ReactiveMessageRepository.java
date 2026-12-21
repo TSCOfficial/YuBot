@@ -4,6 +4,7 @@ import ch.frily.yubot.database.DatabaseQuery;
 import ch.frily.yubot.database.IRepository;
 import ch.frily.yubot.database.Table;
 import ch.frily.yubot.service.postoffice.ReactiveMessageData;
+import ch.frily.yubot.service.postoffice.ReactiveMessageList;
 import lombok.extern.slf4j.Slf4j;
 
 import java.sql.ResultSet;
@@ -31,24 +32,24 @@ public class ReactiveMessageRepository implements IRepository {
 
     /**
      * Get a dynamic message reference by its registry name.
-     * @param name the registry name of the dynamic message
+     * @param constantName the enum constant name of the reactive message from {@link ReactiveMessageList}
      * @return the reference to the dynamic message
      * @throws SQLException Database failure
      */
-    public static DynamicMessageReference getDynamicMessageReference(String name) throws SQLException {
+    public static DynamicMessageReference getDynamicMessageReference(String constantName) throws SQLException {
         DatabaseQuery query = new DatabaseQuery(Table.DYNAMIC_MESSAGE);
-        query.select().where(Table.DynamicMessageColumn.NAME, DatabaseQuery.Operator.EQUALS, name);
+        query.select().where(Table.DynamicMessageColumn.NAME, DatabaseQuery.Operator.EQUALS, constantName);
 
         ResultSet resultSet = query.executeDataQuery();
 
         if (!resultSet.next()) {
-            throw new NullPointerException("Dynamic message " + name + " not found.");
+            throw new NullPointerException("Reactive message " + constantName + " not found.");
         }
 
         long channelId = resultSet.getLong(Table.DynamicMessageColumn.CHANNEL_ID.getColumn());
         long messageId = resultSet.getLong(Table.DynamicMessageColumn.MESSAGE_ID.getColumn());
 
-        return new DynamicMessageReference(name, channelId, messageId);
+        return new DynamicMessageReference(constantName, channelId, messageId);
     }
 
     /**
@@ -62,10 +63,16 @@ public class ReactiveMessageRepository implements IRepository {
         return ReactiveMessageData.retrieve(reference.name(), reference.channelId(), reference.messageId());
     }
 
-    public static boolean exists(String name) throws SQLException {
+    /**
+     * Check if a reactive message is remembered
+     * @param constantName the name of the reactive message, defined in {@link ReactiveMessageList}
+     * @return
+     * @throws SQLException
+     */
+    public static boolean exists(String constantName) throws SQLException {
         DatabaseQuery query = new DatabaseQuery(Table.DYNAMIC_MESSAGE);
         query.select(Table.DynamicMessageColumn.NAME)
-                .where(Table.DynamicMessageColumn.NAME, DatabaseQuery.Operator.EQUALS, name);
+                .where(Table.DynamicMessageColumn.NAME, DatabaseQuery.Operator.EQUALS, constantName);
 
         ResultSet resultSet = query.executeDataQuery();
         return resultSet.next();

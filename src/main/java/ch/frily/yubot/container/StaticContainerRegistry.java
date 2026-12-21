@@ -17,7 +17,7 @@ import java.util.function.Function;
 /**
  * This is a list of Embeds that can be used statically via the send embed command
  * <p>
- * Every entry receives a {@link ContainerContext} instead of positional arguments, so a container
+ * Every entry receives a {@link MessageContext} instead of positional arguments, so a container
  * may depend on the interacting member, on foreign arguments, or on nothing at all without changing
  * the signature.
  */
@@ -63,14 +63,14 @@ public enum StaticContainerRegistry {
     /** Whether the container may be sent as a standalone message via the send container command */
     private final boolean sendableStatically;
 
-    private final Function<ContainerContext, List<Container>> containerFactory;
+    private final Function<MessageContext, List<Container>> containerFactory;
 
-    StaticContainerRegistry(boolean sendableStatically, Function<ContainerContext, List<Container>> containerFactory) {
+    StaticContainerRegistry(boolean sendableStatically, Function<MessageContext, List<Container>> containerFactory) {
         this.sendableStatically = sendableStatically;
         this.containerFactory = containerFactory;
     }
 
-    public List<Container> getContainer(ContainerContext context) {
+    public List<Container> getContainer(MessageContext context) {
         return containerFactory.apply(context);
     }
 

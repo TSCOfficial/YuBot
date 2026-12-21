@@ -1,7 +1,8 @@
 package ch.frily.yubot.service.postoffice.slashcommand;
 
-import ch.frily.yubot.container.ContainerContext;
+import ch.frily.yubot.container.MessageContext;
 import ch.frily.yubot.container.StaticContainerRegistry;
+import ch.frily.yubot.exception.ExceptionHandler;
 import ch.frily.yubot.exception.ThrowingConsumer;
 import ch.frily.yubot.service.postoffice.ReactiveMessageList;
 import ch.frily.yubot.interaction.command.ISlashSubcommand;
@@ -16,6 +17,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 @Slf4j
+@Deprecated
 public class SendContainerCmd implements ISlashSubcommand {
     @Override
     public String getName() {
@@ -42,20 +44,23 @@ public class SendContainerCmd implements ISlashSubcommand {
     public void execute(@NotNull SlashCommandInteractionEvent event) {
         String containerValue = event.getOption("container").getAsString();
         List<Container> containers = StaticContainerRegistry.valueOf(containerValue)
-                .getContainer(ContainerContext.of(event));
+                .getContainer(MessageContext.of(event));
 
         try {
             event.getChannel()
                     .sendMessageComponents(containers).useComponentsV2()
                     .setAllowedMentions(List.of()).queue(ThrowingConsumer.wrap(event, message -> {
-                        ReactiveMessageList dynamicMessage = ReactiveMessageList.fromRegistryName(containerValue);
-                        if (dynamicMessage != null) {
+                        try {
+                            ReactiveMessageList dynamicMessage = ReactiveMessageList.valueOf(containerValue);
                             dynamicMessage.remember(message);
+                            event.reply("✅ Container \"" + humanizeEnumName(containerValue) + "\" erfolgreich aktualisiert.")
+                                    .setEphemeral(true)
+                                    .queue();
+                        } catch (IllegalArgumentException e) {
+                            log.info("Coulnt remember dynamic message '{}'", containerValue);
+                            ExceptionHandler.handle(e);
                         }
 
-                        event.reply("✅ Container \"" + humanizeEnumName(containerValue) + "\" erfolgreich aktualisiert.")
-                                .setEphemeral(true)
-                                .queue();
                     }));
         } catch (Exception e) {
             containers.forEach(container -> {

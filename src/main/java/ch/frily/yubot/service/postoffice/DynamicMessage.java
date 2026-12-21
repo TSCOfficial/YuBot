@@ -1,6 +1,7 @@
 package ch.frily.yubot.service.postoffice;
 
 import ch.frily.yubot.EnvKey;
+import ch.frily.yubot.container.MessageContext;
 import ch.frily.yubot.util.Randomizer;
 import ch.frily.yubot.util.Util;
 import lombok.Getter;
@@ -48,6 +49,24 @@ import java.util.function.Consumer;
 @Slf4j
 public class DynamicMessage {
 
+    @Getter
+    private MessageContext context;
+
+    /**
+     * Dynamic Message with context
+     * @param context
+     */
+    public DynamicMessage(MessageContext context) {
+        this.context = context;
+    }
+
+    /**
+     * Dynamic Message without context
+     */
+    public DynamicMessage() {
+        this.context = MessageContext.defaults();
+    }
+
     public enum Format {
         V1,
         V2
@@ -90,7 +109,12 @@ public class DynamicMessage {
     @Setter
     private String privateMessageContext;
 
-    /** Optional database-backed identity for a message that should update itself. */
+    /**
+     * Sets the message as reactive.
+     * <p>
+     *     Use the enum {@link ReactiveMessageList} to specify the type of reactive message.
+     * </p>
+     * */
     @Getter
     @Setter
     private ReactiveMessageList reactiveMessage;

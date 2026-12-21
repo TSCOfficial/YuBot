@@ -19,8 +19,6 @@ import java.util.List;
 
 public abstract class PaginationContainer extends Container {
 
-    private static final Logger log = LoggerFactory.getLogger(PaginationContainer.class);
-
     /**
      * Holds a list of sections that build up a page
      * @param number
@@ -31,7 +29,7 @@ public abstract class PaginationContainer extends Container {
     private final StaticContainerRegistry identifier;
 
     /** The arguments this container was built with, propagated into the navigation buttons */
-    private final ContainerContext context;
+    private final MessageContext context;
 
     /** Zero based index of the page that gets rendered */
     private int currentPage;
@@ -74,15 +72,14 @@ public abstract class PaginationContainer extends Container {
         pages.add(new Page(pages.size() + 1, List.copyOf(items)));
     }
 
-    protected PaginationContainer(StaticContainerRegistry identifier, ContainerContext context){
+    protected PaginationContainer(StaticContainerRegistry identifier, MessageContext context){
         this.identifier = identifier;
         this.context = context;
         this.currentPage = context.page();
-        log.debug("Created pagination container with identifier {} on page {}", identifier, currentPage);
     }
 
     /** The arguments this container was built with */
-    protected ContainerContext getContext(){
+    protected MessageContext getContext(){
         return context;
     }
 
@@ -171,7 +168,7 @@ public abstract class PaginationContainer extends Container {
      * Build a navigation button that rebuilds this very container on a different page.
      * <p>
      * Next to the identifier and the target page, every foreign argument of the
-     * {@link ContainerContext} is written into the button as well. That is what lets a container
+     * {@link MessageContext} is written into the button as well. That is what lets a container
      * with extra requirements survive a navigation click: the arguments it was built with are
      * handed back to it, while member and guild get derived from the interaction.
      * @param targetPage Zero based index of the page the button navigates to
@@ -179,8 +176,8 @@ public abstract class PaginationContainer extends Container {
      */
     private PaginationNavBtn navBtn(int targetPage) {
         PaginationNavBtn btn = new PaginationNavBtn();
-        btn.addArgument(ContainerContext.ARG_IDENTIFIER, identifier.name());
-        btn.addArgument(ContainerContext.ARG_PAGE, String.valueOf(targetPage));
+        btn.addArgument(MessageContext.ARG_IDENTIFIER, identifier.name());
+        btn.addArgument(MessageContext.ARG_PAGE, String.valueOf(targetPage));
         context.args().forEach(btn::addArgument);
         return btn;
     }

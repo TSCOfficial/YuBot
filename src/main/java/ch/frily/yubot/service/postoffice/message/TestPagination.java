@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 public class TestPagination extends PaginatedDynamicMessage {
     
     public TestPagination() {
-        super();
+        super("pagination-test-msg");
         this.setHeader(PaginationSection.of(
                 TextDisplay.of("Pagination Testing")
         ));

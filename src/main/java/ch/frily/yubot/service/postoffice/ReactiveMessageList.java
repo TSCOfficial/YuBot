@@ -1,15 +1,11 @@
 package ch.frily.yubot.service.postoffice;
 
-import ch.frily.yubot.container.ContainerContext;
-import ch.frily.yubot.container.StaticContainerRegistry;
-import ch.frily.yubot.embed.StaticEmbedRegistry;
+import ch.frily.yubot.container.MessageContext;
 import ch.frily.yubot.service.postoffice.message.SayMessage;
 import ch.frily.yubot.service.postoffice.repository.ReactiveMessageRepository;
 import ch.frily.yubot.exception.ExceptionHandler;
 import ch.frily.yubot.exception.ThrowingConsumer;
 import ch.frily.yubot.EnvKey;
-import ch.frily.yubot.service.ticket.container.TicketPanelContainer;
-import lombok.Getter;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
@@ -18,44 +14,56 @@ import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.function.Function;
 
+import static org.reflections.Reflections.log;
+
 /**
- * Define a dynamic message to update itself (reactive message)
- * <br>
- * <b>Usage:</b>
- * <pre><code>
- *     ReactiveMessageList.<ENUM_ITEM>.update(<context>);
- *     // Example
- *     ReactiveMessageList.ABSENCES.update(ContainerContext.defaults());
- * </code></pre>
+ * Define a dynamic message to update itself (reactive message)<br>
+ * <p>
+ *     <b>Define:</b>
+ *     <ul>
+ *         <li>Define a reactive message by creating an enum item in this class</li>
+ *         <li>
+ *             Define a {@link Function} that returns an instance of that given message class.<br>
+ *             In this function, you can define constructor parameters or other (default) logic, using the context, to create the message instance.
+ *         </li>
+ *     </ul>
+ * </p>
+ * <p>
+ *     <b>Usage:</b>
+ *     <pre><code>
+ *         ReactiveMessageList.<ENUM_ITEM>.update(<context>);
+ *         // Example
+ *         ReactiveMessageList.ABSENCES.update(ContainerContext.defaults());
+ *     </code></pre>
+ * </p>
+ *
  */
 public enum ReactiveMessageList {
             TEST_MESSAGE(
-                    "say-message",
                     ctx -> {
                         return new SayMessage();
                     }
             ),
     TICKET_PANEL(
-            null, null
+            null
     ),
     TEAMLIST(
-            null, null
+            null
     ),
     ABSENCES(
-            null, null
+            null
     ),
     ACTIVE_MOD_DASHBOARD(
-            null, null
+            null
     ),
     INTEREST_FORUM_DASHBOARD(
-            null, null
+            null
     );
 
-    private final Function<ContainerContext, DynamicMessage> messageSupplier;
+    private final Function<MessageContext, DynamicMessage> messageSupplier;
 
     ReactiveMessageList(
-            String registryName,
-            Function<ContainerContext, DynamicMessage> messageSupplier
+            Function<MessageContext, DynamicMessage> messageSupplier
     ) {
         this.messageSupplier = messageSupplier;
     }
@@ -68,18 +76,6 @@ public enum ReactiveMessageList {
     public static boolean isDynamic(String registryName) {
         return Arrays.stream(values())
                 .anyMatch(dynamicMessage -> dynamicMessage.name().equals(registryName));
-    }
-
-    /**
-     * Get a dynamic message by its registry name
-     * @param registryName the registry name of the dynamic message
-     * @return get the dynamic message from the registry name
-     */
-    public static ReactiveMessageList fromRegistryName(String registryName) {
-        return Arrays.stream(values())
-                .filter(dynamicMessage -> dynamicMessage.name().equals(registryName))
-                .findFirst()
-                .orElse(null);
     }
 
     /**
@@ -99,7 +95,7 @@ public enum ReactiveMessageList {
      * @throws SQLException Database failure
      */
     public void update() throws SQLException {
-        update(ContainerContext.defaults());
+        update(MessageContext.defaults());
     }
 
     /**
@@ -109,7 +105,7 @@ public enum ReactiveMessageList {
      * @param context the arguments the embed/container gets built with
      * @throws SQLException Database failure
      */
-    public void update(ContainerContext context) throws SQLException {
+    public void update(MessageContext context) throws SQLException {
         ReactiveMessageRepository.DynamicMessageReference reference =
                 ReactiveMessageRepository.getDynamicMessageReference(name());
 
@@ -129,11 +125,13 @@ public enum ReactiveMessageList {
      * @param dynamicMessage the dynamic message to update
      * @param context the context that supplies the dynamic message with the required arguments
      */
-    public void update(ReactiveMessageData dynamicMessage, ContainerContext context) {
+    public void update(ReactiveMessageData dynamicMessage, MessageContext context) {
         dynamicMessage.message()
                 .editMessage(messageSupplier.apply(context).getAsEditData())
                 .queue(
-                        ThrowingConsumer.wrap(null, message -> ReactiveMessageRepository.upsertDynamicMessage(new ReactiveMessageData(name(), message))),
+                        ThrowingConsumer.wrap(null, message -> {
+                            ReactiveMessageRepository.upsertDynamicMessage(new ReactiveMessageData(name(), message));
+                        }),
                         exception -> {
                             ExceptionHandler.handle(exception);
                             sendNewMessage(
@@ -154,7 +152,7 @@ public enum ReactiveMessageList {
      * @param reference stored dynamic message reference
      * @param context arguments passed to the embed/container builder
      */
-    private void sendNewMessage(ReactiveMessageRepository.DynamicMessageReference reference, ContainerContext context) {
+    private void sendNewMessage(ReactiveMessageRepository.DynamicMessageReference reference, MessageContext context) {
         try {
             Guild guild = EnvKey.GUILD_YUSERVER.getAsGuild();
             MessageChannel channel = (MessageChannel) guild.getGuildChannelById(reference.channelId());

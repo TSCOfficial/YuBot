@@ -12,16 +12,21 @@ import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 
+/**
+ * Carries the reactive message data, for the purpose of retrieving dynamic messages.
+ * @param name the enum constant name of the reactive message
+ * @param message the message object
+ */
 public record ReactiveMessageData(String name, Message message) {
 
     /**
      * Retrieve a dynamic message
-     * @param registryName the registry name of the dynamic message
+     * @param constantName the registry name of the dynamic message
      * @param channelId current channel id
      * @param messageId current message id
      * @return a {@link CompletableFuture}, consisting of the {@link ReactiveMessageData}
      */
-    public static CompletableFuture<ReactiveMessageData> retrieve(String registryName, long channelId, long messageId) {
+    public static CompletableFuture<ReactiveMessageData> retrieve(String constantName, long channelId, long messageId) {
         Guild guild = EnvKey.GUILD_YUSERVER.getAsGuild();
         GuildChannel guildChannel = guild.getGuildChannelById(channelId);
         if (Objects.isNull(guildChannel)) {
@@ -30,7 +35,7 @@ public record ReactiveMessageData(String name, Message message) {
         MessageChannel messageChannel = MessageUtil.getMessageChannelFromGuild(guildChannel);
 
         return messageChannel.retrieveMessageById(messageId).submit()
-                .thenApply(Message -> new ReactiveMessageData(registryName, Message))
+                .thenApply(Message -> new ReactiveMessageData(constantName, Message))
                 .exceptionally(ExceptionHandler::fail);
     }
 }

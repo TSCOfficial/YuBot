@@ -1,7 +1,7 @@
 package ch.frily.yubot.service.activemod.container;
 
 import ch.frily.yubot.container.Container;
-import ch.frily.yubot.container.ContainerContext;
+import ch.frily.yubot.container.MessageContext;
 import ch.frily.yubot.service.activemod.repository.ActiveModControlRepository;
 import ch.frily.yubot.exception.ExceptionHandler;
 import ch.frily.yubot.service.activemod.ActiveModStatisticChart;
@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
 
 public class ActiveModDashboardContainer extends Container {
 
-    public ActiveModDashboardContainer(ContainerContext context) {
+    public ActiveModDashboardContainer(MessageContext context) {
         try {
             addTextDisplay("# Active Moderation");
             addTextDisplay("Siehe den aktuellen Status der Aktiven Moderator*innen und kontrolliere dein ActiveMod Status.");

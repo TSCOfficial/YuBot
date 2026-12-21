@@ -1,6 +1,6 @@
 package ch.frily.yubot.service.absence.container;
 
-import ch.frily.yubot.container.ContainerContext;
+import ch.frily.yubot.container.MessageContext;
 import ch.frily.yubot.container.PaginationContainer;
 import ch.frily.yubot.container.PaginationItem;
 import ch.frily.yubot.container.StaticContainerRegistry;
@@ -20,7 +20,7 @@ import java.util.List;
 
 public class AbsenceEditOwnContainer extends PaginationContainer {
 
-    public AbsenceEditOwnContainer(ContainerContext context) {
+    public AbsenceEditOwnContainer(MessageContext context) {
         super(StaticContainerRegistry.ABSENCE_EDITOWN, context);
         try {
             PaginationItem header = new PaginationItem();

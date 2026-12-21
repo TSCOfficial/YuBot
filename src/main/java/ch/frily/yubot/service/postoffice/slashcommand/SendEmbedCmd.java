@@ -1,6 +1,7 @@
 package ch.frily.yubot.service.postoffice.slashcommand;
 
 import ch.frily.yubot.embed.StaticEmbedRegistry;
+import ch.frily.yubot.exception.ExceptionHandler;
 import ch.frily.yubot.exception.ThrowingConsumer;
 import ch.frily.yubot.service.postoffice.ReactiveMessageList;
 import ch.frily.yubot.interaction.command.ISlashSubcommand;
@@ -13,6 +14,8 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
 import java.util.List;
+
+import static org.reflections.Reflections.log;
 
 public class SendEmbedCmd implements ISlashSubcommand {
     @Override
@@ -45,15 +48,16 @@ public class SendEmbedCmd implements ISlashSubcommand {
                 .sendMessageEmbeds(embed)
                 .queue(
                         ThrowingConsumer.wrap(event, message -> {
-                            ReactiveMessageList dynamicMessage = ReactiveMessageList.fromRegistryName(embedValue);
-
-                            if (dynamicMessage != null) {
+                            try {
+                                ReactiveMessageList dynamicMessage = ReactiveMessageList.valueOf(embedValue);
                                 dynamicMessage.remember(message);
+                                event.reply("✅ Einbettung \"" + humanizeEnumName(embedValue) + "\" erfolgreich gesendet.")
+                                        .setEphemeral(true)
+                                        .queue();
+                            } catch (IllegalArgumentException e) {
+                                log.info("Coulnt remember dynamic message '{}'", embedValue);
+                                ExceptionHandler.handle(e);
                             }
-
-                            event.reply("✅ Einbettung \"" + humanizeEnumName(embedValue) + "\" erfolgreich gesendet.")
-                                    .setEphemeral(true)
-                                    .queue();
                         })
                 );
     }
