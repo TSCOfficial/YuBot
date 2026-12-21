@@ -2,7 +2,6 @@ package ch.frily.yubot.container;
 
 import ch.frily.yubot.service.absence.container.AbsenceEditOwnContainer;
 import ch.frily.yubot.service.absence.container.AbsenceOverviewContainer;
-import ch.frily.yubot.service.activemod.container.ActiveModDashboardContainer;
 import ch.frily.yubot.service.forummanager.container.InterestSubmissionInfoContainer;
 import ch.frily.yubot.service.ticket.container.TicketPanelContainer;
 import ch.frily.yubot.service.ticket.container.TicketSearchContainer;
@@ -46,9 +45,6 @@ public enum StaticContainerRegistry {
     /** Renders the absences of the interacting member, so it only works with an interaction present (therefore not sendable) */
     ABSENCE_EDITOWN(false, ctx -> {
         return new AbsenceEditOwnContainer(ctx).build();
-    }),
-    ACTIVE_MOD_DASHBOARD(true, ctx -> {
-        return new ActiveModDashboardContainer(ctx).build();
     }),
     TICKET_SEARCH_OVERVIEW(false, ctx -> {
         return new TicketSearchContainer(ctx).build();

@@ -1,6 +1,7 @@
 package ch.frily.yubot.service.postoffice;
 
 import ch.frily.yubot.container.MessageContext;
+import ch.frily.yubot.service.activemod.message.ActiveModDashboardMessage;
 import ch.frily.yubot.service.postoffice.message.SayMessage;
 import ch.frily.yubot.service.postoffice.repository.ReactiveMessageRepository;
 import ch.frily.yubot.exception.ExceptionHandler;
@@ -54,7 +55,9 @@ public enum ReactiveMessageList {
             null
     ),
     ACTIVE_MOD_DASHBOARD(
-            null
+            ctx -> {
+                return new ActiveModDashboardMessage();
+            }
     ),
     INTEREST_FORUM_DASHBOARD(
             null
