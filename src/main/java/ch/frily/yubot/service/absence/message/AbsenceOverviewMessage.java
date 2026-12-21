@@ -65,7 +65,7 @@ public class AbsenceOverviewMessage extends PaginatedDynamicMessage {
             setHeader(header);
 
             if (dayAbsences.isEmpty()) {
-                addComponent(TextDisplay.of("Es sind keine Abwesenheiten vorhanden."));
+                addComponent((ContainerChildComponent) TextDisplay.of("Es sind keine Abwesenheiten vorhanden."));
             }
 
             for (Map.Entry<LocalDate, List<Absence>> entry : dayAbsences.entrySet()) {

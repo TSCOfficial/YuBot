@@ -215,7 +215,7 @@ public enum TicketType {
     @Getter
     private final String label;
     @Getter
-    private final String selectDescription;
+    private final String description;
     @Getter
     private final String embedDescription;
     @Getter
@@ -223,10 +223,10 @@ public enum TicketType {
     @Getter
     private final List<Role> responsibleRoles;
 
-    TicketType(String id, String label, String selectDescription, String embedDescription, TicketTypeGroup group, List<EnvKey> responsibleRoles){
+    TicketType(String id, String label, String description, String embedDescription, TicketTypeGroup group, List<EnvKey> responsibleRoles){
         this.id = id;
         this.label = label;
-        this.selectDescription = selectDescription;
+        this.description = description;
         this.embedDescription = embedDescription;
         this.group = group;
         this.responsibleRoles = responsibleRoles.stream().map(EnvKey::getAsRole).toList();

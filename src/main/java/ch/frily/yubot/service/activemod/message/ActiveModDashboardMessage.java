@@ -34,26 +34,27 @@ public class ActiveModDashboardMessage extends DynamicMessage {
     
     public ActiveModDashboardMessage() {
         super();
-        setFormat(Format.V2);
+        useComponentsV2();
         setReactiveMessage(ReactiveMessageList.ACTIVE_MOD_DASHBOARD);
-        List<ContainerChildComponent> components = new ArrayList<>();
-        components.add(TextDisplay.of("# Active Moderation"));
-        components.add(TextDisplay.of("Siehe den aktuellen Status der Aktiven Moderator*innen und kontrolliere dein ActiveMod Status."));
+
+        List<ContainerChildComponent> children = new ArrayList<>();
+        children.add(TextDisplay.of("# Active Moderation"));
+        children.add(TextDisplay.of("Siehe den aktuellen Status der Aktiven Moderator*innen und kontrolliere dein ActiveMod Status."));
 
         Role activeModRole = EnvKey.ROLE_ACTIVEMOD.getAsRole();
         List<Member> activeMods = Util.getUsersByRole(activeModRole);
-        components.add(TextDisplay.ofFormat("## Aktive Moderator*innen (%d)", activeMods.size()));
+        children.add(TextDisplay.ofFormat("## Aktive Moderator*innen (%d)", activeMods.size()));
         if (!activeMods.isEmpty()) {
-            components.add(TextDisplay.ofFormat("%s\n%s", activeModRole.getAsMention(), activeMods.stream().map(this::getActiveModDetails).collect(Collectors.joining("\n"))));
+            children.add(TextDisplay.ofFormat("%s\n%s", activeModRole.getAsMention(), activeMods.stream().map(this::getActiveModDetails).collect(Collectors.joining("\n"))));
         } else {
-            components.add(TextDisplay.ofFormat("%s\n*Keine aktiven Moderator\\*innen*", activeModRole.getAsMention()));
+            children.add(TextDisplay.ofFormat("%s\n*Keine aktiven Moderator\\*innen*", activeModRole.getAsMention()));
         }
 
         boolean isOptInDisabled = true;
         try {
             isOptInDisabled = !ActiveModControlRepository.isOptInAllowed();
             if (isOptInDisabled) {
-                components.add(TextDisplay.of("⚠️ Die Opt-in-Funktion ist temporär deaktiviert."));
+                children.add(TextDisplay.of("⚠️ Die Opt-in-Funktion ist temporär deaktiviert."));
             }
         } catch (SQLException _) { }
 
@@ -61,17 +62,17 @@ public class ActiveModDashboardMessage extends DynamicMessage {
         try {
             Map<Member, List<ActiveModTracking>> activeModTrackingMap = ActiveModTrackingRepository.getActiveModTrackingsAsMap();
             activeModTrackingMap = ActiveModTrackingRepository.completeWithMissingModerators(activeModTrackingMap);
-            components.add(MediaGallery.of(
+            children.add(MediaGallery.of(
                     MediaGalleryItem.fromFile(new ActiveModStatisticChart().generateChart(activeModTrackingMap))
             ));
         } catch (SQLException _) {
-            components.add(TextDisplay.of("⚠️ Der Graph konnte nicht erstellt werden."));
+            children.add(TextDisplay.of("⚠️ Der Graph konnte nicht erstellt werden."));
         }
 
 
-        components.add(Separator.createDivider(Separator.Spacing.LARGE));
-        components.add(TextDisplay.of("-# Drückst du während deines Opt-in's auf Opt-in, wird der 30min Timer zurückgesetzt."));
-        components.add(
+        children.add(Separator.createDivider(Separator.Spacing.LARGE));
+        children.add(TextDisplay.of("-# Drückst du während deines Opt-in's auf Opt-in, wird der 30min Timer zurückgesetzt."));
+        children.add(
                 ActionRow.of(
                         isOptInDisabled ? new ActiveModOptInBtn().build().asDisabled() : new ActiveModOptInBtn().build(),
                         new ActiveModOptOutBtn().build(),
@@ -79,7 +80,7 @@ public class ActiveModDashboardMessage extends DynamicMessage {
                 )
         );
 
-        setComponents(List.of(Container.of(components)));
+        setComponents(List.of(Container.of(children)));
     }
 
     private String getActiveModDetails(Member member) {

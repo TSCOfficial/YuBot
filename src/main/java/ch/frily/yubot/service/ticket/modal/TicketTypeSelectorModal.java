@@ -42,8 +42,8 @@ public class TicketTypeSelectorModal extends Modal {
 
         StringSelectMenu.Builder selectMenuBuilder = StringSelectMenu.create("select-menu:ticket-type-selector");
         types.forEach(type -> {
-            if (type.getSelectDescription() != null) {
-                selectMenuBuilder.addOption(type.getLabel(), type.getId(), type.getSelectDescription());
+            if (type.getDescription() != null) {
+                selectMenuBuilder.addOption(type.getLabel(), type.getId(), type.getDescription());
             }
         });
         selectMenuBuilder.setMinValues(1);

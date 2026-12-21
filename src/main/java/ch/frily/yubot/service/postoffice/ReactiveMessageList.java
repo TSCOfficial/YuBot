@@ -7,6 +7,7 @@ import ch.frily.yubot.service.postoffice.repository.ReactiveMessageRepository;
 import ch.frily.yubot.exception.ExceptionHandler;
 import ch.frily.yubot.exception.ThrowingConsumer;
 import ch.frily.yubot.EnvKey;
+import ch.frily.yubot.service.ticket.message.TicketPanelMessage;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
@@ -46,7 +47,9 @@ public enum ReactiveMessageList {
                     }
             ),
     TICKET_PANEL(
-            null
+            ctx -> {
+                return new TicketPanelMessage();
+            }
     ),
     TEAMLIST(
             null
