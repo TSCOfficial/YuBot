@@ -5,7 +5,7 @@ import ch.frily.yubot.container.PaginationContainer;
 import ch.frily.yubot.container.PaginationItem;
 import ch.frily.yubot.container.StaticContainerRegistry;
 import ch.frily.yubot.exception.ExceptionHandler;
-import ch.frily.yubot.service.absence.Absence;
+import ch.frily.yubot.service.absence.entity.Absence;
 import ch.frily.yubot.service.absence.repository.AbsenceRepository;
 import ch.frily.yubot.service.absence.button.AbsenceAddBtn;
 import ch.frily.yubot.service.absence.button.AbsenceEditBtn;
@@ -57,10 +57,10 @@ public class AbsenceEditOwnContainer extends PaginationContainer {
         private void addSectionText(Absence absence) {
         PaginationItem section = new PaginationItem();
         AbsenceEditBtn btn = new AbsenceEditBtn();
-        btn.addArgument("absence_id", absence.id().toString());
+        btn.addArgument("absence_id", absence.getId().toString());
 
         section.addChild(Section.of(btn.build(),
-                TextDisplay.ofFormat("## <t:%d:D> - <t:%d:D>", Util.toEpochSeconds(absence.fromDateTime()), Util.toEpochSeconds(absence.toDateTime())),
+                TextDisplay.ofFormat("## <t:%d:D> - <t:%d:D>", Util.toEpochSeconds(absence.getStartDatetime()), Util.toEpochSeconds(absence.getEndDatetime())),
                 TextDisplay.ofFormat("""
                                 -# %s %s
                                 "%s"
@@ -68,11 +68,11 @@ public class AbsenceEditOwnContainer extends PaginationContainer {
                                 -# Erstellt am: <t:%d:F>
                                 %s
                                 """,
-                        absence.type().getEmoji().getFormatted(), absence.type().getLabel(),
-                        absence.reason(),
-                        absence.absenceMessage() ? "🟢 Aktiv" : "🔴 Deaktiviert",
-                        Util.toEpochSeconds(absence.createdAt()),
-                        absence.updatedAt() == null ? "" : String.format("-# Zuletzt aktualisiert am: <t:%d:F>", Util.toEpochSeconds(absence.updatedAt()))
+                        absence.getType().getEmoji().getFormatted(), absence.getType().getLabel(),
+                        absence.getReason(),
+                        absence.isSendNotice() ? "🟢 Aktiv" : "🔴 Deaktiviert",
+                        Util.toEpochSeconds(absence.getCreatedAt()),
+                        absence.getUpdatedAt() == null ? "" : String.format("-# Zuletzt aktualisiert am: <t:%d:F>", Util.toEpochSeconds(absence.getUpdatedAt()))
                 )));
         section.addChild(Separator.createDivider(Separator.Spacing.LARGE));
         addItem(section);

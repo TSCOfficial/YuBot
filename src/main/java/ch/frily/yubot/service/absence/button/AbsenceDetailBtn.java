@@ -1,6 +1,6 @@
 package ch.frily.yubot.service.absence.button;
 
-import ch.frily.yubot.service.absence.Absence;
+import ch.frily.yubot.service.absence.entity.Absence;
 import ch.frily.yubot.service.absence.message.AbsenceDetailMessage;
 import ch.frily.yubot.service.absence.repository.AbsenceRepository;
 import ch.frily.yubot.interaction.button.Button;
@@ -39,7 +39,7 @@ public class AbsenceDetailBtn extends Button {
     public void execute(@NonNull ButtonInteractionEvent event) throws SQLException, NullPointerException {
         Absence absence = AbsenceRepository.getAbsenceById(Integer.parseInt(getArgument(event.getComponentId(), "absence_id")));
 
-        boolean isOwner = Objects.requireNonNull(event.getMember()).getId().equals(absence.member().getId());
+        boolean isOwner = Objects.requireNonNull(event.getMember()).getId().equals(absence.getMember().getId());
         AbsenceDetailMessage detailContainer = new AbsenceDetailMessage(absence, isOwner);
         detailContainer.replyTo(event, true);
     }

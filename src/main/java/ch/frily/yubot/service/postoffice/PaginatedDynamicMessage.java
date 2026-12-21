@@ -136,7 +136,7 @@ public abstract class PaginatedDynamicMessage extends DynamicMessage {
             children.addAll(footer.items());
         }
         if (children.isEmpty()) {
-            children.add(TextDisplay.of("-# Keine Inhalte"));
+            children.add(TextDisplay.of("-# Inhalt konnte nicht geladen werde."));
         }
         if (pages.size() > 1) {
             children.addAll(getNavigationComponents(boundedPage, pages.size()));

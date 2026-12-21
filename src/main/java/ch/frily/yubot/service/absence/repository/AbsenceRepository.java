@@ -1,14 +1,12 @@
 package ch.frily.yubot.service.absence.repository;
 
 import ch.frily.yubot.database.DatabaseQuery;
+import ch.frily.yubot.database.EntityMapper;
 import ch.frily.yubot.database.IRepository;
 import ch.frily.yubot.database.Table;
 import ch.frily.yubot.exception.NotFoundException;
-import ch.frily.yubot.service.absence.Absence;
-import ch.frily.yubot.service.absence.AbsenceType;
-import ch.frily.yubot.EnvKey;
+import ch.frily.yubot.service.absence.entity.Absence;
 import lombok.extern.slf4j.Slf4j;
-import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 
 import javax.annotation.Nullable;
@@ -72,24 +70,7 @@ public class AbsenceRepository implements IRepository {
         query.where(Table.AbsenceColumn.END_DATETIME, DatabaseQuery.Operator.GREATER_OR_EQUAL, LocalDateTime.now());
 
         ResultSet rs = query.executeDataQuery();
-        while (rs.next()) {
-            int id = rs.getInt(Table.AbsenceColumn.ID.getColumn());
-            String memberId = rs.getString(Table.AbsenceColumn.MEMBER_ID.getColumn());
-            LocalDateTime startDateTime = rs.getTimestamp(Table.AbsenceColumn.START_DATETIME.getColumn()).toLocalDateTime();
-            LocalDateTime endDateTime = rs.getTimestamp(Table.AbsenceColumn.END_DATETIME.getColumn()).toLocalDateTime();
-            String typeString = rs.getString(Table.AbsenceColumn.TYPE.getColumn());
-            String reason = rs.getString(Table.AbsenceColumn.REASON.getColumn());
-            boolean sendNotice = rs.getBoolean(Table.AbsenceColumn.SEND_NOTICE.getColumn());
-            LocalDateTime createdAt = rs.getTimestamp(Table.AbsenceColumn.CREATED_AT.getColumn()).toLocalDateTime();
-            LocalDateTime updatedAt = rs.getTimestamp(Table.AbsenceColumn.UPDATED_AT.getColumn()).toLocalDateTime();
-            AbsenceType absenceType = AbsenceType.valueOf(typeString);
-
-            Guild guild = EnvKey.GUILD_YUSERVER.getAsGuild();
-            Member member = guild.getMemberById(memberId);
-            Absence absence = new Absence(id, member, startDateTime, endDateTime, absenceType, reason, sendNotice, createdAt, updatedAt);
-            absences.add(absence);
-        }
-        return absences;
+        return EntityMapper.build(rs, Absence.class);
     }
 
     /**
@@ -104,22 +85,7 @@ public class AbsenceRepository implements IRepository {
         query.select();
         query.where(Table.AbsenceColumn.ID, DatabaseQuery.Operator.EQUALS, id);
         ResultSet rs = query.executeDataQuery();
-        if (rs.next()) {
-            String memberId = rs.getString(Table.AbsenceColumn.MEMBER_ID.getColumn());
-            LocalDateTime startDateTime = rs.getTimestamp(Table.AbsenceColumn.START_DATETIME.getColumn()).toLocalDateTime();
-            LocalDateTime endDateTime = rs.getTimestamp(Table.AbsenceColumn.END_DATETIME.getColumn()).toLocalDateTime();
-            String typeString = rs.getString(Table.AbsenceColumn.TYPE.getColumn());
-            String reason = rs.getString(Table.AbsenceColumn.REASON.getColumn());
-            boolean sendNotice = rs.getBoolean(Table.AbsenceColumn.SEND_NOTICE.getColumn());
-            LocalDateTime createdAt = rs.getTimestamp(Table.AbsenceColumn.CREATED_AT.getColumn()).toLocalDateTime();
-            LocalDateTime updatedAt = rs.getTimestamp(Table.AbsenceColumn.UPDATED_AT.getColumn()).toLocalDateTime();
-            AbsenceType absenceType = AbsenceType.valueOf(typeString);
-
-            Guild guild = EnvKey.GUILD_YUSERVER.getAsGuild();
-            Member member = guild.getMemberById(memberId);
-            return new Absence(id, member, startDateTime, endDateTime, absenceType, reason, sendNotice, createdAt, updatedAt);
-        }
-        throw new NotFoundException("Abwesenheit nicht gefunden");
+        return EntityMapper.build(rs, Absence.class).getFirst();
     }
 
     /**
@@ -130,42 +96,18 @@ public class AbsenceRepository implements IRepository {
      * @throws SQLException database failure
      */
     public static List<Absence> getAbsencesByDateSpan(LocalDateTime startDateTimeSearch, LocalDateTime endDateTimeSearch) throws SQLException {
-        List<Absence> absences = new ArrayList<>();
-
         DatabaseQuery query = new DatabaseQuery(Table.ABSENCE);
         query.select();
         query.where(Table.AbsenceColumn.START_DATETIME, DatabaseQuery.Operator.LESS_OR_EQUAL, endDateTimeSearch);
         query.where(Table.AbsenceColumn.END_DATETIME, DatabaseQuery.Operator.GREATER_OR_EQUAL, startDateTimeSearch);
 
         ResultSet rs = query.executeDataQuery();
-        while (rs.next()) {
-            int id = rs.getInt(Table.AbsenceColumn.ID.getColumn());
-            String memberId = rs.getString(Table.AbsenceColumn.MEMBER_ID.getColumn());
-            LocalDateTime startDateTime = rs.getTimestamp(Table.AbsenceColumn.START_DATETIME.getColumn()).toLocalDateTime();
-            LocalDateTime endDateTime = rs.getTimestamp(Table.AbsenceColumn.END_DATETIME.getColumn()).toLocalDateTime();
-            String typeString = rs.getString(Table.AbsenceColumn.TYPE.getColumn());
-            String reason = rs.getString(Table.AbsenceColumn.REASON.getColumn());
-            boolean sendNotice = rs.getBoolean(Table.AbsenceColumn.SEND_NOTICE.getColumn());
-            LocalDateTime createdAt = rs.getTimestamp(Table.AbsenceColumn.CREATED_AT.getColumn()).toLocalDateTime();
-            LocalDateTime updatedAt = rs.getTimestamp(Table.AbsenceColumn.UPDATED_AT.getColumn()).toLocalDateTime();
-            AbsenceType absenceType = AbsenceType.valueOf(typeString);
 
-            Guild guild = EnvKey.GUILD_YUSERVER.getAsGuild();
-            Member member = guild.getMemberById(memberId);
-            Absence absence = new Absence(id, member, startDateTime, endDateTime, absenceType, reason, sendNotice, createdAt, updatedAt);
-
-            if (member == null) {
-                // delete absence record when the user has left the server
-                deleteAbsenceById(id);
-                continue;
-            }
-            absences.add(absence);
-        }
-        return absences;
+        return EntityMapper.build(rs, Absence.class);
     }
 
     public static List<Absence> getAbsencesByMemberAndDateSpan(Member member, LocalDateTime startDateTimeSearch, LocalDateTime endDateTimeSearch) throws SQLException {
-        return getAbsencesByDateSpan(startDateTimeSearch, endDateTimeSearch).stream().filter(absence -> absence.member().getId().equals(member.getId())).toList();
+        return getAbsencesByDateSpan(startDateTimeSearch, endDateTimeSearch).stream().filter(absence -> absence.getMember().getId().equals(member.getId())).toList();
     }
 
     /**
@@ -175,12 +117,12 @@ public class AbsenceRepository implements IRepository {
      */
     private static void createAbsence(Absence absence) throws SQLException {
         DatabaseQuery query = new DatabaseQuery(Table.ABSENCE);
-        query.insert(Table.AbsenceColumn.MEMBER_ID, absence.member().getId());
-        query.insert(Table.AbsenceColumn.START_DATETIME, absence.fromDateTime());
-        query.insert(Table.AbsenceColumn.END_DATETIME, absence.toDateTime());
-        query.insert(Table.AbsenceColumn.TYPE, absence.type().name());
-        query.insert(Table.AbsenceColumn.REASON, absence.reason());
-        query.insert(Table.AbsenceColumn.SEND_NOTICE, absence.absenceMessage());
+        query.insert(Table.AbsenceColumn.MEMBER_ID, absence.getMember().getId());
+        query.insert(Table.AbsenceColumn.START_DATETIME, absence.getStartDatetime());
+        query.insert(Table.AbsenceColumn.END_DATETIME, absence.getEndDatetime());
+        query.insert(Table.AbsenceColumn.TYPE, absence.getType().name());
+        query.insert(Table.AbsenceColumn.REASON, absence.getReason());
+        query.insert(Table.AbsenceColumn.SEND_NOTICE, absence.isSendNotice());
 
         query.executeQuery();
     }
@@ -192,13 +134,13 @@ public class AbsenceRepository implements IRepository {
      */
     private static void updateAbsence(Absence absence) throws SQLException {
         DatabaseQuery query = new DatabaseQuery(Table.ABSENCE);
-        query.update(Table.AbsenceColumn.START_DATETIME, absence.fromDateTime());
-        query.update(Table.AbsenceColumn.END_DATETIME, absence.toDateTime());
-        query.update(Table.AbsenceColumn.TYPE, absence.type().name());
-        query.update(Table.AbsenceColumn.REASON, absence.reason());
-        query.update(Table.AbsenceColumn.SEND_NOTICE, absence.absenceMessage());
+        query.update(Table.AbsenceColumn.START_DATETIME, absence.getStartDatetime());
+        query.update(Table.AbsenceColumn.END_DATETIME, absence.getEndDatetime());
+        query.update(Table.AbsenceColumn.TYPE, absence.getType().name());
+        query.update(Table.AbsenceColumn.REASON, absence.getReason());
+        query.update(Table.AbsenceColumn.SEND_NOTICE, absence.isSendNotice());
         query.update(Table.AbsenceColumn.UPDATED_AT, LocalDateTime.now());
-        query.where(Table.AbsenceColumn.ID, DatabaseQuery.Operator.EQUALS, absence.id());
+        query.where(Table.AbsenceColumn.ID, DatabaseQuery.Operator.EQUALS, absence.getId());
 
         query.executeQuery();
     }
@@ -224,7 +166,7 @@ public class AbsenceRepository implements IRepository {
      * @throws SQLException Database failure
      */
     public static void upsertAbsence(Absence absence) throws SQLException {
-        if (absence.id() == null) {
+        if (absence.getId() == null) {
             createAbsence(absence);
         } else {
             updateAbsence(absence);
@@ -241,11 +183,11 @@ public class AbsenceRepository implements IRepository {
 
         absences.stream()
                 .flatMap(absence -> splitIntoDayAbsences(absence).stream())
-                .sorted(Comparator.comparing(Absence::fromDateTime))
+                .sorted(Comparator.comparing(Absence::getStartDatetime))
                 .forEach(dayAbsence -> {
-                    if (!dayAbsence.fromDateTime().toLocalDate().isBefore(LocalDate.now())) { // only add the ones that are today or in the future (-> not before today)
+                    if (!dayAbsence.getStartDatetime().toLocalDate().isBefore(LocalDate.now())) { // only add the ones that are today or in the future (-> not before today)
                         groupedAbsences
-                                .computeIfAbsent(dayAbsence.fromDateTime().toLocalDate(), day -> new ArrayList<>())
+                                .computeIfAbsent(dayAbsence.getStartDatetime().toLocalDate(), day -> new ArrayList<>())
                                 .add(dayAbsence);
                     }
                 });
@@ -263,23 +205,23 @@ public class AbsenceRepository implements IRepository {
     private static List<Absence> splitIntoDayAbsences(Absence absence) {
         List<Absence> splitAbsences = new ArrayList<>();
 
-        LocalDate firstDay = absence.fromDateTime().toLocalDate();
-        LocalDate lastDay = absence.toDateTime().toLocalDate();
+        LocalDate firstDay = absence.getStartDatetime().toLocalDate();
+        LocalDate lastDay = absence.getEndDatetime().toLocalDate();
 
         for (LocalDate day = firstDay; !day.isAfter(lastDay); day = day.plusDays(1)) {
-            LocalDateTime fromDateTime = day.equals(firstDay) ? absence.fromDateTime() : day.atStartOfDay();
-            LocalDateTime toDateTime = day.equals(lastDay) ? absence.toDateTime() : day.atTime(LocalTime.MAX);
+            LocalDateTime fromDateTime = day.equals(firstDay) ? absence.getStartDatetime() : day.atStartOfDay();
+            LocalDateTime toDateTime = day.equals(lastDay) ? absence.getEndDatetime() : day.atTime(LocalTime.MAX);
 
             splitAbsences.add(new Absence(
-                    absence.id(),
-                    absence.member(),
+                    absence.getId(),
+                    absence.getMember(),
                     fromDateTime,
                     toDateTime,
-                    absence.type(),
-                    absence.reason(),
-                    absence.absenceMessage(),
-                    absence.createdAt(),
-                    absence.updatedAt()
+                    absence.getType(),
+                    absence.getReason(),
+                    absence.isSendNotice(),
+                    absence.getCreatedAt(),
+                    absence.getUpdatedAt()
             ));
         }
 

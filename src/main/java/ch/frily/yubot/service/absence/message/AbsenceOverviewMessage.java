@@ -2,7 +2,7 @@ package ch.frily.yubot.service.absence.message;
 
 import ch.frily.yubot.EnvKey;
 import ch.frily.yubot.exception.ExceptionHandler;
-import ch.frily.yubot.service.absence.Absence;
+import ch.frily.yubot.service.absence.entity.Absence;
 import ch.frily.yubot.service.absence.AbsenceCalendarChart;
 import ch.frily.yubot.service.absence.button.AbsenceAddBtn;
 import ch.frily.yubot.service.absence.button.AbsenceDetailBtn;
@@ -55,7 +55,7 @@ public class AbsenceOverviewMessage extends PaginatedDynamicMessage {
     /**
      * All absences split up into day-absences, grouped by the day they belong to
      * <p></p>
-     * A multi-day absence appears once per day it covers while sharing the same {@link Absence#id()}.
+     * A multi-day absence appears once per day it covers while sharing the same {@link Absence#getId()}.
      */
     @Getter
     private Map<LocalDate, List<Absence>> dayAbsences = new TreeMap<>();
@@ -128,30 +128,30 @@ public class AbsenceOverviewMessage extends PaginatedDynamicMessage {
     private Section addAbsenceText(LocalDate day, Absence absence) {
         String timeRange = "Ganzer Tag";
         if (!isWholeDay(day, absence)) {
-            if (absence.toDateTime().toLocalTime() == LocalTime.MAX) {
+            if (absence.getEndDatetime().toLocalTime() == LocalTime.MAX) {
                 timeRange = String.format("Ab <t:%d:t> bis Tagesende",
-                        Util.toEpochSeconds(absence.fromDateTime()));
-            } else if (absence.fromDateTime().toLocalTime() == LocalTime.of(0, 0)) {
+                        Util.toEpochSeconds(absence.getStartDatetime()));
+            } else if (absence.getStartDatetime().toLocalTime() == LocalTime.of(0, 0)) {
                 timeRange = String.format("Tagesanfang bis <t:%d:t>",
-                        Util.toEpochSeconds(absence.toDateTime()));
+                        Util.toEpochSeconds(absence.getEndDatetime()));
             } else {
                 timeRange = String.format("<t:%d:t> - <t:%d:t>",
-                        Util.toEpochSeconds(absence.fromDateTime()), Util.toEpochSeconds(absence.toDateTime()));
+                        Util.toEpochSeconds(absence.getStartDatetime()), Util.toEpochSeconds(absence.getStartDatetime()));
 
             }
         }
 
         AbsenceDetailBtn detailBtn = new AbsenceDetailBtn();
-        detailBtn.addArgument("absence_id", absence.id().toString());
+        detailBtn.addArgument("absence_id", absence.getId().toString());
 
         return Section.of(detailBtn.build(), TextDisplay.ofFormat("""
                 > **%s**
                 > -# %s
                 > %s %s
                 """,
-                absence.member().getEffectiveName(),
-                getTeamRoles(absence.member()).stream().map(Role::getAsMention).collect(Collectors.joining(", ")),
-                absence.type().getEmoji().getFormatted(), timeRange)
+                absence.getMember().getEffectiveName(),
+                getTeamRoles(absence.getMember()).stream().map(Role::getAsMention).collect(Collectors.joining(", ")),
+                absence.getType().getEmoji().getFormatted(), timeRange)
         );
     }
 
@@ -171,7 +171,7 @@ public class AbsenceOverviewMessage extends PaginatedDynamicMessage {
      * @return True if it starts at the beginning of the day and ends at its end, false if not
      */
     private static boolean isWholeDay(LocalDate day, Absence absence) {
-        return !absence.fromDateTime().isAfter(day.atStartOfDay())
-                && !absence.toDateTime().isBefore(day.atTime(LocalTime.MAX).withNano(0));
+        return !absence.getStartDatetime().isAfter(day.atStartOfDay())
+                && !absence.getEndDatetime().isBefore(day.atTime(LocalTime.MAX).withNano(0));
     }
 }

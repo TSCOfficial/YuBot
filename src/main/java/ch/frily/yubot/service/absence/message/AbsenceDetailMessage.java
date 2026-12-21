@@ -1,6 +1,6 @@
 package ch.frily.yubot.service.absence.message;
 
-import ch.frily.yubot.service.absence.Absence;
+import ch.frily.yubot.service.absence.entity.Absence;
 import ch.frily.yubot.service.absence.button.AbsenceEditBtn;
 import ch.frily.yubot.service.postoffice.DynamicMessage;
 import ch.frily.yubot.util.MessageUtil;
@@ -23,32 +23,32 @@ public class AbsenceDetailMessage extends DynamicMessage {
         
         List<ContainerChildComponent> children = new ArrayList<>();
 
-        String fromDate = String.format("%d. %s", absence.fromDateTime().getDayOfMonth(), MessageUtil.translateMonth(absence.fromDateTime().getMonth()));
-        long fromTimestamp = Util.toEpochSeconds(absence.fromDateTime());
-        String toDate = String.format("%d. %s", absence.toDateTime().getDayOfMonth(), MessageUtil.translateMonth(absence.toDateTime().getMonth()));
-        long toTimestamp = Util.toEpochSeconds(absence.toDateTime());
+        String fromDate = String.format("%d. %s", absence.getStartDatetime().getDayOfMonth(), MessageUtil.translateMonth(absence.getStartDatetime().getMonth()));
+        long fromTimestamp = Util.toEpochSeconds(absence.getStartDatetime());
+        String toDate = String.format("%d. %s", absence.getEndDatetime().getDayOfMonth(), MessageUtil.translateMonth(absence.getEndDatetime().getMonth()));
+        long toTimestamp = Util.toEpochSeconds(absence.getEndDatetime());
         children.add(TextDisplay.ofFormat("## Abwesenheit %s - %s", fromDate, toDate));
-        children.add(TextDisplay.ofFormat("-# %s (%s)", absence.member().getAsMention(), absence.member().getEffectiveName()));
-        children.add(TextDisplay.ofFormat("**Typ:** %s %s", absence.type().getEmoji().getFormatted(), absence.type().getLabel()));
-        children.add(TextDisplay.ofFormat("**Begründung:** %s", absence.reason()));
+        children.add(TextDisplay.ofFormat("-# %s (%s)", absence.getMember().getAsMention(), absence.getMember().getEffectiveName()));
+        children.add(TextDisplay.ofFormat("**Typ:** %s %s", absence.getType().getEmoji().getFormatted(), absence.getType().getLabel()));
+        children.add(TextDisplay.ofFormat("**Begründung:** %s", absence.getReason()));
         children.add(TextDisplay.ofFormat("Abwesend vom <t:%d:F> bis <t:%d:F>", fromTimestamp, toTimestamp));
 
 
         children.add(Separator.createDivider(Separator.Spacing.LARGE));
 
         AbsenceEditBtn btn = new AbsenceEditBtn();
-        btn.addArgument("absence_id", absence.id().toString());
+        btn.addArgument("absence_id", absence.getId().toString());
 
         if (isOwner) {
             children.add(Section.of(
-                    btn.build(),
-                    TextDisplay.ofFormat("-# Erstellt am: <t:%d:F>", Util.toEpochSeconds(absence.createdAt())),
-                    absence.updatedAt() != null ? TextDisplay.ofFormat("-# Aktualisiert am: <t:%d:F>", Util.toEpochSeconds(absence.updatedAt())) : null
+                    btn.build(), // todo java.lang.IllegalArgumentException: Components may not be null ???
+                    TextDisplay.ofFormat("-# Erstellt am: <t:%d:F>", Util.toEpochSeconds(absence.getCreatedAt())),
+                    absence.getUpdatedAt() != null ? TextDisplay.ofFormat("-# Aktualisiert am: <t:%d:F>", Util.toEpochSeconds(absence.getUpdatedAt())) : null
             ));
         } else {
-            children.add(TextDisplay.ofFormat("-# Erstellt am: <t:%d:F>", Util.toEpochSeconds(absence.createdAt())));
-            if (absence.updatedAt() != null) {
-                children.add(TextDisplay.ofFormat("-# Aktualisiert am: <t:%d:F>", Util.toEpochSeconds(absence.updatedAt())));
+            children.add(TextDisplay.ofFormat("-# Erstellt am: <t:%d:F>", Util.toEpochSeconds(absence.getCreatedAt())));
+            if (absence.getUpdatedAt() != null) {
+                children.add(TextDisplay.ofFormat("-# Aktualisiert am: <t:%d:F>", Util.toEpochSeconds(absence.getUpdatedAt())));
             }
         }
 

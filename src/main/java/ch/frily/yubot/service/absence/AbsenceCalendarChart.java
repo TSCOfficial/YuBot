@@ -1,6 +1,7 @@
 package ch.frily.yubot.service.absence;
 
 import ch.frily.yubot.EnvKey;
+import ch.frily.yubot.service.absence.entity.Absence;
 import ch.frily.yubot.service.absence.repository.AbsenceRepository;
 import ch.frily.yubot.util.Color;
 import ch.frily.yubot.util.MessageUtil;
@@ -187,9 +188,9 @@ public final class AbsenceCalendarChart {
         LocalDateTime monthStart = month.atDay(1).atStartOfDay();
         LocalDateTime monthEnd = month.atEndOfMonth().plusDays(1).atStartOfDay();
         List<Absence> monthAbsences = absences.stream()
-                .filter(absence -> absence.fromDateTime().isBefore(monthEnd) && absence.toDateTime().isAfter(monthStart))
+                .filter(absence -> absence.getStartDatetime().isBefore(monthEnd) && absence.getEndDatetime().isAfter(monthStart))
                 .toList();
-        long members = monthAbsences.stream().map(absence -> absence.member().getId()).distinct().count();
+        long members = monthAbsences.stream().map(absence -> absence.getMember().getId()).distinct().count();
         String summary = members == 0
                 ? "Keine Abwesenheiten"
                 : "%d Abwesenheit%s ∙ %d Person%s".formatted(
@@ -255,7 +256,7 @@ public final class AbsenceCalendarChart {
     }
 
     private static void drawChip(Graphics2D g, Absence absence, int x, int y, int width, Visibility visibility) {
-        TypeIcon icon = ICONS.get(absence.type());
+        TypeIcon icon = ICONS.get(absence.getType());
         Composite oldComposite = g.getComposite();
 
         // tinted background
@@ -275,7 +276,7 @@ public final class AbsenceCalendarChart {
         g.setFont(font);
         g.setColor(visibility.text);
         int textX = x + 2 + CHIP_ICON_SIZE + 3;
-        String name = ellipsize(displayable(absence.member().getEffectiveName(), font), g.getFontMetrics(), x + width - 2 - textX);
+        String name = ellipsize(displayable(absence.getMember().getEffectiveName(), font), g.getFontMetrics(), x + width - 2 - textX);
         g.drawString(name, textX, y + 8.5f);
     }
 
@@ -298,9 +299,9 @@ public final class AbsenceCalendarChart {
         LocalDateTime dayStart = date.atStartOfDay();
         LocalDateTime dayEnd = date.plusDays(1).atStartOfDay();
         return absences.stream()
-                .filter(absence -> absence.fromDateTime().isBefore(dayEnd) && absence.toDateTime().isAfter(dayStart))
-                .sorted(Comparator.comparing((Absence absence) -> absence.type().ordinal())
-                        .thenComparing(absence -> absence.member().getEffectiveName(), String.CASE_INSENSITIVE_ORDER))
+                .filter(absence -> absence.getStartDatetime().isBefore(dayEnd) && absence.getEndDatetime().isAfter(dayStart))
+                .sorted(Comparator.comparing((Absence absence) -> absence.getType().ordinal())
+                        .thenComparing(absence -> absence.getMember().getEffectiveName(), String.CASE_INSENSITIVE_ORDER))
                 .toList();
     }
 

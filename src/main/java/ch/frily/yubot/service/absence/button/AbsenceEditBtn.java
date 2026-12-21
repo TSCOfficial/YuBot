@@ -1,7 +1,7 @@
 package ch.frily.yubot.service.absence.button;
 
 import ch.frily.yubot.exception.PermissionDeniedException;
-import ch.frily.yubot.service.absence.Absence;
+import ch.frily.yubot.service.absence.entity.Absence;
 import ch.frily.yubot.service.absence.repository.AbsenceRepository;
 import ch.frily.yubot.interaction.button.Button;
 import ch.frily.yubot.service.absence.modal.AbsenceAddModal;
@@ -33,7 +33,7 @@ public class AbsenceEditBtn extends Button {
     @Override
     public void execute(@NonNull ButtonInteractionEvent event) throws SQLException, NullPointerException {
         Absence absence = AbsenceRepository.getAbsenceById(Integer.parseInt(getArgument(event.getComponentId(), "absence_id")));
-        if (absence.member().getId().equals(Objects.requireNonNull(event.getMember()).getId())) {
+        if (absence.getMember().getId().equals(Objects.requireNonNull(event.getMember()).getId())) {
             AbsenceAddModal editModal = new AbsenceAddModal();
             editModal.setAbsence(absence);
             editModal.setMember(event.getMember());

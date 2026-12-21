@@ -1,7 +1,7 @@
 package ch.frily.yubot.service.absence.modal;
 
 import ch.frily.yubot.exception.InvalidStateException;
-import ch.frily.yubot.service.absence.Absence;
+import ch.frily.yubot.service.absence.entity.Absence;
 import ch.frily.yubot.service.absence.entity.AbsenceModalAddStorage;
 import ch.frily.yubot.service.absence.repository.AbsenceRepository;
 import ch.frily.yubot.service.absence.AbsenceType;
@@ -53,9 +53,9 @@ public class AbsenceAddModal extends Modal {
     public void setAbsence(Absence absence) {
         this.isEditing = true;
         this.absence = absence;
-        this.addArgument("absence_id", absence.id().toString());
+        this.addArgument("absence_id", absence.getId().toString());
 
-        if (isEditing && absence.fromDateTime().isBefore(LocalDateTime.now())) {
+        if (isEditing && absence.getStartDatetime().isBefore(LocalDateTime.now())) {
             addArgument("bypass", true);
         }
     }
@@ -84,8 +84,8 @@ public class AbsenceAddModal extends Modal {
 
         if (absenceModalAddStorage != null) {
             startTime.setValue(absenceModalAddStorage.startTime());
-        } else if (absence != null && absence.fromDateTime() != null){
-            startTime.setValue(absence.fromDateTime().format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT)));
+        } else if (absence != null && absence.getStartDatetime() != null){
+            startTime.setValue(absence.getStartDatetime().format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT)));
         } else {
             startTime.setValue(LocalDateTime.now().plusMinutes(1).format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT)));
         }
@@ -97,7 +97,7 @@ public class AbsenceAddModal extends Modal {
         endTime.setValue(LocalDateTime.now().plusMinutes(MINIMUM_ABSENCE_DURATION + 1).format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT)));
         endTime.setRequired(true);
         if (isEditing) {
-            endTime.setValue(absence.toDateTime().format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT)));
+            endTime.setValue(absence.getEndDatetime().format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT)));
         }
         if (absenceModalAddStorage != null) {
             endTime.setValue(absenceModalAddStorage.endTime());
@@ -108,7 +108,7 @@ public class AbsenceAddModal extends Modal {
         reason.setRequiredRange(5, 100);
         reason.setRequired(true);
         if (isEditing) {
-            reason.setValue(absence.reason());
+            reason.setValue(absence.getReason());
         }
         if (absenceModalAddStorage != null) {
             reason.setValue(absenceModalAddStorage.reason());
@@ -120,7 +120,7 @@ public class AbsenceAddModal extends Modal {
             absenceType.addOption(type.getLabel(), type.name(), type.getDescription(), type.getEmoji());
         }
         if (isEditing) {
-            absenceType.setDefaultOptions(SelectOption.of(absence.type().getLabel(), absence.type().name()));
+            absenceType.setDefaultOptions(SelectOption.of(absence.getType().getLabel(), absence.getType().name()));
         }
         if (absenceModalAddStorage != null) {
             AbsenceType selectedType = AbsenceType.valueOf(absenceModalAddStorage.type());
@@ -130,7 +130,7 @@ public class AbsenceAddModal extends Modal {
 
         boolean absenceMessageChecked = false;
         if (isEditing) {
-            absenceMessageChecked = absence.absenceMessage();
+            absenceMessageChecked = absence.isSendNotice();
         }
         if (absenceModalAddStorage != null) {
             absenceMessageChecked = absenceModalAddStorage.sendNotice();
@@ -179,7 +179,7 @@ public class AbsenceAddModal extends Modal {
         String startTimeString = startTimeValue.getAsString();
         String endTimeString = endTimeValue.getAsString();
         String absenceTypeString = absenceTypeValue.getAsStringList().getFirst();
-        String reason = Objects.nonNull(event.getValue("reason")) ? event.getValue("reason").getAsString() : Objects.requireNonNull(existingAbsence).reason();
+        String reason = Objects.nonNull(event.getValue("reason")) ? event.getValue("reason").getAsString() : Objects.requireNonNull(existingAbsence).getReason();
         boolean showNotice = noticeValue.getAsBoolean();
         boolean deleteAbsence = Objects.nonNull(event.getValue("absence-delete")) && event.getValue("absence-delete").getAsBoolean();
 
@@ -187,9 +187,9 @@ public class AbsenceAddModal extends Modal {
         if (deleteAbsence && existingAbsence != null) {
             String confirmationMsg = deleteConfirmationMessage(existingAbsence);
             AbsenceApproveDeleteBtn approveBtn = new AbsenceApproveDeleteBtn();
-            approveBtn.addArgument("absence_id", existingAbsence.id());
+            approveBtn.addArgument("absence_id", existingAbsence.getId());
             AbsenceCancelDeleteBtn cancelBtn = new AbsenceCancelDeleteBtn();
-            cancelBtn.addArgument("absence_id", existingAbsence.id());
+            cancelBtn.addArgument("absence_id", existingAbsence.getId());
             event.reply(confirmationMsg).addComponents(ActionRow.of(approveBtn.build(), cancelBtn.build())).setEphemeral(true).queue();
             return;
         }
@@ -205,7 +205,7 @@ public class AbsenceAddModal extends Modal {
 
             String responseText = "Deine Abwesenheit wurde erfolgreich angelegt.";
             if (Objects.nonNull(existingAbsence)) {
-                absence = new Absence(existingAbsence.id(), event.getMember(), startTime, endTime, absenceType, reason, showNotice, existingAbsence.createdAt(), LocalDateTime.now());
+                absence = new Absence(existingAbsence.getId(), event.getMember(), startTime, endTime, absenceType, reason, showNotice, existingAbsence.getCreatedAt(), LocalDateTime.now());
                 responseText = "Deine Abwesenheit wurde erfolgreich aktualisiert.";
             } else {
                 absence = new Absence(null, event.getMember(), startTime, endTime, absenceType, reason, showNotice, LocalDateTime.now(), LocalDateTime.now());
@@ -229,9 +229,9 @@ public class AbsenceAddModal extends Modal {
     private String deleteConfirmationMessage(Absence absence) {
         StringBuilder sb = new StringBuilder();
         sb.append("### Bestätige die Absenzlöschung").append("\n");
-        sb.append(String.format("> -# **Absenzzeitraum**: <t:%d:F> bis <t:%d:F>", Util.toEpochSeconds(absence.fromDateTime()), Util.toEpochSeconds(absence.toDateTime()))).append("\n");
-        sb.append(String.format("> -# **Absenztyp**: %s %s", absence.type().getEmoji().getFormatted(), absence.type().getLabel())).append("\n");
-        sb.append(String.format("> -# **Begründung**: %s", absence.reason())).append("\n");
+        sb.append(String.format("> -# **Absenzzeitraum**: <t:%d:F> bis <t:%d:F>", Util.toEpochSeconds(absence.getStartDatetime()), Util.toEpochSeconds(absence.getEndDatetime()))).append("\n");
+        sb.append(String.format("> -# **Absenztyp**: %s %s", absence.getType().getEmoji().getFormatted(), absence.getType().getLabel())).append("\n");
+        sb.append(String.format("> -# **Begründung**: %s", absence.getReason())).append("\n");
         sb.append("Bist du dir sicher dass du diese Absenz löschen möchtest?").append("\n");
         return sb.toString();
     }
@@ -240,9 +240,9 @@ public class AbsenceAddModal extends Modal {
         List<Absence> otherAbsences = new java.util.ArrayList<>(AbsenceRepository.getAbsencesByMemberAndDateSpan(member, startDateTime, endDateTime));
         Objects.requireNonNull(absenceToValidate);
 
-        otherAbsences.removeIf(currentAbsence -> currentAbsence.id().equals(absenceToValidate.id()));
+        otherAbsences.removeIf(currentAbsence -> currentAbsence.getId().equals(absenceToValidate.getId()));
 
-        if (originalAbsence != null && originalAbsence.fromDateTime().isAfter(absenceToValidate.fromDateTime())){
+        if (originalAbsence != null && originalAbsence.getStartDatetime().isAfter(absenceToValidate.getStartDatetime())){
             throw new InvalidStateException("Ungültige Zeitangabe.", "Die Startzeit darf nicht weiter in die Vergangenheit gesetzt werden.");
         }
 
@@ -279,7 +279,7 @@ public class AbsenceAddModal extends Modal {
             LocalDateTime dayEnd = currentDay.atTime(LocalTime.MAX);
 
             List<Absence> existingAbsences = AbsenceRepository.getAbsencesByDateSpan(dayStart, dayEnd);
-            existingAbsences.removeIf(absence -> absence.id().equals(absenceToValidate.id()));
+            existingAbsences.removeIf(absence -> absence.getId().equals(absenceToValidate.getId()));
             int existingOnThisDay = existingAbsences.size();
 
             if (existingOnThisDay >= MAX_ABSENCES_AT_SAME_TIME) {
