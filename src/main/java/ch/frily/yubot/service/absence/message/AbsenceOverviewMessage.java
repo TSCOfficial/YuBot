@@ -14,6 +14,7 @@ import ch.frily.yubot.service.postoffice.ReactiveMessageList;
 import ch.frily.yubot.util.MessageUtil;
 import ch.frily.yubot.util.Util;
 import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import net.dv8tion.jda.api.components.container.ContainerChildComponent;
 import net.dv8tion.jda.api.components.mediagallery.MediaGallery;
@@ -33,6 +34,7 @@ import java.util.TreeMap;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+@Slf4j
 public class AbsenceOverviewMessage extends PaginatedDynamicMessage {
 
     /** Roles that are taken in account for when displaying the roles of an absenced member */
@@ -105,16 +107,17 @@ public class AbsenceOverviewMessage extends PaginatedDynamicMessage {
 
         String todayTag = day.equals(LocalDate.now(EnvKey.TIMEZONE.getAsZoneId())) ? "*(Heute)*" : "";
 
-        List<ContainerChildComponent> daySection = new ArrayList<>();
-        daySection.add(TextDisplay.of(String.format("""
+        List<ContainerChildComponent> sectionHeader = new ArrayList<>();
+        sectionHeader.add(TextDisplay.ofFormat("""
                         ### %d. %s %d %s
                         """,
-                day.getDayOfMonth(), MessageUtil.translateMonth(day.getMonth()), day.getYear(), todayTag,
-                absences.size(), absences.size() == 1 ? "" : "en")));
+                day.getDayOfMonth(), MessageUtil.translateMonth(day.getMonth()), day.getYear(), todayTag));
+
+        List<ContainerChildComponent> daySection = new ArrayList<>();
 
         absences.forEach(absence -> daySection.add(addAbsenceText(day, absence)));
 
-        return PaginationSection.of(daySection);
+        return PaginationSection.of(daySection).setHeader(sectionHeader);
     }
 
     /**

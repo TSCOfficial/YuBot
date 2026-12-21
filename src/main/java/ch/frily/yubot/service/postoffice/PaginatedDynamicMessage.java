@@ -57,12 +57,12 @@ public abstract class PaginatedDynamicMessage extends DynamicMessage {
     private Color accentColor;
 
     public void setHeaderComponents(Collection<? extends ContainerChildComponent> components) {
-        this.header = new PaginationSection(new ArrayList<>(components));
+        this.header = new PaginationSection(List.of(), new ArrayList<>(components));
     }
 
 
     public void setFooterComponents(Collection<? extends ContainerChildComponent> components) {
-        this.footer = new PaginationSection(new ArrayList<>(components));
+        this.footer = new PaginationSection(List.of(), new ArrayList<>(components));
     }
 
     public List<PaginationSection> getSections() {
@@ -103,12 +103,12 @@ public abstract class PaginatedDynamicMessage extends DynamicMessage {
             return;
         }
         if (sections.isEmpty()) {
-            sections.add(new PaginationSection(appendedItems));
+            sections.add(PaginationSection.of(appendedItems));
         } else {
             int lastIndex = sections.size() - 1;
             List<ContainerChildComponent> combinedItems = new ArrayList<>(sections.get(lastIndex).items());
             combinedItems.addAll(appendedItems);
-            sections.set(lastIndex, new PaginationSection(combinedItems));
+            sections.set(lastIndex, PaginationSection.of(combinedItems));
         }
         pages = new ArrayList<>();
     }
@@ -216,13 +216,15 @@ public abstract class PaginatedDynamicMessage extends DynamicMessage {
             int pageComponentCount = componentCount(pageSections.stream()
                     .flatMap(existing -> existing.items().stream()).toList());
             for (ContainerChildComponent component : section.items()) {
+                boolean addHeader = component == section.items().getFirst() || sectionItems.isEmpty(); // add header if first of section or if new section is empty
+
                 int componentCost = componentCount(List.of(component));
                 if (componentCost > budget) {
                     throw new IllegalArgumentException("A single pagination component exceeds Discord's component limit");
                 }
                 if (pageComponentCount + componentCount(sectionItems) + componentCost > budget) {
                     if (!sectionItems.isEmpty()) {
-                        pageSections.add(new PaginationSection(sectionItems));
+                        pageSections.add(PaginationSection.of(sectionItems));
                         sectionItems = new ArrayList<>();
                     }
                     if (!pageSections.isEmpty()) {
@@ -231,10 +233,13 @@ public abstract class PaginatedDynamicMessage extends DynamicMessage {
                     }
                     pageComponentCount = 0;
                 }
+                if (component == section.items().getFirst() || sectionItems.isEmpty()) {
+                    sectionItems.addAll(section.header());
+                }
                 sectionItems.add(component);
             }
             if (!sectionItems.isEmpty()) {
-                pageSections.add(new PaginationSection(sectionItems));
+                pageSections.add(PaginationSection.of(sectionItems));
             }
         }
         if (!pageSections.isEmpty() || result.isEmpty()) {
@@ -251,8 +256,13 @@ public abstract class PaginatedDynamicMessage extends DynamicMessage {
         DynamicPaginationNavBtn indicator = navButton(currentPage, ButtonStyle.SECONDARY, String.valueOf(currentPage + 1), null, true);
         DynamicPaginationNavBtn next = navButton(currentPage + 1, ButtonStyle.SECONDARY, "›", null, currentPage >= pageCount - 1);
         navigation.add(ActionRow.of(home.build(), previous.build(), indicator.build(), next.build()));
+
         if (!pages.isEmpty()) {
-            navigation.add(TextDisplay.ofFormat("-# Resultat %d-%d von %d ∙ Seite %d / %d", pages.get(currentPage).sections().size(), pages.stream().mapToInt(page -> page.sections().size()).sum(), pageCount, currentPage + 1, pageCount));
+            int currentPageComponentCount = pages.get(currentPage).sections().size();
+            int componentCountUptoThisPage = pages.stream().limit(currentPage).mapToInt(page -> page.sections().size()).sum();
+            int totalComponents = pages.stream().mapToInt(page -> page.sections().size()).reduce(0, Integer::sum);
+
+            navigation.add(TextDisplay.ofFormat("-# Resultat %d-%d von %d ∙ Seite %d / %d", componentCountUptoThisPage + 1, componentCountUptoThisPage + currentPageComponentCount, totalComponents, currentPage + 1, pageCount));
         } else {
             navigation.add(TextDisplay.ofFormat("-# Keine Ergebnisse gefunden"));
         }
