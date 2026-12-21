@@ -153,6 +153,9 @@ public class DynamicMessage {
     public void setAllowedMentions(List<Message.MentionType> allowedMentions) {
         this.allowedMentions = new ArrayList<>(Objects.requireNonNull(allowedMentions, "allowedMentions"));
     }
+    public void setAllowedMentions() {
+        this.allowedMentions = List.of();
+    }
 
     public void setDeleteAfter(int deleteAfter) {
         if (deleteAfter < 0) {

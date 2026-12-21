@@ -1,7 +1,7 @@
 package ch.frily.yubot.service.absence.button;
 
-import ch.frily.yubot.service.absence.container.AbsenceDetailContainer;
 import ch.frily.yubot.service.absence.Absence;
+import ch.frily.yubot.service.absence.message.AbsenceDetailMessage;
 import ch.frily.yubot.service.absence.repository.AbsenceRepository;
 import ch.frily.yubot.interaction.button.Button;
 import lombok.extern.slf4j.Slf4j;
@@ -12,7 +12,6 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.jspecify.annotations.NonNull;
 
 import java.sql.SQLException;
-import java.util.List;
 import java.util.Objects;
 
 /**
@@ -41,7 +40,7 @@ public class AbsenceDetailBtn extends Button {
         Absence absence = AbsenceRepository.getAbsenceById(Integer.parseInt(getArgument(event.getComponentId(), "absence_id")));
 
         boolean isOwner = Objects.requireNonNull(event.getMember()).getId().equals(absence.member().getId());
-        AbsenceDetailContainer detailContainer = new AbsenceDetailContainer(absence, isOwner);
-        event.replyComponents(detailContainer.build()).useComponentsV2().setAllowedMentions(List.of()).setEphemeral(true).queue();
+        AbsenceDetailMessage detailContainer = new AbsenceDetailMessage(absence, isOwner);
+        detailContainer.replyTo(event, true);
     }
 }

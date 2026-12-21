@@ -50,7 +50,6 @@ public class MessageManager {
     public void registerEphemeralMessage(DynamicMessage messageStructure, Message originalMessage) {
         try {
             EphemeralMessageRepository.createEphemeralMessage(messageStructure, originalMessage);
-            log.info("delete message after {}", messageStructure.getDeleteAfter());
             originalMessage.delete().queueAfter(messageStructure.getDeleteAfter(), TimeUnit.MINUTES); // schedules the deletion for the current session
         } catch (SQLException e) {
             log.info("Could not register ephemeral message '{}'", messageStructure.getId());
@@ -65,7 +64,6 @@ public class MessageManager {
      */
     public void deletePendingScheduledMessages() throws SQLException {
         try {
-            log.info("deleting pending messages");
             EphemeralMessageRepository.getOutdatedEphemeralMessages().forEach(ephemeralMessage -> {
                 try {
                     GuildChannel channel = EnvKey.GUILD_YUSERVER.getAsGuild().getGuildChannelById(ephemeralMessage.getChannelId());
@@ -80,7 +78,6 @@ public class MessageManager {
                 } catch (IllegalArgumentException e) {
                     log.info("coulnt delete message - message or channel doesnt exist");
                 }
-
             });
         } catch (Exception e) {
             log.info(e.getLocalizedMessage());

@@ -1,0 +1,57 @@
+package ch.frily.yubot.service.absence.message;
+
+import ch.frily.yubot.service.absence.Absence;
+import ch.frily.yubot.service.absence.button.AbsenceEditBtn;
+import ch.frily.yubot.service.postoffice.DynamicMessage;
+import ch.frily.yubot.util.MessageUtil;
+import ch.frily.yubot.util.Util;
+import net.dv8tion.jda.api.components.container.Container;
+import net.dv8tion.jda.api.components.container.ContainerChildComponent;
+import net.dv8tion.jda.api.components.section.Section;
+import net.dv8tion.jda.api.components.separator.Separator;
+import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class AbsenceDetailMessage extends DynamicMessage {
+
+    public AbsenceDetailMessage(Absence absence, boolean isOwner) {
+        super();
+        setAllowedMentions();
+        useComponentsV2();
+        
+        List<ContainerChildComponent> children = new ArrayList<>();
+
+        String fromDate = String.format("%d. %s", absence.fromDateTime().getDayOfMonth(), MessageUtil.translateMonth(absence.fromDateTime().getMonth()));
+        long fromTimestamp = Util.toEpochSeconds(absence.fromDateTime());
+        String toDate = String.format("%d. %s", absence.toDateTime().getDayOfMonth(), MessageUtil.translateMonth(absence.toDateTime().getMonth()));
+        long toTimestamp = Util.toEpochSeconds(absence.toDateTime());
+        children.add(TextDisplay.ofFormat("## Abwesenheit %s - %s", fromDate, toDate));
+        children.add(TextDisplay.ofFormat("-# %s (%s)", absence.member().getAsMention(), absence.member().getEffectiveName()));
+        children.add(TextDisplay.ofFormat("**Typ:** %s %s", absence.type().getEmoji().getFormatted(), absence.type().getLabel()));
+        children.add(TextDisplay.ofFormat("**Begründung:** %s", absence.reason()));
+        children.add(TextDisplay.ofFormat("Abwesend vom <t:%d:F> bis <t:%d:F>", fromTimestamp, toTimestamp));
+
+
+        children.add(Separator.createDivider(Separator.Spacing.LARGE));
+
+        AbsenceEditBtn btn = new AbsenceEditBtn();
+        btn.addArgument("absence_id", absence.id().toString());
+
+        if (isOwner) {
+            children.add(Section.of(
+                    btn.build(),
+                    TextDisplay.ofFormat("-# Erstellt am: <t:%d:F>", Util.toEpochSeconds(absence.createdAt())),
+                    absence.updatedAt() != null ? TextDisplay.ofFormat("-# Aktualisiert am: <t:%d:F>", Util.toEpochSeconds(absence.updatedAt())) : null
+            ));
+        } else {
+            children.add(TextDisplay.ofFormat("-# Erstellt am: <t:%d:F>", Util.toEpochSeconds(absence.createdAt())));
+            if (absence.updatedAt() != null) {
+                children.add(TextDisplay.ofFormat("-# Aktualisiert am: <t:%d:F>", Util.toEpochSeconds(absence.updatedAt())));
+            }
+        }
+
+        addComponent(Container.of(children));
+    }
+}
