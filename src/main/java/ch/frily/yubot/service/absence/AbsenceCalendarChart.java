@@ -8,6 +8,7 @@ import ch.frily.yubot.util.MessageUtil;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.utils.FileUpload;
 
+import javax.annotation.Nullable;
 import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.geom.RoundRectangle2D;
@@ -21,12 +22,8 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.EnumMap;
+import java.util.*;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 
 /**
  * Renders a compact month calendar showing who is absent on which day.
@@ -59,6 +56,7 @@ public final class AbsenceCalendarChart {
     private static final java.awt.Color TEXT = new java.awt.Color(0xE0E0E5);
     private static final java.awt.Color TEXT_MUTED = Color.LIGHT_GRAY;
     private static final java.awt.Color TODAY = Color.PLURPLE;
+    private static final java.awt.Color HIGHLIGHT = new java.awt.Color(Color.PLURPLE.getRed(), Color.PLURPLE.getGreen(), Color.PLURPLE.getBlue(), 0.5f);
 
     private static final String[] WEEKDAYS = {"Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"};
 
@@ -95,26 +93,20 @@ public final class AbsenceCalendarChart {
     private AbsenceCalendarChart() {}
 
     /**
-     * Generate the calendar of the current month
-     * @return the rendered calendar as png
-     */
-    public static FileUpload generateCurrentMonth() throws SQLException {
-        return generate(YearMonth.now(EnvKey.TIMEZONE.getAsZoneId()));
-    }
-
-    /**
      * Generate the calendar of the given month, including the adjacent days needed to complete the weeks
      * @param month the month to render
+     * @param highlightFrom starting point to highlight the current days, that are being displayed on the current page
+     * @param highlightTo ending point to highlight the current days, that are being displayed on the current page
      * @return the rendered calendar as png
      */
-    public static FileUpload generate(YearMonth month) throws SQLException {
+    public static FileUpload generate(YearMonth month, @Nullable LocalDate highlightFrom, @Nullable LocalDate highlightTo) throws SQLException {
         LocalDate gridStart = gridStart(month);
         LocalDate gridEnd = gridEnd(month);
         List<Absence> absences = AbsenceRepository.getAbsencesByDateSpan(
                 gridStart.atStartOfDay(),
                 gridEnd.plusDays(1).atStartOfDay()
         );
-        return FileUpload.fromData(render(month, absences), "absence-calendar.png");
+        return FileUpload.fromData(render(month, absences, highlightFrom, highlightTo), "absence-calendar.png");
     }
 
     private static LocalDate gridStart(YearMonth month) {
@@ -127,8 +119,14 @@ public final class AbsenceCalendarChart {
         return last.plusDays(7L - last.getDayOfWeek().getValue());
     }
 
-    private static byte[] render(YearMonth month, List<Absence> absences) {
+    private static byte[] render(YearMonth month, List<Absence> absences, @Nullable LocalDate highlightFrom, @Nullable LocalDate highlightTo) {
         LocalDate today = LocalDate.now(EnvKey.TIMEZONE.getAsZoneId());
+        List<LocalDate> highlightRange = new ArrayList<>();
+        if (highlightFrom != null && highlightTo != null) {
+            highlightRange = highlightFrom.datesUntil(highlightTo).toList();
+            highlightRange = new ArrayList<>(highlightRange);
+            highlightRange.add(highlightTo);
+        }
         LocalDate gridStart = gridStart(month);
         LocalDate gridEnd = gridEnd(month);
         int days = (int) (gridEnd.toEpochDay() - gridStart.toEpochDay()) + 1;
@@ -162,7 +160,7 @@ public final class AbsenceCalendarChart {
                 Visibility visibility = !YearMonth.from(date).equals(month) ? Visibility.ADJACENT
                         : date.isBefore(today) ? Visibility.PAST
                         : Visibility.NORMAL;
-                drawDay(g, date, date.equals(today), visibility, absencesOn(date, absences), x, y);
+                drawDay(g, date, date.equals(today), visibility, isInDateRange(highlightRange, date), absencesOn(date, absences), x, y);
             }
 
             drawLegend(g, gridTop + gridHeight + 8);
@@ -176,6 +174,12 @@ public final class AbsenceCalendarChart {
         } catch (IOException e) {
             throw new UncheckedIOException("Abwesenheitskalender konnte nicht generiert werden", e);
         }
+    }
+
+    private static boolean isInDateRange(List<LocalDate> range, LocalDate point) {
+        if (range == null || range.isEmpty())
+            return false;
+        return range.contains(point);
     }
 
     private static void drawTitle(Graphics2D g, YearMonth month, List<Absence> absences, int width) {
@@ -214,11 +218,16 @@ public final class AbsenceCalendarChart {
     }
 
     private static void drawDay(Graphics2D g, LocalDate date, boolean isToday, Visibility visibility,
-                                List<Absence> absences, int x, int y) {
+                                boolean highlight, List<Absence> absences, int x, int y) {
         boolean isWeekend = date.getDayOfWeek() == DayOfWeek.SATURDAY || date.getDayOfWeek() == DayOfWeek.SUNDAY;
 
         g.setColor(isWeekend ? visibility.cellWeekend : visibility.cell);
         g.fill(new RoundRectangle2D.Float(x, y, CELL_WIDTH, CELL_HEIGHT, 7, 7));
+
+        if (highlight) {
+            g.setColor(HIGHLIGHT);
+            g.fill(new RoundRectangle2D.Float(x + 0.75f, y + 0.75f, CELL_WIDTH - 1.5f, CELL_HEIGHT - 1.5f, 7, 7));
+        }
 
         if (isToday) {
             g.setColor(TODAY);

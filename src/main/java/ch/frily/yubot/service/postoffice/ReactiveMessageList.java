@@ -1,6 +1,7 @@
 package ch.frily.yubot.service.postoffice;
 
 import ch.frily.yubot.container.MessageContext;
+import ch.frily.yubot.service.absence.entity.Absence;
 import ch.frily.yubot.service.absence.message.AbsenceOverviewMessage;
 import ch.frily.yubot.service.activemod.message.ActiveModDashboardMessage;
 import ch.frily.yubot.service.postoffice.message.SayMessage;
@@ -14,8 +15,12 @@ import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import static org.reflections.Reflections.log;
 
@@ -57,7 +62,13 @@ public enum ReactiveMessageList {
     ),
     ABSENCES(
             ctx -> {
-                return new AbsenceOverviewMessage();
+                log.info(ctx.toString());
+                AbsenceOverviewMessage absenceMsg = new AbsenceOverviewMessage();
+                log.info("Building first sequence");
+                absenceMsg.build(0);
+                int daysOnPage = absenceMsg.getPages().getFirst().sections().size();
+                log.info("Amount of days displayed: {}", daysOnPage);
+                return absenceMsg.build(daysOnPage);
             }
     ),
     ACTIVE_MOD_DASHBOARD(

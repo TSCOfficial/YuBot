@@ -14,6 +14,7 @@ import ch.frily.yubot.service.postoffice.ReactiveMessageList;
 import ch.frily.yubot.util.MessageUtil;
 import ch.frily.yubot.util.Util;
 import lombok.Getter;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import net.dv8tion.jda.api.components.container.ContainerChildComponent;
@@ -25,8 +26,8 @@ import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Role;
 
-import java.time.LocalDate;
-import java.time.LocalTime;
+import java.time.*;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -62,6 +63,11 @@ public class AbsenceOverviewMessage extends PaginatedDynamicMessage {
 
     public AbsenceOverviewMessage() {
         super("absence_overview");
+        log.info("Creating absence overview message");
+    }
+
+    public AbsenceOverviewMessage build(int amountDaysDisplayed) {
+        log.info("Building absence overview message");
         useComponentsV2();
         setReactiveMessage(ReactiveMessageList.ABSENCES);
 
@@ -81,12 +87,19 @@ public class AbsenceOverviewMessage extends PaginatedDynamicMessage {
             }
 
             List<ContainerChildComponent> footer = new ArrayList<>();
+            LocalDate firstAbsence = dayAbsences.keySet().stream().findFirst().orElseThrow();
+            YearMonth month = YearMonth.of(firstAbsence.getYear(), firstAbsence.getMonth());
+            LocalDate displayingTo = null;
+            if (amountDaysDisplayed > 0) {
+                displayingTo = firstAbsence.plusDays(amountDaysDisplayed - 1);
+            }
             try {
-                footer.add(MediaGallery.of(MediaGalleryItem.fromFile(AbsenceCalendarChart.generateCurrentMonth())));
+                footer.add(MediaGallery.of(MediaGalleryItem.fromFile(AbsenceCalendarChart.generate(month, firstAbsence, displayingTo))));
             } catch (Exception e) {
                 footer.add(Separator.createDivider(Separator.Spacing.LARGE));
                 ExceptionHandler.handle(e);
             }
+            footer.add(TextDisplay.ofFormat("-# Stand %s", LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"))));
             footer.add(ActionRow.of(
                     new AbsenceAddBtn().build(),
                     new AbsenceEditOwnBtn().build()
@@ -96,6 +109,8 @@ public class AbsenceOverviewMessage extends PaginatedDynamicMessage {
         } catch (Exception e) {
             ExceptionHandler.handle(e);
         }
+
+        return this;
     }
 
     /**
