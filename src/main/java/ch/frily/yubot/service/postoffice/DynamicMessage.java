@@ -22,6 +22,7 @@ import net.dv8tion.jda.api.utils.messages.MessageCreateData;
 import net.dv8tion.jda.api.utils.messages.MessageEditData;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -128,6 +129,10 @@ public class DynamicMessage {
     @Getter
     @Setter
     private ReactiveMessageList reactiveMessage;
+
+    public boolean isReactive() {
+        return reactiveMessage != null;
+    }
 
     public void setEmbeds(List<MessageEmbed> embeds) {
         this.embeds = new ArrayList<>(Objects.requireNonNull(embeds, "embeds"));

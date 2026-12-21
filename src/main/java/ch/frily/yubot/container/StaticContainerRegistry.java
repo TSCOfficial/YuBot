@@ -3,7 +3,6 @@ package ch.frily.yubot.container;
 import ch.frily.yubot.service.absence.container.AbsenceEditOwnContainer;
 import ch.frily.yubot.service.absence.container.AbsenceOverviewContainer;
 import ch.frily.yubot.service.forummanager.container.InterestSubmissionInfoContainer;
-import ch.frily.yubot.service.ticket.container.TicketPanelContainer;
 import ch.frily.yubot.service.ticket.container.TicketSearchContainer;
 import ch.frily.yubot.service.postoffice.container.*;
 import lombok.extern.slf4j.Slf4j;
@@ -29,9 +28,6 @@ public enum StaticContainerRegistry {
     }),
     RULES(true, ctx -> {
         return new RulesContainer().build();
-    }),
-    TICKET_PANEL(true, ctx -> {
-        return new TicketPanelContainer().build();
     }),
     START_HERE(true, ctx -> {
         return new StartHereContainer().build();

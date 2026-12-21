@@ -9,6 +9,7 @@ import ch.frily.yubot.service.absence.button.AbsenceEditOwnBtn;
 import ch.frily.yubot.service.absence.repository.AbsenceRepository;
 import ch.frily.yubot.service.postoffice.PaginatedDynamicMessage;
 import ch.frily.yubot.service.postoffice.PaginationSection;
+import ch.frily.yubot.service.postoffice.ReactiveMessageList;
 import ch.frily.yubot.util.MessageUtil;
 import ch.frily.yubot.util.Util;
 import lombok.Getter;
@@ -41,6 +42,7 @@ public class AbsenceOverviewMessage extends PaginatedDynamicMessage {
             EnvKey.ROLE_DESIGN,
             EnvKey.ROLE_EVENT,
             EnvKey.ROLE_DESIGN,
+            EnvKey.ROLE_SOCIALMEDIATEAM,
             EnvKey.ROLE_CONNECTOR,
             EnvKey.ROLE_TWITCHMOD
     ).map(EnvKey::getAsRole).toList();
@@ -53,8 +55,10 @@ public class AbsenceOverviewMessage extends PaginatedDynamicMessage {
     @Getter
     private Map<LocalDate, List<Absence>> dayAbsences = new TreeMap<>();
 
-    public AbsenceOverviewMessage() { // TODO Dynamic Message does not work due to DynamicMessageList not supporting newest dynamic messages
+    public AbsenceOverviewMessage() {
         super("absence_overview");
+        useComponentsV2();
+        setReactiveMessage(ReactiveMessageList.ABSENCES);
 
         try {
             this.dayAbsences = AbsenceRepository.getAbsencesPerDay();
@@ -69,7 +73,7 @@ public class AbsenceOverviewMessage extends PaginatedDynamicMessage {
             }
 
             for (Map.Entry<LocalDate, List<Absence>> entry : dayAbsences.entrySet()) {
-                addDaySection(entry.getKey(), entry.getValue());
+                addSection(addDaySection(entry.getKey(), entry.getValue()));
             }
 
             PaginationSection footer = PaginationSection.of(
@@ -98,7 +102,6 @@ public class AbsenceOverviewMessage extends PaginatedDynamicMessage {
         List<ContainerChildComponent> daySection = new ArrayList<>();
         daySection.add(TextDisplay.of(String.format("""
                         ### %d. %s %d %s
-                        -# *%s Abwesenheit%s insgesamt*
                         """,
                 day.getDayOfMonth(), MessageUtil.translateMonth(day.getMonth()), day.getYear(), todayTag,
                 absences.size(), absences.size() == 1 ? "" : "en")));
