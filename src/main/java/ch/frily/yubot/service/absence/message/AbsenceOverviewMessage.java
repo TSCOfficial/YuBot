@@ -3,6 +3,7 @@ package ch.frily.yubot.service.absence.message;
 import ch.frily.yubot.EnvKey;
 import ch.frily.yubot.exception.ExceptionHandler;
 import ch.frily.yubot.service.absence.Absence;
+import ch.frily.yubot.service.absence.AbsenceCalendarChart;
 import ch.frily.yubot.service.absence.button.AbsenceAddBtn;
 import ch.frily.yubot.service.absence.button.AbsenceDetailBtn;
 import ch.frily.yubot.service.absence.button.AbsenceEditOwnBtn;
@@ -15,6 +16,8 @@ import ch.frily.yubot.util.Util;
 import lombok.Getter;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import net.dv8tion.jda.api.components.container.ContainerChildComponent;
+import net.dv8tion.jda.api.components.mediagallery.MediaGallery;
+import net.dv8tion.jda.api.components.mediagallery.MediaGalleryItem;
 import net.dv8tion.jda.api.components.section.Section;
 import net.dv8tion.jda.api.components.separator.Separator;
 import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
@@ -63,10 +66,9 @@ public class AbsenceOverviewMessage extends PaginatedDynamicMessage {
         try {
             this.dayAbsences = AbsenceRepository.getAbsencesPerDay();
 
-            PaginationSection header = PaginationSection.of(
-                    TextDisplay.of("## Abwesenheiten")
-            );
-            setHeader(header);
+            List<ContainerChildComponent> header = new ArrayList<>();
+            header.add(TextDisplay.of("## Abwesenheiten"));
+            setHeader(PaginationSection.of(header));
 
             if (dayAbsences.isEmpty()) {
                 addComponent((ContainerChildComponent) TextDisplay.of("Es sind keine Abwesenheiten vorhanden."));
@@ -76,14 +78,18 @@ public class AbsenceOverviewMessage extends PaginatedDynamicMessage {
                 addSection(addDaySection(entry.getKey(), entry.getValue()));
             }
 
-            PaginationSection footer = PaginationSection.of(
-                    Separator.createDivider(Separator.Spacing.LARGE),
-                    ActionRow.of(
-                            new AbsenceAddBtn().build(),
-                            new AbsenceEditOwnBtn().build()
-                    )
-            );
-            setFooter(footer);
+            List<ContainerChildComponent> footer = new ArrayList<>();
+            try {
+                footer.add(MediaGallery.of(MediaGalleryItem.fromFile(AbsenceCalendarChart.generateCurrentMonth())));
+            } catch (Exception e) {
+                footer.add(Separator.createDivider(Separator.Spacing.LARGE));
+                ExceptionHandler.handle(e);
+            }
+            footer.add(ActionRow.of(
+                    new AbsenceAddBtn().build(),
+                    new AbsenceEditOwnBtn().build()
+            ));
+            setFooter(PaginationSection.of(footer));
 
         } catch (Exception e) {
             ExceptionHandler.handle(e);
