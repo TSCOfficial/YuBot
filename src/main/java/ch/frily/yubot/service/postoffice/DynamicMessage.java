@@ -67,7 +67,8 @@ public class DynamicMessage {
         this.context = MessageContext.defaults();
     }
 
-    public enum Format {
+    @Deprecated
+    private enum Format {
         V1,
         V2
     }
@@ -93,7 +94,16 @@ public class DynamicMessage {
     private List<Message.MentionType> allowedMentions = new ArrayList<>();
 
     @Getter
-    private Format format = Format.V1;
+    @Setter
+    private boolean usingComponentsV2 = false;
+
+    public void useComponentsV2() {
+        useComponentsV2(true);
+    }
+
+    public void useComponentsV2(boolean use) {
+        usingComponentsV2 = use;
+    }
 
     /** Delete after this many minutes. Zero disables automatic deletion. */
     @Getter
@@ -127,6 +137,10 @@ public class DynamicMessage {
         this.components = new ArrayList<>(Objects.requireNonNull(components, "components"));
     }
 
+    public void addComponent(MessageTopLevelComponent component) {
+        this.components.add(component);
+    }
+
     public void setFiles(List<FileUpload> files) {
         this.files = new ArrayList<>(Objects.requireNonNull(files, "files"));
     }
@@ -140,10 +154,6 @@ public class DynamicMessage {
             throw new IllegalArgumentException("deleteAfter must not be negative");
         }
         this.deleteAfter = deleteAfter;
-    }
-
-    public void setFormat(Format format) {
-        this.format = Objects.requireNonNull(format, "format");
     }
 
     public boolean isPaginated() {
@@ -165,11 +175,11 @@ public class DynamicMessage {
         setComponents(new ArrayList<>(messageData.getComponents()));
         setFiles(new ArrayList<>(messageData.getFiles()));
         setAllowedMentions(new ArrayList<>(messageData.getAllowedMentions()));
-        setFormat(messageData.isUsingComponentsV2() ? Format.V2 : Format.V1);
+        setUsingComponentsV2(messageData.isUsingComponentsV2());
     }
 
     public MessageCreateData getAsCreateData() {
-        return buildCreateData(components, format == Format.V2);
+        return buildCreateData(components);
     }
 
     public MessageEditData getAsEditData() {
@@ -180,8 +190,8 @@ public class DynamicMessage {
      * Build a message using the requested component format. V2 messages cannot contain a
      * traditional message body or embeds, so ambiguous combinations fail immediately.
      */
-    protected MessageCreateData buildCreateData(List<MessageTopLevelComponent> messageComponents, boolean componentsV2) {
-        if (componentsV2 && (content != null && !content.isBlank() || !embeds.isEmpty())) {
+    protected MessageCreateData buildCreateData(List<MessageTopLevelComponent> messageComponents) {
+        if (usingComponentsV2 && (content != null && !content.isBlank() || !embeds.isEmpty())) {
             throw new IllegalStateException("Components V2 messages cannot contain content or embeds");
         }
 
@@ -189,7 +199,7 @@ public class DynamicMessage {
                 .setFiles(files)
                 .setAllowedMentions(allowedMentions);
 
-        if (componentsV2) {
+        if (usingComponentsV2) {
             List<MessageTopLevelComponent> renderedComponents = new ArrayList<>(messageComponents);
             appendV2Footer(renderedComponents);
             builder.setComponents(renderedComponents).useComponentsV2(true);

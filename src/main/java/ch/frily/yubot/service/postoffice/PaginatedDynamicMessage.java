@@ -43,18 +43,18 @@ public abstract class PaginatedDynamicMessage extends DynamicMessage {
     @Getter
     @Setter
     private PaginationSection header;
+
     @Getter
     @Setter
     private PaginationSection footer;
+
     private List<PaginationSection> sections = new ArrayList<>();
+
     private List<PaginationPage> pages = new ArrayList<>();
+
     @Getter
     @Setter
     private Color accentColor;
-    @Getter
-    @Setter
-    private boolean useContainer;
-    private String sessionId;
 
     public void setHeaderComponents(Collection<? extends ContainerChildComponent> components) {
         this.header = new PaginationSection(new ArrayList<>(components));
@@ -150,7 +150,8 @@ public abstract class PaginatedDynamicMessage extends DynamicMessage {
 
         List<MessageTopLevelComponent> messageComponents = new ArrayList<>(getComponents());
         messageComponents.add(pageContainer);
-        return buildCreateData(messageComponents, true);
+        useComponentsV2();
+        return buildCreateData(messageComponents);
     }
 
     public MessageEditData getAsEditData(int pageIndex) {
