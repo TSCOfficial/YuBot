@@ -29,7 +29,7 @@ public class TicketPanelMessage extends DynamicMessage {
 
     public TicketPanelMessage() {
         super();
-        setFormat(Format.V2);
+        useComponentsV2();
         setReactiveMessage(ReactiveMessageList.TICKET_PANEL);
 
         boolean isServerOpen = ActiveModRepository.hasActiveModerators();
