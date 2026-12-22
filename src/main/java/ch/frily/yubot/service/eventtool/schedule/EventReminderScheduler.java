@@ -6,6 +6,7 @@ import ch.frily.yubot.exception.NotFoundException;
 import ch.frily.yubot.exception.ThrowingConsumer;
 import ch.frily.yubot.scheduler.IScheduler;
 import ch.frily.yubot.EnvKey;
+import ch.frily.yubot.service.postoffice.DynamicMessage;
 import ch.frily.yubot.util.Util;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.entities.Guild;
@@ -16,6 +17,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 public class EventReminderScheduler implements IScheduler {
@@ -67,7 +69,11 @@ public class EventReminderScheduler implements IScheduler {
         } else {
             reminderSB.append(String.format("-# %s", event.getJumpUrl()));
         }
-        channel.sendMessage(reminderSB.toString()).queue(ThrowingConsumer.wrap(null, _ -> {
+        DynamicMessage reminderMessage = new DynamicMessage();
+        reminderMessage.setContent(reminderSB.toString());
+        reminderMessage.setAllowedMentions();
+        reminderMessage.setDeleteAfter(7, TimeUnit.DAYS);
+        reminderMessage.sendTo(channel, ThrowingConsumer.wrap(null, _ -> {
             EventReminderRepository.setStatus(event.getId(), true);
         }));
     }

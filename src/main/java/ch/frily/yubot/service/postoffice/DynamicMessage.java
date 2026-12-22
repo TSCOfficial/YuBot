@@ -26,6 +26,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 /**
@@ -108,7 +109,7 @@ public class DynamicMessage {
 
     /** Delete after this many minutes. Zero disables automatic deletion. */
     @Getter
-    private int deleteAfter;
+    private long deleteAfter;
 
     /** Whether to append the private-message context footer. */
     @Getter
@@ -169,7 +170,15 @@ public class DynamicMessage {
         this.allowedMentions = List.of();
     }
 
-    public void setDeleteAfter(int minutes) {
+    public void setDeleteAfter(long deleteAfter) {
+        if (deleteAfter < 0) {
+            throw new IllegalArgumentException("deleteAfter must not be negative");
+        }
+        this.deleteAfter = deleteAfter;
+    }
+
+    public void setDeleteAfter(int deleteAfter, TimeUnit timeUnit) {
+        long minutes = timeUnit.toMinutes(deleteAfter);
         if (deleteAfter < 0) {
             throw new IllegalArgumentException("deleteAfter must not be negative");
         }
