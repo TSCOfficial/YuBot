@@ -8,6 +8,7 @@ import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.interactions.InteractionHook;
 import net.dv8tion.jda.api.interactions.callbacks.IReplyCallback;
 import net.dv8tion.jda.api.utils.messages.MessageCreateData;
+import net.dv8tion.jda.api.utils.messages.MessageEditData;
 
 import java.util.*;
 import java.util.concurrent.TimeUnit;
@@ -45,6 +46,27 @@ public class LongMessage extends DynamicMessage {
                 onSuccess.accept(firstMsg);
             }
         }, onFailure);
+    }
+
+    /**
+     * Edit the given message with the content of this long message.
+     * <p>
+     *     This edits given message with the first content section. Any other sections are sent as new messages.
+     * </p>
+     * @param message
+     */
+    @Override
+    public void editFrom(Message message) {
+        Objects.requireNonNull(message, "message must not be null");
+        List<List<MessageTopLevelComponent>> messagesContent = splitIntoMessages();
+        List<MessageCreateData> messagesData = messagesContent.stream().map(this::buildCreateData).toList();
+
+        MessageEditData firstMessage = MessageEditData.fromCreateData(messagesData.getFirst());
+        message.editMessage(firstMessage).queue(_ -> {
+            for (int i = 1; i < messagesData.size(); i++) {
+                message.getChannel().sendMessage(messagesData.get(i)).queue();
+            }
+        });
     }
 
     public void split() {
@@ -98,13 +120,8 @@ public class LongMessage extends DynamicMessage {
     }
 
     @Override
-    public void editFrom(Message message) {
-        throw new UnsupportedOperationException("LongMessage does not support editing messages");
-    }
-
-    @Override
     public void editFrom(InteractionHook hook) {
-        throw new UnsupportedOperationException("LongMessage does not support editing messages");
+        throw new UnsupportedOperationException("LongMessage does not support interactions");
     }
 
     @Override

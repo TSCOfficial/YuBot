@@ -32,8 +32,8 @@ public class SystestCmd implements ISlashCommand {
 //        event.reply("no content").queue();
 
         TestLongMsg msg = new TestLongMsg();
-        msg.sendTo(event.getChannel(), message -> {
-            log.info("Message sent: {}", message.getId());
-        }, null);
+
+        event.getChannel().retrieveMessageById("1584923896358899713").queue(msg::editFrom);
+
     }
 }
