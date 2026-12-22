@@ -65,6 +65,7 @@ public class AbsenceOverviewMessage extends PaginatedDynamicMessage {
         super("absence_overview");
 
         useComponentsV2();
+        setAllowedMentions();
         setReactiveMessage(ReactiveMessageList.ABSENCES);
 
         try {
