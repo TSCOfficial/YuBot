@@ -64,10 +64,7 @@ public class AbsenceOverviewMessage extends PaginatedDynamicMessage {
     public AbsenceOverviewMessage() {
         super("absence_overview");
         log.info("Creating absence overview message");
-    }
 
-    public AbsenceOverviewMessage build(int amountDaysDisplayed) {
-        log.info("Building absence overview message");
         useComponentsV2();
         setReactiveMessage(ReactiveMessageList.ABSENCES);
 
@@ -89,12 +86,9 @@ public class AbsenceOverviewMessage extends PaginatedDynamicMessage {
             List<ContainerChildComponent> footer = new ArrayList<>();
             LocalDate firstAbsence = dayAbsences.keySet().stream().findFirst().orElseThrow();
             YearMonth month = YearMonth.of(firstAbsence.getYear(), firstAbsence.getMonth());
-            LocalDate displayingTo = null;
-            if (amountDaysDisplayed > 0) {
-                displayingTo = firstAbsence.plusDays(amountDaysDisplayed - 1);
-            }
+
             try {
-                footer.add(MediaGallery.of(MediaGalleryItem.fromFile(AbsenceCalendarChart.generate(month, firstAbsence, displayingTo))));
+                footer.add(MediaGallery.of(MediaGalleryItem.fromFile(AbsenceCalendarChart.generate(month))));
             } catch (Exception e) {
                 footer.add(Separator.createDivider(Separator.Spacing.LARGE));
                 ExceptionHandler.handle(e);
@@ -109,8 +103,6 @@ public class AbsenceOverviewMessage extends PaginatedDynamicMessage {
         } catch (Exception e) {
             ExceptionHandler.handle(e);
         }
-
-        return this;
     }
 
     /**

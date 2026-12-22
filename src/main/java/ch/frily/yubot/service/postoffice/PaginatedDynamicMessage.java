@@ -233,7 +233,7 @@ public abstract class PaginatedDynamicMessage extends DynamicMessage {
                     }
                     pageComponentCount = 0;
                 }
-                if (component == section.items().getFirst() || sectionItems.isEmpty()) {
+                if (addHeader) {
                     sectionItems.addAll(section.header());
                 }
                 sectionItems.add(component);

@@ -56,7 +56,6 @@ public final class AbsenceCalendarChart {
     private static final java.awt.Color TEXT = new java.awt.Color(0xE0E0E5);
     private static final java.awt.Color TEXT_MUTED = Color.LIGHT_GRAY;
     private static final java.awt.Color TODAY = Color.PLURPLE;
-    private static final java.awt.Color HIGHLIGHT = new java.awt.Color(Color.PLURPLE.getRed(), Color.PLURPLE.getGreen(), Color.PLURPLE.getBlue(), 0.5f);
 
     private static final String[] WEEKDAYS = {"Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"};
 
@@ -95,18 +94,16 @@ public final class AbsenceCalendarChart {
     /**
      * Generate the calendar of the given month, including the adjacent days needed to complete the weeks
      * @param month the month to render
-     * @param highlightFrom starting point to highlight the current days, that are being displayed on the current page
-     * @param highlightTo ending point to highlight the current days, that are being displayed on the current page
      * @return the rendered calendar as png
      */
-    public static FileUpload generate(YearMonth month, @Nullable LocalDate highlightFrom, @Nullable LocalDate highlightTo) throws SQLException {
+    public static FileUpload generate(YearMonth month) throws SQLException {
         LocalDate gridStart = gridStart(month);
         LocalDate gridEnd = gridEnd(month);
         List<Absence> absences = AbsenceRepository.getAbsencesByDateSpan(
                 gridStart.atStartOfDay(),
                 gridEnd.plusDays(1).atStartOfDay()
         );
-        return FileUpload.fromData(render(month, absences, highlightFrom, highlightTo), "absence-calendar.png");
+        return FileUpload.fromData(render(month, absences), "absence-calendar.png");
     }
 
     private static LocalDate gridStart(YearMonth month) {
@@ -119,14 +116,9 @@ public final class AbsenceCalendarChart {
         return last.plusDays(7L - last.getDayOfWeek().getValue());
     }
 
-    private static byte[] render(YearMonth month, List<Absence> absences, @Nullable LocalDate highlightFrom, @Nullable LocalDate highlightTo) {
+    private static byte[] render(YearMonth month, List<Absence> absences) {
         LocalDate today = LocalDate.now(EnvKey.TIMEZONE.getAsZoneId());
-        List<LocalDate> highlightRange = new ArrayList<>();
-        if (highlightFrom != null && highlightTo != null) {
-            highlightRange = highlightFrom.datesUntil(highlightTo).toList();
-            highlightRange = new ArrayList<>(highlightRange);
-            highlightRange.add(highlightTo);
-        }
+
         LocalDate gridStart = gridStart(month);
         LocalDate gridEnd = gridEnd(month);
         int days = (int) (gridEnd.toEpochDay() - gridStart.toEpochDay()) + 1;
@@ -160,7 +152,7 @@ public final class AbsenceCalendarChart {
                 Visibility visibility = !YearMonth.from(date).equals(month) ? Visibility.ADJACENT
                         : date.isBefore(today) ? Visibility.PAST
                         : Visibility.NORMAL;
-                drawDay(g, date, date.equals(today), visibility, isInDateRange(highlightRange, date), absencesOn(date, absences), x, y);
+                drawDay(g, date, date.equals(today), visibility, absencesOn(date, absences), x, y);
             }
 
             drawLegend(g, gridTop + gridHeight + 8);
@@ -218,16 +210,11 @@ public final class AbsenceCalendarChart {
     }
 
     private static void drawDay(Graphics2D g, LocalDate date, boolean isToday, Visibility visibility,
-                                boolean highlight, List<Absence> absences, int x, int y) {
+                                List<Absence> absences, int x, int y) {
         boolean isWeekend = date.getDayOfWeek() == DayOfWeek.SATURDAY || date.getDayOfWeek() == DayOfWeek.SUNDAY;
 
         g.setColor(isWeekend ? visibility.cellWeekend : visibility.cell);
         g.fill(new RoundRectangle2D.Float(x, y, CELL_WIDTH, CELL_HEIGHT, 7, 7));
-
-        if (highlight) {
-            g.setColor(HIGHLIGHT);
-            g.fill(new RoundRectangle2D.Float(x + 0.75f, y + 0.75f, CELL_WIDTH - 1.5f, CELL_HEIGHT - 1.5f, 7, 7));
-        }
 
         if (isToday) {
             g.setColor(TODAY);

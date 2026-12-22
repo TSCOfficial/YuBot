@@ -62,13 +62,7 @@ public enum ReactiveMessageList {
     ),
     ABSENCES(
             ctx -> {
-                log.info(ctx.toString());
-                AbsenceOverviewMessage absenceMsg = new AbsenceOverviewMessage();
-                log.info("Building first sequence");
-                absenceMsg.build(0);
-                int daysOnPage = absenceMsg.getPages().getFirst().sections().size();
-                log.info("Amount of days displayed: {}", daysOnPage);
-                return absenceMsg.build(daysOnPage);
+                return new AbsenceOverviewMessage();
             }
     ),
     ACTIVE_MOD_DASHBOARD(
