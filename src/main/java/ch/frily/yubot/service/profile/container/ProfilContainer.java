@@ -23,6 +23,7 @@ import net.dv8tion.jda.api.components.mediagallery.MediaGalleryItem;
 import net.dv8tion.jda.api.components.separator.Separator;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Role;
+import net.dv8tion.jda.api.entities.emoji.CustomEmoji;
 import net.dv8tion.jda.api.entities.emoji.Emoji;
 import net.dv8tion.jda.api.utils.FileUpload;
 import net.dv8tion.jda.api.utils.ImageFormat;
@@ -41,9 +42,6 @@ import java.util.stream.Stream;
 
 @Slf4j
 public class ProfilContainer extends Container {
-
-    private static final String ACTIVE_TAG =
-            "<:active1:1527044015927721984><:active2:1527044016942616748><:active3:1527044018276536403>";
 
     private static final Map<Role, Emoji> PRONOUN_ROLES = Map.ofEntries(
             Map.entry(EnvKey.ROLE_ERIHM.getAsRole(), EnvKey.EMOJI_PRONOMEN_ERIHM.getAsEmoji()),
@@ -87,6 +85,11 @@ public class ProfilContainer extends Container {
     @Getter
     private FileUpload profileBanner;
 
+    /** Custom profiles of the target, only loaded for the own profile */
+    private List<Profile> linkedProfiles = List.of();
+
+    private boolean profileIsAlreadyInUse = false;
+
     public ProfilContainer(Member initiator, Member target) {
         if (target == null) {
             target = initiator;
@@ -98,6 +101,14 @@ public class ProfilContainer extends Container {
     }
 
     public CompletableFuture<ProfilContainer> buildAsync() {
+        if (!isOwnProfile) {
+            profile = null; // custom profiles are only visible to their owner
+        }
+        try {
+            loadProfileStatus();
+        } catch (SQLException e) {
+            return ExceptionHandler.fail(e);
+        }
         return buildProfileBanner()
                 .thenApply(fileUpload -> {
                     this.profileBanner = fileUpload;
@@ -110,8 +121,22 @@ public class ProfilContainer extends Container {
                 });
     }
 
-    private void assembleContent() {;
-        addComponent(MediaGallery.of(MediaGalleryItem.fromFile(profileBanner)));
+    private void loadProfileStatus() throws SQLException {
+        if (!isOwnProfile) {
+            return;
+        }
+        linkedProfiles = ProfileRepository.getProfilesFromAccount(target);
+        String currentProfileId = ProfileRepository.getCurrentUserProfile(target).map(Profile::profileId).orElse(null);
+        String shownProfileId = profile != null ? profile.profileId() : null;
+        profileIsAlreadyInUse = !linkedProfiles.isEmpty() && Objects.equals(currentProfileId, shownProfileId);
+    }
+
+    private void assembleContent() {
+        addComponent(MediaGallery.of(MediaGalleryItem.fromFile(profileBanner).withDescription(getBannerDescription())));
+        if (BannerText.toDrawable(getDisplayedName()).isEmpty()) {
+            // The banner can't show names which only consist of e.g. emojis
+            addFormatedText("# %s", getDisplayedName());
+        }
         try {
             if (isOwnProfile) {
                 assemblePrivateProfile();
@@ -125,8 +150,6 @@ public class ProfilContainer extends Container {
     }
 
     private void assemblePublicProfile() {
-        addFormatedText("# %s %s", target.getEffectiveName(), getMemberPronouns());
-
         if (getMemberDMStatus() != null) {
             addFormatedText("-# %s", getMemberDMStatus());
         }
@@ -135,16 +158,12 @@ public class ProfilContainer extends Container {
     /**
      * Defines the private part of a profile, which only the user themself can see.
      */
-    private void assemblePrivateProfile() throws SQLException {
-        Optional<Profile> currentProfile = ProfileRepository.getCurrentUserProfile(target);
-        List<Profile> linkedProfiles = ProfileRepository.getProfilesFromAccount(target);
-        boolean profileIsAlreadyInUse = (profile != null && currentProfile.isPresent() && Objects.equals(currentProfile.get().profileId(), profile.profileId())) || (profile == null && !linkedProfiles.isEmpty() && currentProfile.isEmpty());
-
+    private void assemblePrivateProfile() {
         if (profile != null) {
-            String proxy = Objects.nonNull(profile.proxy()) ? " (" + profile.proxy() + ")" : "";
-            addFormatedText("# %s's Profil %s %s", profile.name(), proxy, profileIsAlreadyInUse ? ACTIVE_TAG : "");
+            if (profile.proxy() != null) {
+                addFormatedText("-# Proxy: %s", profile.proxy());
+            }
         } else {
-            addFormatedText("# %s %s%s", target.getEffectiveName(), getMemberPronouns(), profileIsAlreadyInUse ? ACTIVE_TAG : "");
             if (!linkedProfiles.isEmpty()) {
                 addTextDisplay("-# Standardprofil");
             }
@@ -217,15 +236,40 @@ public class ProfilContainer extends Container {
         }
     }
 
-    private String getMemberPronouns() {
-        Map<Role, Emoji> userPronouns = PRONOUN_ROLES.entrySet().stream().filter(entry -> target.getRoles().contains(entry.getKey())).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-        List<String> pronouns = userPronouns.entrySet().stream().map(entry -> {
-            return entry.getValue().getFormatted();
-        }).toList();
-        if (pronouns.isEmpty()) {
-            return " ";
+    private String getDisplayedName() {
+        return profile != null ? profile.name() : target.getEffectiveName();
+    }
+
+    /** Pronouns belong to the account, therefore custom profiles don't have any */
+    private List<Emoji> getPronounEmojis() {
+        if (profile != null) {
+            return List.of();
         }
-        return String.join(" ", pronouns);
+        return target.getRoles().stream().map(PRONOUN_ROLES::get).filter(Objects::nonNull).toList();
+    }
+
+    /**
+     * @return whether the shown profile is in use, <code>null</code> if there are no custom profiles to choose from
+     */
+    private Boolean getActiveStatus() {
+        return linkedProfiles.isEmpty() ? null : (Boolean) profileIsAlreadyInUse;
+    }
+
+    /** Alternative text for screen readers, as the banner is the only place with these details */
+    private String getBannerDescription() {
+        List<String> details = new ArrayList<>();
+        details.add("Profil von " + getDisplayedName());
+
+        List<Emoji> pronouns = getPronounEmojis();
+        if (!pronouns.isEmpty()) {
+            details.add("Pronomen: " + pronouns.stream().map(Emoji::getName).collect(Collectors.joining(", ")));
+        }
+        if (getActiveStatus() != null) {
+            details.add("Status: " + (getActiveStatus() ? "Aktiv" : "Inaktiv"));
+        }
+
+        String description = String.join(" | ", details);
+        return description.substring(0, Math.min(description.length(), MediaGalleryItem.MAX_DESCRIPTION_LENGTH));
     }
 
     private String getMemberDMStatus() {
@@ -291,11 +335,19 @@ public class ProfilContainer extends Container {
     private CompletableFuture<FileUpload> buildProfileBanner() {
         CompletableFuture<BufferedImage> bufferedBanner = BannerResolver.resolveGlobalBanner(target);
         CompletableFuture<BufferedImage> bufferedProfilePicture = fetchProfilePicture();
+        List<CompletableFuture<BufferedImage>> bufferedPronouns = getPronounEmojis().stream()
+                .filter(CustomEmoji.class::isInstance)
+                .map(emoji -> fetchEmoji((CustomEmoji) emoji))
+                .toList();
+        CompletableFuture<Void> pronounsLoaded = CompletableFuture.allOf(bufferedPronouns.toArray(CompletableFuture[]::new));
 
-        return bufferedBanner.thenCombine(bufferedProfilePicture, (banner, profilePicture) -> {
+        return pronounsLoaded.thenCompose(_ -> bufferedBanner).thenCombine(bufferedProfilePicture, (banner, profilePicture) -> {
             try {
                 ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                BufferedImage composed = ProfileImageComposer.compose(banner, profilePicture);
+                BufferedImage composed = ProfileImageComposer.compose(
+                        banner, profilePicture, getDisplayedName(),
+                        bufferedPronouns.stream().map(CompletableFuture::join).filter(Objects::nonNull).toList(),
+                        getActiveStatus());
                 ImageIO.write(composed, "png", baos);
                 return FileUpload.fromData(baos.toByteArray(), "profile-banner.png");
             } catch (Exception e) {
@@ -305,6 +357,14 @@ public class ProfilContainer extends Container {
         });
     }
 
+    /** @return image of the emoji or <code>null</code>, a missing emoji shouldn't prevent the profile from being shown */
+    private CompletableFuture<BufferedImage> fetchEmoji(CustomEmoji emoji) {
+        return ImageFetcher.fetch(emoji.getImageUrl(ImageFormat.PNG))
+                .exceptionally(e -> {
+                    log.warn("Failed to load emoji {}: {}", emoji.getName(), e.getMessage());
+                    return null;
+                });
+    }
 
     /**
      * fecthes the profilepicture of the current profile. If no profile is defined or the picture is invalid (null), the member-avatar is taken as fallback
