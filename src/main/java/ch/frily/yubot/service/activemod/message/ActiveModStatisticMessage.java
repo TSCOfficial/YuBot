@@ -72,7 +72,7 @@ public class ActiveModStatisticMessage extends DynamicMessage {
         StringBuilder tendencySB = new StringBuilder();
         if (currentMonthTracking != null && lastMonthTracking != null) {
             tendencySB.append("(");
-            tendencySB.append(calculateTendency(currentMonthTracking.activeTime(), lastMonthTracking.activeTime(),
+            tendencySB.append(ActiveModTracking.calculateTendency(currentMonthTracking.activeTime(), lastMonthTracking.activeTime(),
                     currentMonthTracking.month(), LocalDate.now()));
             tendencySB.append(")");
         }
@@ -91,27 +91,5 @@ public class ActiveModStatisticMessage extends DynamicMessage {
                 Util.calcDuration(totalActiveMinutes),
                 thisMonth, tendencySB
         );
-    }
-
-    static String calculateTendency(int currentMonthMinutes, int lastMonthMinutes, YearMonth currentMonth, LocalDate today) {
-        if (lastMonthMinutes == 0) {
-            return "📈 Neu";
-        }
-
-        int currentMonthDays = currentMonth.equals(YearMonth.from(today))
-                ? today.getDayOfMonth()
-                : currentMonth.lengthOfMonth();
-        int lastMonthDays = currentMonth.minusMonths(1).lengthOfMonth();
-        double relativeChange = ((double) currentMonthMinutes / currentMonthDays)
-                / ((double) lastMonthMinutes / lastMonthDays) - 1;
-        long percentage = Math.round(relativeChange * 100);
-
-        if (percentage > 0) {
-            return String.format("📈 +%d%%", percentage);
-        }
-        if (percentage < 0) {
-            return String.format("📉 %d%%", percentage);
-        }
-        return "➡️ 0%";
     }
 }

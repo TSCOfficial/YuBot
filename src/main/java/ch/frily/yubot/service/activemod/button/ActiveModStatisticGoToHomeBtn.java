@@ -36,6 +36,6 @@ public class ActiveModStatisticGoToHomeBtn extends Button {
         Map<Member, List<ActiveModTracking>> activeModTrackings = ActiveModTrackingRepository.getActiveModTrackingsAsMap();
         activeModTrackings = ActiveModTrackingRepository.completeWithMissingModerators(activeModTrackings);
         ActiveModStatisticMessage statisticMessage = new ActiveModStatisticMessage(activeModTrackings, event.getMember());
-        statisticMessage.replyTo(event, true);;
+        event.editMessage(statisticMessage.getAsEditData()).useComponentsV2().queue();
     }
 }

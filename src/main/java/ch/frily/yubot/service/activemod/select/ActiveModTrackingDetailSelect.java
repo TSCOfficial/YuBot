@@ -1,7 +1,7 @@
 package ch.frily.yubot.service.activemod.select;
 
-import ch.frily.yubot.service.activemod.container.ActiveModStatisticDetailContainer;
 import ch.frily.yubot.service.activemod.ActiveModTracking;
+import ch.frily.yubot.service.activemod.message.ActiveModStatisticDetailMessage;
 import ch.frily.yubot.service.activemod.repository.ActiveModTrackingRepository;
 import ch.frily.yubot.interaction.select.IStringSelect;
 import ch.frily.yubot.util.Util;
@@ -70,7 +70,7 @@ public class ActiveModTrackingDetailSelect implements IStringSelect {
         Member selectedMember = Objects.requireNonNull(event.getGuild()).getMemberById(selectedMemberId);
         Map<Member, List<ActiveModTracking>> activeModTrackingMap = ActiveModTrackingRepository.getActiveModTrackingsAsMap();
         activeModTrackingMap = ActiveModTrackingRepository.completeWithMissingModerators(activeModTrackingMap);
-        ActiveModStatisticDetailContainer activeModStatisticDetailContainer = new ActiveModStatisticDetailContainer(selectedMember, activeModTrackingMap);
-        event.editComponents(activeModStatisticDetailContainer.build()).useComponentsV2().queue();
+        ActiveModStatisticDetailMessage statisticDetailMessage = new ActiveModStatisticDetailMessage(selectedMember, activeModTrackingMap);
+        event.editMessage(statisticDetailMessage.getAsEditData()).useComponentsV2().queue();
     }
 }

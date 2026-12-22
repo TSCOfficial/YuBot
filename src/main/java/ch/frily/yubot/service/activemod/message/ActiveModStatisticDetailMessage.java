@@ -1,52 +1,57 @@
-package ch.frily.yubot.service.activemod.container;
+package ch.frily.yubot.service.activemod.message;
 
-import ch.frily.yubot.container.Container;
 import ch.frily.yubot.service.activemod.ActiveModStatisticChart;
 import ch.frily.yubot.service.activemod.ActiveModTracking;
 import ch.frily.yubot.service.activemod.button.ActiveModStatisticGoToHomeBtn;
 import ch.frily.yubot.service.activemod.select.ActiveModTrackingDetailSelect;
+import ch.frily.yubot.service.postoffice.DynamicMessage;
 import ch.frily.yubot.util.MessageUtil;
 import ch.frily.yubot.util.Util;
-import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
+import net.dv8tion.jda.api.components.container.Container;
 import net.dv8tion.jda.api.components.container.ContainerChildComponent;
 import net.dv8tion.jda.api.components.mediagallery.MediaGallery;
 import net.dv8tion.jda.api.components.mediagallery.MediaGalleryItem;
+import net.dv8tion.jda.api.components.section.Section;
 import net.dv8tion.jda.api.components.separator.Separator;
 import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
 import net.dv8tion.jda.api.entities.Member;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
-@Slf4j
-public class ActiveModStatisticDetailContainer extends Container {
+public class ActiveModStatisticDetailMessage extends DynamicMessage {
 
     /**
      *
      * @param member The member to show the details for
      * @param activeModTrackingMap All data to be able to provide differences to other members
      */
-    public ActiveModStatisticDetailContainer(Member member, Map<Member, List<ActiveModTracking>> activeModTrackingMap) {
+    public ActiveModStatisticDetailMessage(Member member, Map<Member, List<ActiveModTracking>> activeModTrackingMap) {
+        useComponentsV2();
+        
         List<ActiveModTracking> activeModTrackings = activeModTrackingMap.get(member);
+        
+        List<ContainerChildComponent> children = new ArrayList<>();
 
         String activeTag = Util.isActiveMod(member) ? "<:active1:1527044015927721984><:active2:1527044016942616748><:active3:1527044018276536403>" : "";
-        addFormatedText("# Statistik von %s %s", member.getEffectiveName(), activeTag);
+        children.add(TextDisplay.ofFormat("# Statistik von %s %s", member.getEffectiveName(), activeTag));
 
         if (activeModTrackings.isEmpty()) {
-            addTextDisplay("Keine Daten vorhanden.");
+            children.add(TextDisplay.of("Keine Daten vorhanden."));
         } else {
             activeModTrackings.sort(Comparator.comparing(ActiveModTracking::month)); // sort by month
             int totalModActiveTime = activeModTrackings.stream().mapToInt(ActiveModTracking::activeTime).sum();
-            addFormatedText("**Totale aktive Zeit:** %s", Util.calcDuration(totalModActiveTime));
+            children.add(TextDisplay.ofFormat("**Totale aktive Zeit:** %s", Util.calcDuration(totalModActiveTime)));
 
             int totalActiveTimeOfAll = activeModTrackingMap.values().stream().flatMap(List::stream).mapToInt(ActiveModTracking::activeTime).sum();
-            addFormatedText("**Totaler Beitrag:** %.0f%%", Util.calcPercentage(activeModTrackings.stream().mapToInt(ActiveModTracking::activeTime).sum(), totalActiveTimeOfAll));
+            children.add(TextDisplay.ofFormat("**Totaler Beitrag:** %.0f%%", Util.calcPercentage(activeModTrackings.stream().mapToInt(ActiveModTracking::activeTime).sum(), totalActiveTimeOfAll)));
 
-            addLineSeparator(Separator.Spacing.LARGE);
+            children.add(Separator.createDivider(Separator.Spacing.LARGE));
 
             int index = 0;
             // this is used to be able to retrieve the correct data of the previous months while allowing a correct display of these data.
@@ -95,34 +100,35 @@ public class ActiveModStatisticDetailContainer extends Container {
                 index++;
             }
 
-            addComponents(trackingViews.reversed());
+            children.addAll(trackingViews.reversed());
 
-            addInvisibleSeparator(Separator.Spacing.SMALL);
-            addFormatedText("-# %d / %d Monate werden angezeigt", index, activeModTrackings.size());
+            children.add(Separator.createInvisible(Separator.Spacing.SMALL));
+            children.add(TextDisplay.ofFormat("-# %d / %d Monate werden angezeigt", index, activeModTrackings.size()));
 
         }
 
-        this.addComponent(MediaGallery.of(
+        children.add(MediaGallery.of(
                 MediaGalleryItem.fromFile(new ActiveModStatisticChart().generateChart(activeModTrackingMap, member))
         ));
 
 
-        addLineSeparator(Separator.Spacing.LARGE);
+        children.add(Separator.createDivider(Separator.Spacing.LARGE));
 
         ActiveModTrackingDetailSelect detailSelect = new ActiveModTrackingDetailSelect();
         detailSelect.setActiveModTrackingMap(activeModTrackingMap);
         detailSelect.setSelectedMember(member);
 
-        this.addComponent(
+        children.add(
                 ActionRow.of(
                         detailSelect.build()
                 )
         );
-        this.addComponent(
+        children.add(
                 ActionRow.of(
-                    new ActiveModStatisticGoToHomeBtn().build()
+                        new ActiveModStatisticGoToHomeBtn().build()
                 )
         );
-    }
 
+        addComponent(Container.of(children));
+    }
 }
