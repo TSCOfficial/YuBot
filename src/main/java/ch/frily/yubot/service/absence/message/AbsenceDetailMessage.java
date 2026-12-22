@@ -8,6 +8,7 @@ import ch.frily.yubot.util.Util;
 import net.dv8tion.jda.api.components.container.Container;
 import net.dv8tion.jda.api.components.container.ContainerChildComponent;
 import net.dv8tion.jda.api.components.section.Section;
+import net.dv8tion.jda.api.components.section.SectionContentComponent;
 import net.dv8tion.jda.api.components.separator.Separator;
 import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
 
@@ -40,10 +41,14 @@ public class AbsenceDetailMessage extends DynamicMessage {
         btn.addArgument("absence_id", absence.getId().toString());
 
         if (isOwner) {
+            List<SectionContentComponent> metadata = new ArrayList<>();
+            metadata.add(TextDisplay.ofFormat("-# Erstellt am: <t:%d:F>", Util.toEpochSeconds(absence.getCreatedAt())));
+            if (absence.getUpdatedAt() != null) {
+                metadata.add(TextDisplay.ofFormat("-# Aktualisiert am: <t:%d:F>", Util.toEpochSeconds(absence.getUpdatedAt())));
+            }
             children.add(Section.of(
-                    btn.build(), // todo java.lang.IllegalArgumentException: Components may not be null ???
-                    TextDisplay.ofFormat("-# Erstellt am: <t:%d:F>", Util.toEpochSeconds(absence.getCreatedAt())),
-                    absence.getUpdatedAt() != null ? TextDisplay.ofFormat("-# Aktualisiert am: <t:%d:F>", Util.toEpochSeconds(absence.getUpdatedAt())) : null
+                            btn.build(),
+                            metadata
             ));
         } else {
             children.add(TextDisplay.ofFormat("-# Erstellt am: <t:%d:F>", Util.toEpochSeconds(absence.getCreatedAt())));
