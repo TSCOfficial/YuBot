@@ -1,6 +1,5 @@
 package ch.frily.yubot.container;
 
-import ch.frily.yubot.service.forummanager.container.InterestSubmissionInfoContainer;
 import ch.frily.yubot.service.ticket.container.TicketSearchContainer;
 import ch.frily.yubot.service.postoffice.container.*;
 import lombok.extern.slf4j.Slf4j;
@@ -38,9 +37,6 @@ public enum StaticContainerRegistry {
     }),
     DATA_COLLECTION_NOTICE(false, ctx -> {
         return new LegalNoticeContainer().build();
-    }),
-    INTEREST_FORUM_DASHBOARD(true, ctx -> {
-        return new InterestSubmissionInfoContainer().build();
     });
 
     /** Whether the container may be sent as a standalone message via the send container command */

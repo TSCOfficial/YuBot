@@ -4,6 +4,7 @@ import ch.frily.yubot.container.MessageContext;
 import ch.frily.yubot.service.absence.entity.Absence;
 import ch.frily.yubot.service.absence.message.AbsenceOverviewMessage;
 import ch.frily.yubot.service.activemod.message.ActiveModDashboardMessage;
+import ch.frily.yubot.service.forummanager.message.InterestSubmissionInfoMessage;
 import ch.frily.yubot.service.postoffice.message.SayMessage;
 import ch.frily.yubot.service.postoffice.repository.ReactiveMessageRepository;
 import ch.frily.yubot.exception.ExceptionHandler;
@@ -71,7 +72,9 @@ public enum ReactiveMessageList {
             }
     ),
     INTEREST_FORUM_DASHBOARD(
-            null
+            ctx -> {
+                return new InterestSubmissionInfoMessage();
+            }
     );
 
     private final Function<MessageContext, DynamicMessage> messageSupplier;
