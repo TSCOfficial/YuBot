@@ -1,6 +1,5 @@
 package ch.frily.yubot.container;
 
-import ch.frily.yubot.service.absence.container.AbsenceEditOwnContainer;
 import ch.frily.yubot.service.forummanager.container.InterestSubmissionInfoContainer;
 import ch.frily.yubot.service.ticket.container.TicketSearchContainer;
 import ch.frily.yubot.service.postoffice.container.*;
@@ -33,10 +32,6 @@ public enum StaticContainerRegistry {
     }),
     MENTAL_HEALTH(true, ctx -> {
         return new MentalHealthHelpContainer().build();
-    }),
-    /** Renders the absences of the interacting member, so it only works with an interaction present (therefore not sendable) */
-    ABSENCE_EDITOWN(false, ctx -> {
-        return new AbsenceEditOwnContainer(ctx).build();
     }),
     TICKET_SEARCH_OVERVIEW(false, ctx -> {
         return new TicketSearchContainer(ctx).build();

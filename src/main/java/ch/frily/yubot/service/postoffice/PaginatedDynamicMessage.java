@@ -56,15 +56,6 @@ public abstract class PaginatedDynamicMessage extends DynamicMessage {
     @Setter
     private Color accentColor;
 
-    public void setHeaderComponents(Collection<? extends ContainerChildComponent> components) {
-        this.header = new PaginationSection(List.of(), new ArrayList<>(components));
-    }
-
-
-    public void setFooterComponents(Collection<? extends ContainerChildComponent> components) {
-        this.footer = new PaginationSection(List.of(), new ArrayList<>(components));
-    }
-
     public List<PaginationSection> getSections() {
         return List.copyOf(sections);
     }
@@ -106,7 +97,7 @@ public abstract class PaginatedDynamicMessage extends DynamicMessage {
             sections.add(PaginationSection.of(appendedItems));
         } else {
             int lastIndex = sections.size() - 1;
-            List<ContainerChildComponent> combinedItems = new ArrayList<>(sections.get(lastIndex).items());
+            List<ContainerChildComponent> combinedItems = new ArrayList<>(sections.get(lastIndex).getItems());
             combinedItems.addAll(appendedItems);
             sections.set(lastIndex, PaginationSection.of(combinedItems));
         }
@@ -129,11 +120,11 @@ public abstract class PaginatedDynamicMessage extends DynamicMessage {
         PaginationPage page = pages.get(boundedPage);
         List<ContainerChildComponent> children = new ArrayList<>();
         if (header != null) {
-            children.addAll(header.items());
+            children.addAll(header.getItems());
         }
-        page.sections().forEach(section -> children.addAll(section.items()));
+        page.sections().forEach(section -> children.addAll(section.getItems()));
         if (footer != null) {
-            children.addAll(footer.items());
+            children.addAll(footer.getItems());
         }
         if (children.isEmpty()) {
             children.add(TextDisplay.of("-# Inhalt konnte nicht geladen werde."));
@@ -199,8 +190,8 @@ public abstract class PaginatedDynamicMessage extends DynamicMessage {
 
     private List<PaginationPage> paginate(boolean reserveNavigation) {
         int reserved = 1 + getV2FooterComponentCount() + componentCount(getComponents())
-                + componentCount(header == null ? List.of() : header.items())
-                + componentCount(footer == null ? List.of() : footer.items());
+                + componentCount(header == null ? List.of() : header.getItems())
+                + componentCount(footer == null ? List.of() : footer.getItems());
         if (reserveNavigation) {
             reserved += componentCount(getNavigationComponents(0, 2));
         }
@@ -214,9 +205,9 @@ public abstract class PaginatedDynamicMessage extends DynamicMessage {
         for (PaginationSection section : sections) {
             List<ContainerChildComponent> sectionItems = new ArrayList<>();
             int pageComponentCount = componentCount(pageSections.stream()
-                    .flatMap(existing -> existing.items().stream()).toList());
-            for (ContainerChildComponent component : section.items()) {
-                boolean addHeader = component == section.items().getFirst() || sectionItems.isEmpty(); // add header if first of section or if new section is empty
+                    .flatMap(existing -> existing.getItems().stream()).toList());
+            for (ContainerChildComponent component : section.getItems()) {
+                boolean addHeader = component == section.getItems().getFirst() || sectionItems.isEmpty(); // add header if first of section or if new section is empty
 
                 int componentCost = componentCount(List.of(component));
                 if (componentCost > budget) {
@@ -234,7 +225,7 @@ public abstract class PaginatedDynamicMessage extends DynamicMessage {
                     pageComponentCount = 0;
                 }
                 if (addHeader) {
-                    sectionItems.addAll(section.header());
+                    sectionItems.addAll(section.getHeader());
                 }
                 sectionItems.add(component);
             }

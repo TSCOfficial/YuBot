@@ -1,14 +1,13 @@
-package ch.frily.yubot.service.absence.container;
+package ch.frily.yubot.service.absence.message;
 
 import ch.frily.yubot.container.MessageContext;
-import ch.frily.yubot.container.PaginationContainer;
-import ch.frily.yubot.container.PaginationItem;
-import ch.frily.yubot.container.StaticContainerRegistry;
 import ch.frily.yubot.exception.ExceptionHandler;
-import ch.frily.yubot.service.absence.entity.Absence;
-import ch.frily.yubot.service.absence.repository.AbsenceRepository;
 import ch.frily.yubot.service.absence.button.AbsenceAddBtn;
 import ch.frily.yubot.service.absence.button.AbsenceEditBtn;
+import ch.frily.yubot.service.absence.entity.Absence;
+import ch.frily.yubot.service.absence.repository.AbsenceRepository;
+import ch.frily.yubot.service.postoffice.PaginatedDynamicMessage;
+import ch.frily.yubot.service.postoffice.PaginationSection;
 import ch.frily.yubot.util.Util;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import net.dv8tion.jda.api.components.section.Section;
@@ -18,20 +17,25 @@ import net.dv8tion.jda.api.entities.Member;
 
 import java.util.List;
 
-public class AbsenceEditOwnContainer extends PaginationContainer {
+public class AbsenceEditOwnMessage extends PaginatedDynamicMessage {
 
-    public AbsenceEditOwnContainer(MessageContext context) {
-        super(StaticContainerRegistry.ABSENCE_EDITOWN, context);
+    public AbsenceEditOwnMessage(MessageContext context) {
+        super("edit-own-absence");
+        useComponentsV2();
+
         try {
-            PaginationItem header = new PaginationItem();
-            header.addChild(TextDisplay.of("# Deine Absenzen"));
+            PaginationSection header = PaginationSection.of(
+                    TextDisplay.of("# Deine Absenzen")
+            );
             setHeader(header);
 
             // Derived from the interaction, so it is restored on every navigation click by itself
             Member member = context.member();
 
             if (member == null) {
-                addItem(TextDisplay.of("Member not defined"));
+                addSection(PaginationSection.of(
+                        TextDisplay.of("⚠️ Member is not defined")
+                ));
                 return;
             }
 
@@ -39,14 +43,16 @@ public class AbsenceEditOwnContainer extends PaginationContainer {
             absences.forEach(this::addSectionText);
 
             if (absences.isEmpty()) {
-                PaginationItem noAbsences = new PaginationItem();
-                noAbsences.addChild(TextDisplay.of("Du hast keine kommenden Absenzen."));
-                noAbsences.addChild(Separator.createDivider(Separator.Spacing.LARGE));
-                addItem(noAbsences);
+                PaginationSection noAbsences = PaginationSection.of(
+                        TextDisplay.of("Du hast keine kommenden Absenzen."),
+                        Separator.createDivider(Separator.Spacing.LARGE)
+                );
+                addSection(noAbsences);
             }
 
-            PaginationItem footer = new PaginationItem();
-            footer.addChild(ActionRow.of(new AbsenceAddBtn().build()));
+            PaginationSection footer = PaginationSection.of(
+                    ActionRow.of(new AbsenceAddBtn().build())
+            );
             setFooter(footer);
 
         } catch (Exception e) {
@@ -54,12 +60,13 @@ public class AbsenceEditOwnContainer extends PaginationContainer {
         }
     }
 
-        private void addSectionText(Absence absence) {
-        PaginationItem section = new PaginationItem();
+    private void addSectionText(Absence absence) {
+        PaginationSection section = new PaginationSection();
         AbsenceEditBtn btn = new AbsenceEditBtn();
         btn.addArgument("absence_id", absence.getId().toString());
 
-        section.addChild(Section.of(btn.build(),
+        section.addItems(Section.of(
+                btn.build(),
                 TextDisplay.ofFormat("## <t:%d:D> - <t:%d:D>", Util.toEpochSeconds(absence.getStartDatetime()), Util.toEpochSeconds(absence.getEndDatetime())),
                 TextDisplay.ofFormat("""
                                 -# %s %s
@@ -74,7 +81,7 @@ public class AbsenceEditOwnContainer extends PaginationContainer {
                         Util.toEpochSeconds(absence.getCreatedAt()),
                         absence.getUpdatedAt() == null ? "" : String.format("-# Zuletzt aktualisiert am: <t:%d:F>", Util.toEpochSeconds(absence.getUpdatedAt()))
                 )));
-        section.addChild(Separator.createDivider(Separator.Spacing.LARGE));
-        addItem(section);
+        section.addItems(Separator.createDivider(Separator.Spacing.LARGE));
+        addSection(section);
     }
 }
