@@ -2,6 +2,7 @@ package ch.frily.yubot.service.activemod.button;
 
 import ch.frily.yubot.service.activemod.container.ActiveModStatisticContainer;
 import ch.frily.yubot.service.activemod.ActiveModTracking;
+import ch.frily.yubot.service.activemod.message.ActiveModStatisticMessage;
 import ch.frily.yubot.service.activemod.repository.ActiveModTrackingRepository;
 import ch.frily.yubot.interaction.button.Button;
 import net.dv8tion.jda.api.components.buttons.ButtonStyle;
@@ -41,7 +42,7 @@ public class ActiveModShowStatisticBtn extends Button {
         event.deferReply(true).queue();
         Map<Member, List<ActiveModTracking>> activeModTrackings = ActiveModTrackingRepository.getActiveModTrackingsAsMap();
         activeModTrackings = ActiveModTrackingRepository.completeWithMissingModerators(activeModTrackings);
-        ActiveModStatisticContainer activeModStatisticContainer = new ActiveModStatisticContainer(activeModTrackings, event.getMember());
-        event.getHook().sendMessageComponents(activeModStatisticContainer.build()).useComponentsV2().setAllowedMentions(List.of()).setEphemeral(true).queue();
+        ActiveModStatisticMessage statisticMessage = new ActiveModStatisticMessage(activeModTrackings, event.getMember());
+        statisticMessage.replyTo(event, true);
     }
 }
