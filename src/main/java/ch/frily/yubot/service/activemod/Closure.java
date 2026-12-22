@@ -3,6 +3,7 @@ package ch.frily.yubot.service.activemod;
 import ch.frily.yubot.service.activemod.message.ActiveModActivityRequestMessage;
 import ch.frily.yubot.service.activemod.message.ClosureLogMessage;
 import ch.frily.yubot.service.activemod.message.IgnoredActivityRequestMessage;
+import ch.frily.yubot.service.activemod.message.IgnoredRequestAttentionMessage;
 import ch.frily.yubot.service.activemod.repository.ActiveModRepository;
 import ch.frily.yubot.service.activemod.repository.ActiveModTrackingRepository;
 import ch.frily.yubot.exception.ThrowingConsumer;
@@ -387,14 +388,9 @@ public class Closure {
      * If no one gave their attention (opt-in, accepted activity-prove-request, sent message) delete the message and close the server
      */
     public static void requestAttentionMessageIgnored(long messageId) {
-        int delay = 900; // 15min
         TextChannel channel = EnvKey.CHANNEL_ACTIVEMODERATION.getAsChannel(TextChannel.class, EnvKey.GUILD_YUSERVER);
         channel.retrieveMessageById(messageId).queue(message -> {
-            message.editMessage(String.format("""
-                    Es hat sich niemand gemeldet. Der Server wird nun geschlossen.
-                    -# *<:timer:1522290651742339122> Nachricht wird <t:%d:R> gelöscht.*
-                    """, Util.toEpochSeconds(LocalDateTime.now().plusSeconds(delay)))).queue();
-            message.delete().queueAfter(delay, TimeUnit.SECONDS);
+            new IgnoredRequestAttentionMessage().editFrom(message);
         });
     }
 }

@@ -2,6 +2,7 @@ package ch.frily.yubot.service.activemod.button;
 
 import ch.frily.yubot.exception.PermissionDeniedException;
 import ch.frily.yubot.service.activemod.ActiveMod;
+import ch.frily.yubot.service.activemod.Closure;
 import ch.frily.yubot.service.activemod.repository.ActiveModRepository;
 import ch.frily.yubot.interaction.button.Button;
 import ch.frily.yubot.EnvKey;
@@ -35,6 +36,7 @@ public class ActiveModActivityRejectBtn extends Button {
     @Override
     public void execute(@NotNull ButtonInteractionEvent event) throws SQLException {
         ActiveMod forActiveMod = Objects.requireNonNull(ActiveModRepository.getModeratorByActivityRequestMessageId(event.getMessageIdLong()));
+        Closure.deleteRequestedAttentionMessages();
         if (Objects.equals(event.getMember(), forActiveMod.member())) {
             Guild guild = EnvKey.GUILD_YUSERVER.getAsGuild();
             guild.removeRoleFromMember(forActiveMod.member(), EnvKey.ROLE_ACTIVEMOD.getAsRole()).queue();
