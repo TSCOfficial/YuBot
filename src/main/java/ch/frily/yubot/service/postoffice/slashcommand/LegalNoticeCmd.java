@@ -1,6 +1,5 @@
 package ch.frily.yubot.service.postoffice.slashcommand;
 
-import ch.frily.yubot.service.postoffice.container.LegalNoticeContainer;
 import ch.frily.yubot.interaction.command.ISlashCommand;
 import ch.frily.yubot.service.postoffice.message.LegalNoticeMessage;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
