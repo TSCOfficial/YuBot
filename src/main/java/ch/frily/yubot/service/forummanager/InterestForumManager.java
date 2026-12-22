@@ -2,8 +2,8 @@ package ch.frily.yubot.service.forummanager;
 
 import ch.frily.yubot.EnvKey;
 import ch.frily.yubot.exception.ExceptionHandler;
-import ch.frily.yubot.service.forummanager.container.NewInterestSubmittedContainer;
 import ch.frily.yubot.service.forummanager.entity.SpecialInterest;
+import ch.frily.yubot.service.forummanager.message.NewInterestSubmittedMessage;
 import ch.frily.yubot.service.forummanager.repository.SpecialInterestRepository;
 import ch.frily.yubot.service.postoffice.ReactiveMessageList;
 import ch.frily.yubot.util.MessageUtil;
@@ -62,7 +62,7 @@ public class InterestForumManager {
                 ExceptionHandler.handle(e);
             }
         });
-        ReactiveMessageList.INTEREST_FORUM_DASHBOARD.update(); // todo awaiting forum channel processing
+        ReactiveMessageList.INTEREST_FORUM_DASHBOARD.update();
     }
 
     public static void denyInterestSubmission(User moderator, SpecialInterest interest, String reason) throws SQLException {
@@ -78,7 +78,7 @@ public class InterestForumManager {
             messageBuilder.append("Grund: %s".formatted(reason));
             interest.notifyOP(messageBuilder);
         }
-         ReactiveMessageList.INTEREST_FORUM_DASHBOARD.update(); // todo awaiting forum channel processing
+         ReactiveMessageList.INTEREST_FORUM_DASHBOARD.update();
     }
 
     /**
@@ -91,12 +91,14 @@ public class InterestForumManager {
      * @param onRequested method to execute when the submission request has been sent
      */
     public static void requestInterestApproval(Member initiator, SpecialInterest interest, Runnable onRequested) throws SQLException {
-        NewInterestSubmittedContainer requestContainer = new NewInterestSubmittedContainer(initiator, interest);
-        EnvKey.CHANNEL_MODINTERN.getAsChannel(TextChannel.class, EnvKey.GUILD_YUSERVER)
-                .sendMessageComponents(requestContainer.build()).useComponentsV2().setAllowedMentions(List.of()).queue(_ -> {
-                    onRequested.run();
-                });
-         ReactiveMessageList.INTEREST_FORUM_DASHBOARD.update(); // todo awaiting forum channel processing
+        TextChannel modChannel = EnvKey.CHANNEL_MODINTERN.getAsChannel(TextChannel.class, EnvKey.GUILD_YUSERVER);
+
+        NewInterestSubmittedMessage requestMessage = new NewInterestSubmittedMessage(initiator, interest);
+        requestMessage.sendTo(modChannel, _ -> {
+            onRequested.run();
+        });
+
+         ReactiveMessageList.INTEREST_FORUM_DASHBOARD.update();
     }
 
     /**
