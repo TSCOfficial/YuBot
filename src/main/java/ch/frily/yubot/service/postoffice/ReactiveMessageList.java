@@ -83,6 +83,18 @@ public enum ReactiveMessageList {
     }
 
     /**
+     * Get a dynamic message by its message id
+     * <p>
+     *     This is used to reverse-retrieve a dynamic message, using the saved message id
+     * </p>
+     * @return the dynamic message
+     */
+    public static ReactiveMessageList getByMessageId(long messageId) throws SQLException, NullPointerException {
+        ReactiveMessageRepository.DynamicMessageReference msgRef = ReactiveMessageRepository.getDynamicMessageReference(messageId);
+        return valueOf(msgRef.name());
+    }
+
+    /**
      * Check if a given embed or container is a dynamic message by its registry name
      * @param registryName the registry name of the dynamic message
      * @return whether the given name matches with a registry-name or not

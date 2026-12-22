@@ -5,6 +5,7 @@ import ch.frily.yubot.event.IEvent;
 import ch.frily.yubot.interaction.button.Button;
 import ch.frily.yubot.interaction.command.ISlashCommand;
 import ch.frily.yubot.interaction.command.ISlashCommandGroup;
+import ch.frily.yubot.interaction.contextmenu.IContextMenu;
 import ch.frily.yubot.interaction.modal.Modal;
 import ch.frily.yubot.scheduler.IScheduler;
 import ch.frily.yubot.service.Service;
@@ -12,12 +13,16 @@ import ch.frily.yubot.service.postoffice.button.AddServeropenRoleBtn;
 import ch.frily.yubot.service.postoffice.button.DeleteMessageBtn;
 import ch.frily.yubot.service.postoffice.button.DynamicPaginationNavBtn;
 import ch.frily.yubot.service.postoffice.button.PaginationNavBtn;
+import ch.frily.yubot.service.postoffice.contextmenu.EditMessageCtxMenu;
+import ch.frily.yubot.service.postoffice.contextmenu.UpdateMessageCtxMenu;
 import ch.frily.yubot.service.postoffice.event.RemoveEphemeralMessageEvent;
 import ch.frily.yubot.service.postoffice.modal.SendEditMessageModal;
 import ch.frily.yubot.service.postoffice.repository.ReactiveMessageRepository;
 import ch.frily.yubot.service.postoffice.schedule.MessageDeletionSchedule;
 import ch.frily.yubot.service.postoffice.schedule.StatusOverwriteSchedule;
 import ch.frily.yubot.service.postoffice.slashcommand.*;
+import ch.frily.yubot.service.profile.ctxmenu.DeleteWebhookMsgCtxMenu;
+import ch.frily.yubot.service.profile.ctxmenu.LookupProfileCtxMenu;
 import lombok.Getter;
 import lombok.Setter;
 import net.dv8tion.jda.api.events.Event;
@@ -108,6 +113,14 @@ public class PostOfficeService extends Service {
     public List<IEvent<? extends Event>> getEvents() {
         return List.of(
                 RemoveEphemeralMessageEvent.getInstance()
+        );
+    }
+
+    @Override
+    public List<IContextMenu> getContextMenus() {
+        return List.of(
+                new EditMessageCtxMenu(),
+                new UpdateMessageCtxMenu()
         );
     }
 }

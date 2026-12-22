@@ -53,6 +53,29 @@ public class ReactiveMessageRepository implements IRepository {
     }
 
     /**
+     *
+     * @param messageId
+     * @return
+     * @throws SQLException
+     * @throws NullPointerException
+     */
+    public static DynamicMessageReference getDynamicMessageReference(long messageId) throws SQLException, NullPointerException {
+        DatabaseQuery query = new DatabaseQuery(Table.DYNAMIC_MESSAGE);
+        query.select().where(Table.DynamicMessageColumn.MESSAGE_ID, DatabaseQuery.Operator.EQUALS, messageId);
+
+        ResultSet resultSet = query.executeDataQuery();
+
+        if (!resultSet.next()) {
+            throw new NullPointerException("Reactive message with id " + messageId + " not found.");
+        }
+
+        String name = resultSet.getString(Table.DynamicMessageColumn.NAME.getColumn());
+        long channelId = resultSet.getLong(Table.DynamicMessageColumn.CHANNEL_ID.getColumn());
+
+        return new DynamicMessageReference(name, channelId, messageId);
+    }
+
+    /**
      * retrieve a dynamic message by its registry name
      * @param name the registry name of the dynamic message
      * @return a {@link CompletableFuture}, consisting of the {@link ReactiveMessageData}

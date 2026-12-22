@@ -89,7 +89,6 @@ public class ProfileService extends Service {
     public List<IContextMenu> getContextMenus() {
         return List.of(
                 new DeleteWebhookMsgCtxMenu(),
-                new EditMessageCtxMenu(),
                 new LookupProfileCtxMenu()
         );
     }
