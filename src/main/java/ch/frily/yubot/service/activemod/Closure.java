@@ -2,6 +2,7 @@ package ch.frily.yubot.service.activemod;
 
 import ch.frily.yubot.service.activemod.message.ActiveModActivityRequestMessage;
 import ch.frily.yubot.service.activemod.message.ClosureLogMessage;
+import ch.frily.yubot.service.activemod.message.IgnoredActivityRequestMessage;
 import ch.frily.yubot.service.activemod.repository.ActiveModRepository;
 import ch.frily.yubot.service.activemod.repository.ActiveModTrackingRepository;
 import ch.frily.yubot.exception.ThrowingConsumer;
@@ -262,8 +263,6 @@ public class Closure {
 
         }
         ActiveModRepository.updateModeratorActivity(member);
-
-
     }
 
     /**
@@ -357,13 +356,14 @@ public class Closure {
         }
     }
 
+    /**
+     * If someone ignored the activity request, edit the message
+     * @param channel
+     * @param moderator
+     */
     private static void editIgnoredRequestActivityMsg(MessageChannel channel, ActiveMod moderator) {
-        long epochTime = moderator.lastActivityAt().atZone(EnvKey.TIMEZONE.getAsZoneId()).toEpochSecond();
-
         channel.retrieveMessageById(moderator.activityRequestMessageId()).queue(message -> {
-            message.editMessage(
-                    String.format("❌ %s hat die Aktivitätsbestätigungsanfrage ignoriert.\n-# Zuletzt erkannte Aktivität war um <t:%d:T> (<t:%d:R>).", moderator.member().getAsMention(), epochTime, epochTime)
-            ).setComponents(ActionRow.of(new DeleteMessageBtn().build())).setEmbeds().queue();
+            new IgnoredActivityRequestMessage(moderator).editFrom(message);
         });
     }
 

@@ -5,6 +5,7 @@ import ch.frily.yubot.service.activemod.ActiveMod;
 import ch.frily.yubot.service.activemod.repository.ActiveModRepository;
 import ch.frily.yubot.service.activemod.repository.ActiveModTrackingRepository;
 import ch.frily.yubot.service.activemod.Closure;
+import ch.frily.yubot.service.postoffice.ReactiveMessageList;
 import ch.frily.yubot.service.profile.repository.SettingRepository;
 import ch.frily.yubot.scheduler.IScheduler;
 import lombok.extern.slf4j.Slf4j;
@@ -54,6 +55,7 @@ public class ActiveModActivityScheduler implements IScheduler {
                 ExceptionHandler.handle(exception);
             }
         });
+        ReactiveMessageList.ACTIVE_MOD_DASHBOARD.update();
     }
 
     @Override

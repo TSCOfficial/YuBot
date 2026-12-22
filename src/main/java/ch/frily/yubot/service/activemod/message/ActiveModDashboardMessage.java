@@ -35,6 +35,7 @@ public class ActiveModDashboardMessage extends DynamicMessage {
     public ActiveModDashboardMessage() {
         super();
         useComponentsV2();
+        setAllowedMentions();
         setReactiveMessage(ReactiveMessageList.ACTIVE_MOD_DASHBOARD);
 
         List<ContainerChildComponent> children = new ArrayList<>();

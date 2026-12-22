@@ -134,6 +134,10 @@ public class DynamicMessage {
         return reactiveMessage != null;
     }
 
+    public void setContent(String content, Object... args) {
+        this.content = content.formatted(args);
+    }
+
     public void setEmbeds(List<MessageEmbed> embeds) {
         this.embeds = new ArrayList<>(Objects.requireNonNull(embeds, "embeds"));
     }
@@ -157,15 +161,19 @@ public class DynamicMessage {
     public void setAllowedMentions(List<Message.MentionType> allowedMentions) {
         this.allowedMentions = new ArrayList<>(Objects.requireNonNull(allowedMentions, "allowedMentions"));
     }
+
+    /**
+     * Set the allowed mentions to none.
+     */
     public void setAllowedMentions() {
         this.allowedMentions = List.of();
     }
 
-    public void setDeleteAfter(int deleteAfter) {
+    public void setDeleteAfter(int minutes) {
         if (deleteAfter < 0) {
             throw new IllegalArgumentException("deleteAfter must not be negative");
         }
-        this.deleteAfter = deleteAfter;
+        this.deleteAfter = minutes;
     }
 
     public boolean isPaginated() {
@@ -268,6 +276,10 @@ public class DynamicMessage {
         String context = privateMessageContext == null ? "" : privateMessageContext;
         return "-# <:ServerIconrund:1574129338222125287> %s ∙ %s | <t:%s:F>"
                 .formatted(guildName, context, Util.toEpochSeconds(LocalDateTime.now()));
+    }
+
+    public void editFrom(Message message) {
+        message.editMessage(getAsEditData()).queue(this::registerSentMessage);
     }
 
     /** Send this message to a channel and apply its reactive/ephemeral behavior after success. */
