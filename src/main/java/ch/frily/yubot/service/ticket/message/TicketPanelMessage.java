@@ -30,6 +30,7 @@ public class TicketPanelMessage extends DynamicMessage {
     public TicketPanelMessage() {
         super();
         useComponentsV2();
+        setAllowedMentions();
         setReactiveMessage(ReactiveMessageList.TICKET_PANEL);
 
         boolean isServerOpen = ActiveModRepository.hasActiveModerators();
