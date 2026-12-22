@@ -10,6 +10,7 @@ import ch.frily.yubot.service.postoffice.DynamicMessage;
 import ch.frily.yubot.service.postoffice.MessageManager;
 import ch.frily.yubot.util.Util;
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.components.ModalTopLevelComponent;
 import net.dv8tion.jda.api.components.label.Label;
 import net.dv8tion.jda.api.components.selections.StringSelectMenu;
@@ -35,6 +36,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * @since v2.5.0
  * @author Aliz Rose Frily
  */
+@Slf4j
 public class SendEditMessageModal extends Modal {
 
     @Setter
@@ -158,7 +160,12 @@ public class SendEditMessageModal extends Modal {
         ModalMapping messageMapping = event.getValue("message");
         ModalMapping containerEmbedMapping = event.getValue("container-embed-select");
         ModalMapping deleteAfterMapping = event.getValue("delete-after");
-        int deleteAfter = Integer.parseInt(deleteAfterMapping.getAsString());
+        int deleteAfter;
+        if (deleteAfterMapping != null && !deleteAfterMapping.getAsString().isBlank() && !deleteAfterMapping.getAsString().isEmpty()) {
+            deleteAfter = Integer.parseInt(deleteAfterMapping.getAsString());
+        } else {
+            deleteAfter = 0;
+        }
 
         String newMessageString = Objects.nonNull(messageMapping) ? messageMapping.getAsString() : null;
         String containerEmbedName = !containerEmbedMapping.getAsStringList().isEmpty() ? containerEmbedMapping.getAsStringList().getFirst() : null;
