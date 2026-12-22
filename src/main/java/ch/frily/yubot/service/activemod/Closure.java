@@ -1,9 +1,9 @@
 package ch.frily.yubot.service.activemod;
 
 import ch.frily.yubot.service.activemod.message.ActiveModActivityRequestMessage;
+import ch.frily.yubot.service.activemod.message.ClosureLogMessage;
 import ch.frily.yubot.service.activemod.repository.ActiveModRepository;
 import ch.frily.yubot.service.activemod.repository.ActiveModTrackingRepository;
-import ch.frily.yubot.service.activemod.embed.ClosureLogEmbed;
 import ch.frily.yubot.exception.ThrowingConsumer;
 import ch.frily.yubot.service.postoffice.ReactiveMessageList;
 import ch.frily.yubot.service.profile.repository.SettingRepository;
@@ -77,6 +77,8 @@ public class Closure {
         // Whether the server is open or not
         boolean serverIsOpen = !activeMods.isEmpty();
 
+        List<ActiveMod> lastModerators = ActiveModRepository.getModerators();
+        log.info("last moderators: {}", lastModerators);
         syncDatabaseMods();
 
         toggleCommunityPermission(serverIsOpen);
@@ -92,7 +94,7 @@ public class Closure {
             Role mentionRole = EnvKey.ROLE_EROEFFNUNGSPING.getAsRole();
             lobbyChannel.sendMessage(String.format("%s, es ist Zeit zu quatschen ✨", mentionRole.getAsMention())).queue();
 
-            logClosure(true);
+            logClosure(true, activeMods.getFirst());
 
             InputStream serverIcon = Objects.requireNonNull(getClass().getResourceAsStream("/img/server-icon.png"));
             InputStream serverBanner = Objects.requireNonNull(getClass().getResourceAsStream("/img/server-banner.png"));
@@ -108,7 +110,7 @@ public class Closure {
                     -# Es gibt keine aktiven Moderator*innen mehr.
                     """, EnvKey.CHANNEL_SERVERGESCHLOSSEN.getAsChannel(TextChannel.class, EnvKey.GUILD_YUSERVER).getAsMention())).queue();
 
-            logClosure(false);
+            logClosure(false, lastModerators.getFirst().member());
             InputStream serverIcon = Objects.requireNonNull(getClass().getResourceAsStream("/img/server-icon-closed.png"));
             InputStream serverBanner = Objects.requireNonNull(getClass().getResourceAsStream("/img/server-banner-closed.png"));
             guild.getManager().setIcon(Icon.from(serverIcon)).queue();
@@ -122,9 +124,9 @@ public class Closure {
      * Loggs whenever the server opens or closes
      * @param isOpen whether the server was opened (true) or closed (false)
      */
-    private void logClosure(boolean isOpen) {
+    private void logClosure(boolean isOpen, Member initiator) {
         TextChannel logChannel = EnvKey.CHANNEL_CLOSURELOGS.getAsChannel(TextChannel.class, EnvKey.GUILD_YUSERVER);
-        logChannel.sendMessageEmbeds(new ClosureLogEmbed(isOpen).build()).queue();
+        new ClosureLogMessage(isOpen, initiator).sendTo(logChannel);
     }
 
     /**
