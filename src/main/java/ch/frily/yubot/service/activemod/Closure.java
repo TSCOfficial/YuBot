@@ -1,5 +1,6 @@
 package ch.frily.yubot.service.activemod;
 
+import ch.frily.yubot.service.activemod.message.ActiveModActivityRequestMessage;
 import ch.frily.yubot.service.activemod.repository.ActiveModRepository;
 import ch.frily.yubot.service.activemod.repository.ActiveModTrackingRepository;
 import ch.frily.yubot.service.activemod.embed.ActiveModActivityRequestEmbed;
@@ -270,23 +271,17 @@ public class Closure {
      * When the active-mod is inactive for an amount of time, send a request to prove they're active
      * @param moderator mod-record {@link ActiveMod}
      */
-    public static void requestActivityProve(ActiveMod moderator) throws SQLException, ClassNotFoundException {
+    public static void requestActivityProve(ActiveMod moderator) throws SQLException {
         TextChannel channel = EnvKey.CHANNEL_ACTIVEMODERATION.getAsChannel(TextChannel.class, EnvKey.GUILD_YUSERVER);
 
         if (moderator.activityRequestedAt() == null) {
 
-            ActiveModOptOutBtn optOutBtn = new ActiveModOptOutBtn();
-            optOutBtn.setDeleteMsgOnOptOut(true);
-            ActionRow actionrow = ActionRow.of(new ActiveModActivityProveBtn().build(), optOutBtn.build());
+            ActiveModActivityRequestMessage requestMessage = new ActiveModActivityRequestMessage(moderator);
+            requestMessage.sendTo(channel, ThrowingConsumer.wrap(null, msg -> {
+                ActiveMod updatedActiveMod = new ActiveMod(moderator.member(), moderator.lastActivityAt(), LocalDateTime.now(), msg.getIdLong(), moderator.requestedAttentionMessageId());
+                ActiveModRepository.updateModerator(updatedActiveMod);
+            }));
 
-            channel.sendMessage(moderator.member().getAsMention())
-                    .addEmbeds(new ActiveModActivityRequestEmbed(moderator).build())
-                    .setComponents(actionrow)
-                    .queue(ThrowingConsumer.wrap(null, message -> {
-                        ActiveMod updatedActiveMod = new ActiveMod(moderator.member(), moderator.lastActivityAt(), LocalDateTime.now(), message.getIdLong(), moderator.requestedAttentionMessageId());
-                        ActiveModRepository.updateModerator(updatedActiveMod);
-                    }
-                    ));
             ActiveModTrackingRepository.incrementTotalActivityRequestCount(moderator.member());
         } else {
             handleActivityProveTimeout(moderator);
@@ -296,22 +291,16 @@ public class Closure {
     /**
      * When the active-mod is inactive for an amount of time, send a request to prove they're active
      */
-    public static void requestActivityProveViaDM(ActiveMod moderator) throws SQLException, ClassNotFoundException {
+    public static void requestActivityProveViaDM(ActiveMod moderator) throws SQLException {
         if (moderator.activityRequestedAt() == null) {
 
-            ActiveModOptOutBtn optOutBtn = new ActiveModOptOutBtn();
-            optOutBtn.setDeleteMsgOnOptOut(true);
-            ActionRow actionrow = ActionRow.of(new ActiveModActivityProveBtn().build(), optOutBtn.build());
+            ActiveModActivityRequestMessage requestMessage = new ActiveModActivityRequestMessage(moderator);
 
             moderator.member().getUser().openPrivateChannel().submit().thenAccept(ThrowingConsumer.wrap(null, privateChannel -> {
-                privateChannel.sendMessage(moderator.member().getAsMention())
-                        .addEmbeds(new ActiveModActivityRequestEmbed(moderator).build())
-                        .setComponents(actionrow)
-                        .queue(ThrowingConsumer.wrap(null, message -> {
-                                    ActiveMod updatedActiveMod = new ActiveMod(moderator.member(), moderator.lastActivityAt(), LocalDateTime.now(), message.getIdLong(), moderator.requestedAttentionMessageId());
-                                    ActiveModRepository.updateModerator(updatedActiveMod);
-                                }
-                        ));
+                requestMessage.sendTo(privateChannel, ThrowingConsumer.wrap(null, msg -> {
+                    ActiveMod updatedActiveMod = new ActiveMod(moderator.member(), moderator.lastActivityAt(), LocalDateTime.now(), msg.getIdLong(), moderator.requestedAttentionMessageId());
+                    ActiveModRepository.updateModerator(updatedActiveMod);
+                }));
                 ActiveModTrackingRepository.incrementTotalActivityRequestCount(moderator.member());
             }));
 

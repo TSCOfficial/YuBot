@@ -92,7 +92,7 @@ public class DynamicMessage {
     private List<FileUpload> files = new ArrayList<>();
 
     @Getter
-    private List<Message.MentionType> allowedMentions = new ArrayList<>();
+    private List<Message.MentionType> allowedMentions = new ArrayList<>(List.of(Message.MentionType.values()));
 
     @Getter
     @Setter
@@ -136,6 +136,10 @@ public class DynamicMessage {
 
     public void setEmbeds(List<MessageEmbed> embeds) {
         this.embeds = new ArrayList<>(Objects.requireNonNull(embeds, "embeds"));
+    }
+
+    public void addEmbed(MessageEmbed embed) {
+        this.embeds.add(embed);
     }
 
     public void setComponents(List<MessageTopLevelComponent> components) {
@@ -271,6 +275,9 @@ public class DynamicMessage {
         sendTo(channel, null, null);
     }
 
+    public void sendTo(MessageChannel channel, Consumer<? super Message> onSuccess) {
+        sendTo(channel, onSuccess, null);
+    }
     /** Send this message and invoke callbacks after the message has been recorded. */
     public void sendTo(MessageChannel channel, Consumer<? super Message> onSuccess, Consumer<? super Throwable> onFailure) {
         Objects.requireNonNull(channel, "channel").sendMessage(getAsCreateData()).queue(message -> {
