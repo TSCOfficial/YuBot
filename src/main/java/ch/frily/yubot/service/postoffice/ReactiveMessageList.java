@@ -1,11 +1,9 @@
 package ch.frily.yubot.service.postoffice;
 
 import ch.frily.yubot.container.MessageContext;
-import ch.frily.yubot.service.absence.entity.Absence;
 import ch.frily.yubot.service.absence.message.AbsenceOverviewMessage;
 import ch.frily.yubot.service.activemod.message.ActiveModDashboardMessage;
 import ch.frily.yubot.service.forummanager.message.InterestSubmissionInfoMessage;
-import ch.frily.yubot.service.postoffice.message.SayMessage;
 import ch.frily.yubot.service.postoffice.repository.ReactiveMessageRepository;
 import ch.frily.yubot.exception.ExceptionHandler;
 import ch.frily.yubot.exception.ThrowingConsumer;
@@ -16,14 +14,8 @@ import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 
 import java.sql.SQLException;
-import java.time.LocalDate;
 import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
 import java.util.function.Function;
-import java.util.stream.Collectors;
-
-import static org.reflections.Reflections.log;
 
 /**
  * Define a dynamic message to update itself (reactive message)<br>
@@ -48,11 +40,6 @@ import static org.reflections.Reflections.log;
  *
  */
 public enum ReactiveMessageList {
-            TEST_MESSAGE(
-                    ctx -> {
-                        return new SayMessage();
-                    }
-            ),
     TICKET_PANEL(
             ctx -> {
                 return new TicketPanelMessage();
