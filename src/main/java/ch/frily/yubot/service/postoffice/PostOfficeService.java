@@ -71,8 +71,7 @@ public class PostOfficeService extends Service {
         return List.of(
                 new SayCmd(),
                 new SystestCmd(),
-                new LegalNoticeCmd(),
-                new UpdateTestCmd()
+                new LegalNoticeCmd()
         );
     }
 
