@@ -22,7 +22,6 @@ import net.dv8tion.jda.api.utils.messages.MessageCreateData;
 import net.dv8tion.jda.api.utils.messages.MessageEditData;
 
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -327,7 +326,7 @@ public class DynamicMessage {
     public void replyTo(IReplyCallback interaction, boolean ephemeral) {
         interaction = Objects.requireNonNull(interaction, "interaction");
         if (interaction.isAcknowledged()) {
-            sendTo(interaction.getHook());
+            replyTo(interaction.getHook());
         } else {
             interaction.reply(getAsCreateData()).setEphemeral(ephemeral).queue(hook -> {
                 Message message = hook.getCallbackResponse().getMessage();
@@ -340,7 +339,7 @@ public class DynamicMessage {
     }
 
     /** Send a follow-up through an interaction hook. */
-    public void sendTo(InteractionHook hook) {
+    public void replyTo(InteractionHook hook) {
         Objects.requireNonNull(hook, "hook").sendMessage(getAsCreateData()).queue(this::registerSentMessage,
                 exception -> log.error("Could not send dynamic message {} through interaction hook", id, exception));
     }

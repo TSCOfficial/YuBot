@@ -1,6 +1,7 @@
 package ch.frily.yubot.service.postoffice.slashcommand;
 
 import ch.frily.yubot.interaction.command.ISlashCommand;
+import ch.frily.yubot.service.postoffice.message.TestLongMsg;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
@@ -28,6 +29,11 @@ public class SystestCmd implements ISlashCommand {
 
     @Override
     public void execute(@NonNull SlashCommandInteractionEvent event) throws SQLException, ClassNotFoundException {
-        event.reply("no content").queue();
+//        event.reply("no content").queue();
+
+        TestLongMsg msg = new TestLongMsg();
+        msg.sendTo(event.getChannel(), message -> {
+            log.info("Message sent: {}", message.getId());
+        }, null);
     }
 }
