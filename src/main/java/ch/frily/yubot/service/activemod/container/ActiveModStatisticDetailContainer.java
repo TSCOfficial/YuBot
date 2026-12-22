@@ -69,7 +69,7 @@ public class ActiveModStatisticDetailContainer extends Container {
                         .findFirst()
                         .orElse(null);
                 if (lastMonthTracking != null) {
-                    String tendency = ActiveModStatisticContainer.calculateTendency(
+                    String tendency = ActiveModTracking.calculateTendency(
                             activeModTracking.activeTime(), lastMonthTracking.activeTime(),
                             activeModTracking.month(), LocalDate.now());
                     differenceLastMonth = String.format("Vergleich zum %s: %s",

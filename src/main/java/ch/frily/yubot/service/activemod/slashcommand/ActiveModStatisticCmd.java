@@ -1,6 +1,5 @@
 package ch.frily.yubot.service.activemod.slashcommand;
 
-import ch.frily.yubot.service.activemod.container.ActiveModStatisticContainer;
 import ch.frily.yubot.service.activemod.ActiveModTracking;
 import ch.frily.yubot.service.activemod.message.ActiveModStatisticMessage;
 import ch.frily.yubot.service.activemod.repository.ActiveModTrackingRepository;
