@@ -2,6 +2,7 @@ package ch.frily.yubot.service.postoffice.slashcommand;
 
 import ch.frily.yubot.service.postoffice.container.LegalNoticeContainer;
 import ch.frily.yubot.interaction.command.ISlashCommand;
+import ch.frily.yubot.service.postoffice.message.LegalNoticeMessage;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import org.jspecify.annotations.NonNull;
 
@@ -20,7 +21,7 @@ public class LegalNoticeCmd implements ISlashCommand {
 
     @Override
     public void execute(@NonNull SlashCommandInteractionEvent event) throws SQLException, ClassNotFoundException {
-        LegalNoticeContainer container = new LegalNoticeContainer();
-        event.replyComponents(container.build()).setEphemeral(true).useComponentsV2().queue();
+        LegalNoticeMessage message = new LegalNoticeMessage();
+        message.replyTo(event, true);
     }
 }
