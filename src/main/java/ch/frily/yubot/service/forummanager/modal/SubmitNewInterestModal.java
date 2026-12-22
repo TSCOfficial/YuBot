@@ -5,11 +5,10 @@ import ch.frily.yubot.exception.LimitReachedException;
 import ch.frily.yubot.exception.NotFoundException;
 import ch.frily.yubot.interaction.modal.Modal;
 import ch.frily.yubot.service.forummanager.InterestForumManager;
-import ch.frily.yubot.service.forummanager.container.AskSimilarInterestContainer;
 import ch.frily.yubot.service.forummanager.entity.SpecialInterest;
+import ch.frily.yubot.service.forummanager.message.AskSimilarInterestMessage;
 import ch.frily.yubot.service.forummanager.repository.SpecialInterestRepository;
 import ch.frily.yubot.service.storage.SessionStorageService;
-import ch.frily.yubot.util.Util;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.components.ModalTopLevelComponent;
 import net.dv8tion.jda.api.components.checkbox.Checkbox;
@@ -26,9 +25,6 @@ import org.jspecify.annotations.NonNull;
 
 import java.sql.SQLException;
 import java.util.List;
-import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 /**
  * Modal to request all infos for the new interest
@@ -132,8 +128,8 @@ public class SubmitNewInterestModal extends Modal {
                 submittedInterest.setId(randomId); // generate random pseudo id for session storage. This id will get overwritten when later saved to the database
                 SessionStorageService.getInstance().addStorage("special-interest-registration-" + submittedInterest.getId(), event.getMember(), submittedInterest, 15);
 
-                AskSimilarInterestContainer similarInterestContainer = new AskSimilarInterestContainer(submittedInterest, similarInterests);
-                event.getHook().editOriginalComponents(similarInterestContainer.build()).useComponentsV2().queue();
+                AskSimilarInterestMessage similarInterestMessage = new AskSimilarInterestMessage(submittedInterest, similarInterests);
+                similarInterestMessage.editFrom(event.getHook());
             }
 
         } else {

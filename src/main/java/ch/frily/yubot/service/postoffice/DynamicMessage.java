@@ -291,6 +291,10 @@ public class DynamicMessage {
         message.editMessage(getAsEditData()).queue(this::registerSentMessage);
     }
 
+    public void editFrom(InteractionHook hook) {
+        hook.editOriginal(getAsEditData()).queue(this::registerSentMessage);
+    }
+
     /** Send this message to a channel and apply its reactive/ephemeral behavior after success. */
     public void sendTo(MessageChannel channel) {
         sendTo(channel, null, null);
