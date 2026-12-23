@@ -6,10 +6,10 @@ import net.dv8tion.jda.api.components.section.Section;
 import net.dv8tion.jda.api.components.separator.Separator;
 import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
 
-public class MentalHealth1Message extends DynamicMessage {
+public class MentalHealthMessage_1 extends DynamicMessage {
 
     // Basiert auf https://ptb.discord.com/channels/1045025807065698314/1516042711273046087/1520524774067933264
-    public MentalHealth1Message() {
+    public MentalHealthMessage_1() {
         useComponentsV2();
 
         addComponent(TextDisplay.of("# Seelensorge und Beratungsstellen"));

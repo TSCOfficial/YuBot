@@ -6,10 +6,10 @@ import net.dv8tion.jda.api.components.section.Section;
 import net.dv8tion.jda.api.components.separator.Separator;
 import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
 
-public class MentalHealth2Message extends DynamicMessage {
+public class MentalHealthMessage_2 extends DynamicMessage {
 
     // Basiert auf https://ptb.discord.com/channels/1045025807065698314/1516042711273046087/1520524774067933264
-    public MentalHealth2Message() {
+    public MentalHealthMessage_2() {
         useComponentsV2();
 
         addComponent(Separator.createDivider(Separator.Spacing.LARGE));
