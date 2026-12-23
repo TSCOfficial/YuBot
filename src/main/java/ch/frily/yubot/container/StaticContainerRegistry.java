@@ -19,10 +19,6 @@ import java.util.function.Function;
 @Slf4j
 @Deprecated
 public enum StaticContainerRegistry {
-
-    SERVER_CLOSE(true, ctx -> {
-        return new ServerClosedContainer().build();
-    }),
     START_HERE(true, ctx -> {
         return new StartHereContainer().build();
     }),
