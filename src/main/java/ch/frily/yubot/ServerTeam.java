@@ -7,27 +7,27 @@ import net.dv8tion.jda.api.entities.Role;
 import java.util.*;
 
 public enum ServerTeam {
-    CONNECTOR_TEAM(
-            "🧵 Connector*innen",
-            "Das Connection-Team",
-            List.of(
-                EnvKey.ROLE_CONNECTOR.getAsRole()
-            )
+    OWNER(
+            "\uD83D\uDC51 Yu",
+            "Yu, Inhaber*in des Servers",
+            List.of(EnvKey.ROLE_OWNER.getAsRole()),
+            true
     ),
-    CONNECTOR_LEITUNG(
-            "🧵 Connector*innen-Leitung",
-            "Die Connection-Leitung und Stellvertretung",
+    SERVER_LEITUNG(
+            "⚙\uFE0F Server-Leitung",
+            "Die Serverleitung (Leitungs-ticket)",
             List.of(
-                    EnvKey.ROLE_CONNECTORLEITUNG.getAsRole(),
-                    EnvKey.ROLE_STVCONNECTORLEITUNG.getAsRole()
-            )
+                    EnvKey.ROLE_SERVERLEITUNG.getAsRole()
+            ),
+            true
     ),
-    MODERATION_TEAM(
-            "⚒\uFE0F Moderator*innen",
-            "Das Moderations-Team",
+    ORGANISATION(
+            "\uD83E\uDE9B Organisation",
+            "Leitungen & Stellvertretungen aller Fachbereiche",
             List.of(
-                    EnvKey.ROLE_MODERATOR.getAsRole()
-            )
+                    EnvKey.ROLE_ORGA.getAsRole()
+            ),
+            false
     ),
     MODERATION_LEITUNG(
             "\uD83D\uDEE0\uFE0F Moderator*innen-Leitung",
@@ -35,36 +35,16 @@ public enum ServerTeam {
             List.of(
                     EnvKey.ROLE_MODLEITUNG.getAsRole(),
                     EnvKey.ROLE_STVMODLEITUNG.getAsRole()
-            )
+            ),
+            true
     ),
-    EVENT_TEAM(
-            "\uD83C\uDF8A Event-Team",
-            "Das Event-Team",
+    MODERATION_TEAM(
+            "⚒\uFE0F Moderator*innen",
+            "Das Moderations-Team",
             List.of(
-                    EnvKey.ROLE_EVENT.getAsRole()
-            )
-    ),
-    EVENT_LEITUNG(
-            "\uD83C\uDF89 Event-Leitung",
-            "Die Event-Leitung und Stellvertretung",
-            List.of(
-                    EnvKey.ROLE_EVENTLEITUNG.getAsRole(),
-                    EnvKey.ROLE_STVEVENTLEITUNG.getAsRole()
-            )
-    ),
-    DEVELOPMENT_TEAM(
-            "💻 Development-Team",
-            "Das Entwicklungs-team",
-            List.of(
-                    EnvKey.ROLE_DEVELOPER.getAsRole()
-            )
-    ),
-    AWARENESS_TEAM(
-            "\uD83D\uDC9A Awareness-Team",
-            "Das Awareness-Team",
-            List.of(
-                    EnvKey.ROLE_AWARENESS.getAsRole()
-            )
+                    EnvKey.ROLE_MODERATOR.getAsRole()
+            ),
+            true
     ),
     AWARENESS_LEITUNG(
             "\uD83C\uDF3F Awareness-Leitung",
@@ -72,21 +52,90 @@ public enum ServerTeam {
             List.of(
                     EnvKey.ROLE_AWARENESSLEITUNG.getAsRole(),
                     EnvKey.ROLE_STVAWARENESSLEITUNG.getAsRole()
-            )
+            ),
+            true
     ),
-    ORGANISATION(
-            "\uD83E\uDE9B Organisation",
-            "Leitungen & Stellvertretungen aller Fachbereiche",
+    AWARENESS_TEAM(
+            "\uD83D\uDC9A Awareness-Team",
+            "Das Awareness-Team",
             List.of(
-                    EnvKey.ROLE_ORGA.getAsRole()
-            )
+                    EnvKey.ROLE_AWARENESS.getAsRole()
+            ),
+            true
     ),
-    SERVER_LEITUNG(
-            "⚙\uFE0F Server-Leitung",
-            "Die Serverleitung (Leitungs-ticket)",
+    EVENT_LEITUNG(
+            "\uD83C\uDF89 Event-Leitung",
+            "Die Event-Leitung und Stellvertretung",
             List.of(
-            EnvKey.ROLE_SERVERLEITUNG.getAsRole()
-            )
+                    EnvKey.ROLE_EVENTLEITUNG.getAsRole(),
+                    EnvKey.ROLE_STVEVENTLEITUNG.getAsRole()
+            ),
+            true
+    ),
+    EVENT_TEAM(
+            "\uD83C\uDF8A Event-Team",
+            "Das Event-Team",
+            List.of(
+                    EnvKey.ROLE_EVENT.getAsRole()
+            ),
+            true
+    ),
+    CONNECTOR_LEITUNG(
+            "🧵 Connector*innen-Leitung",
+            "Die Connection-Leitung und Stellvertretung",
+            List.of(
+                    EnvKey.ROLE_CONNECTORLEITUNG.getAsRole(),
+                    EnvKey.ROLE_STVCONNECTORLEITUNG.getAsRole()
+            ),
+            true
+    ),
+    CONNECTOR_TEAM(
+            "🧵 Connector*innen",
+            "Das Connection-Team",
+            List.of(
+                EnvKey.ROLE_CONNECTOR.getAsRole()
+            ),
+            true
+    ),
+    DEVELOPMENT_LEITUNG(
+            "💻 Development-Leitung",
+            "Die Entwicklungs-Leitung",
+            List.of(
+                    EnvKey.ROLE_DEVLEITUNG.getAsRole()
+            ),
+            true
+    ),
+    DEVELOPMENT_TEAM(
+            "💻 Development-Team",
+            "Das Entwicklungs-team",
+            List.of(
+                    EnvKey.ROLE_DEVELOPER.getAsRole()
+            ),
+            true
+    ),
+    DESIGN_TEAM(
+            "🎨 Design",
+            "Das Design-Team",
+            List.of(
+                    EnvKey.ROLE_DESIGN.getAsRole()
+            ),
+            true
+    ),
+    SOCIALMEDIA_LEITUNG(
+            "\uD83D\uDCF1 SocialMedia-Leitung",
+            "Die SocialMedia-Leitung",
+            List.of(
+                    EnvKey.ROLE_SOCIALMEDIALEITUNG.getAsRole()
+            ),
+            true
+    ),
+    SOCIALMEDIA_TEAM(
+            "\uD83D\uDCF1 SocialMedia-Team",
+            "Das SocialMedia-Team",
+            List.of(
+                    EnvKey.ROLE_SOCIALMEDIATEAM.getAsRole()
+            ),
+            true
     );
 
     @Getter
@@ -104,10 +153,15 @@ public enum ServerTeam {
     @Getter
     final List<Role> roles;
 
-    ServerTeam(String name, String description, List<Role> roles) {
+    /** Whether its an actual team (true), or rather a group of roles with the same goal (false) */
+    @Getter
+    final boolean effectiveTeam;
+
+    ServerTeam(String name, String description, List<Role> roles, boolean effectiveTeam) {
         this.name = name;
         this.description = description;
         this.roles = roles;
+        this.effectiveTeam = effectiveTeam;
     }
 
     /**

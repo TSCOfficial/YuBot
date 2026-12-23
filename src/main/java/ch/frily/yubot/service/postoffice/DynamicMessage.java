@@ -162,6 +162,10 @@ public class DynamicMessage {
         this.files = new ArrayList<>(Objects.requireNonNull(files, "files"));
     }
 
+    public void addFile(FileUpload file) {
+        this.files.add(file);
+    }
+
     public void setAllowedMentions(List<Message.MentionType> allowedMentions) {
         this.allowedMentions = new ArrayList<>(Objects.requireNonNull(allowedMentions, "allowedMentions"));
     }

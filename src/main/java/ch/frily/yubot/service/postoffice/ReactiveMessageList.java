@@ -4,6 +4,7 @@ import ch.frily.yubot.container.MessageContext;
 import ch.frily.yubot.service.absence.message.AbsenceOverviewMessage;
 import ch.frily.yubot.service.activemod.message.ActiveModDashboardMessage;
 import ch.frily.yubot.service.forummanager.message.InterestSubmissionInfoMessage;
+import ch.frily.yubot.service.postoffice.message.TeamlistMessage;
 import ch.frily.yubot.service.postoffice.repository.ReactiveMessageRepository;
 import ch.frily.yubot.exception.ExceptionHandler;
 import ch.frily.yubot.exception.ThrowingConsumer;
@@ -46,7 +47,9 @@ public enum ReactiveMessageList {
             }
     ),
     TEAMLIST(
-            null
+            ctx -> {
+                return new TeamlistMessage();
+            }
     ),
     ABSENCES(
             ctx -> {
