@@ -1,7 +1,6 @@
 package ch.frily.yubot.service.ticket;
 
 import ch.frily.yubot.Client;
-import ch.frily.yubot.service.ticket.container.TicketTranscriptContainer;
 import ch.frily.yubot.service.ticket.message.TicketCloseOptionsMessage;
 import ch.frily.yubot.service.ticket.message.TicketCloseRequestMessage;
 import ch.frily.yubot.service.ticket.message.TicketReopenedMessage;
@@ -20,7 +19,6 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.Permission;
-import net.dv8tion.jda.api.components.container.Container;
 import net.dv8tion.jda.api.entities.*;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import net.dv8tion.jda.api.exceptions.PermissionException;

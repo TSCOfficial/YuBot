@@ -1,6 +1,6 @@
 package ch.frily.yubot.service.profile.select;
 
-import ch.frily.yubot.service.profile.container.ProfilContainer;
+import ch.frily.yubot.service.profile.message.ProfileMessage;
 import ch.frily.yubot.service.profile.repository.ProfileRepository;
 import ch.frily.yubot.exception.ExceptionHandler;
 import ch.frily.yubot.service.profile.Profile;
@@ -70,17 +70,16 @@ public class ProfileUseSelect implements IStringSelect {
     public void execute(@NonNull StringSelectInteractionEvent event) throws SQLException {
         String selectedValue = event.getSelectedOptions().getFirst().getValue();
 
-        ProfilContainer profileContainer = new ProfilContainer(event.getMember(), event.getMember());
+        ProfileMessage profileMessage = new ProfileMessage(event.getMember(), event.getMember());
 
         if (!selectedValue.equals(DEFAULT_ACCOUNT_KEY)) {
             Profile selectedProfile = ProfileRepository.getProfileById(selectedValue);
-            profileContainer.setProfile(selectedProfile);
+            profileMessage.setProfile(selectedProfile);
         }
 
-
-        profileContainer.buildAsync().thenAccept(container -> {
-            event.editComponents(container.build()).useComponentsV2().queue();
-        }).exceptionally(ExceptionHandler::fail);
+        profileMessage.buildAsync().thenAccept(builtMsg -> {
+            builtMsg.editFrom(event.getHook());
+        }).exceptionally(e -> ExceptionHandler.fail(e, event));
 
     }
 }

@@ -1,6 +1,7 @@
 package ch.frily.yubot.service.profile.slashcommand;
 
-import ch.frily.yubot.service.profile.container.ProfilContainer;
+import ch.frily.yubot.exception.ExceptionHandler;
+import ch.frily.yubot.service.profile.message.ProfileMessage;
 import ch.frily.yubot.service.profile.repository.ProfileRepository;
 import ch.frily.yubot.service.profile.Profile;
 import ch.frily.yubot.interaction.command.ISlashSubcommand;
@@ -11,8 +12,6 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.interactions.commands.Command;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
-import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
-import net.dv8tion.jda.api.utils.messages.MessageCreateData;
 import org.jspecify.annotations.NonNull;
 
 import java.sql.SQLException;
@@ -60,22 +59,17 @@ public class ProfileShowCmd implements ISlashSubcommand {
         event.deferReply(true).queue();
         Member initiator = event.getMember();
         Member target = event.getOption("user") != null ? event.getOption("user").getAsMember() : null;
-        ProfilContainer container = new ProfilContainer(initiator, target);
+        ProfileMessage profileMessage = new ProfileMessage(initiator, target);
 
-        ProfileRepository.getCurrentUserProfile(initiator).ifPresent(container::setProfile);
+        ProfileRepository.getCurrentUserProfile(initiator).ifPresent(profileMessage::setProfile);
         if (event.getOption("profile") != null) {
             Profile selectedProfile = ProfileRepository.getProfileById(event.getOption("profile").getAsString());
-            container.setProfile(selectedProfile);
+            profileMessage.setProfile(selectedProfile);
         }
 
 
-        container.buildAsync().thenAccept(builtContainer -> {
-            MessageCreateData message = new MessageCreateBuilder()
-                    .useComponentsV2()
-                    .setComponents(builtContainer.build())
-                    .addFiles(builtContainer.getProfileBanner())
-                    .build();
-            event.getHook().sendMessage(message).queue();
-        });
+        profileMessage.buildAsync().thenAccept(builtMsg -> {
+            builtMsg.replyTo(event.getHook());
+        }).exceptionally(e -> ExceptionHandler.fail(e, event));;
     }
 }

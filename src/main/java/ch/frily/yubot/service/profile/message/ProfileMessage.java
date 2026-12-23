@@ -1,16 +1,19 @@
-package ch.frily.yubot.service.profile.container;
+package ch.frily.yubot.service.profile.message;
 
 import ch.frily.yubot.EnvKey;
-import ch.frily.yubot.container.Container;
-import ch.frily.yubot.service.profile.repository.ProfileRepository;
 import ch.frily.yubot.exception.ExceptionHandler;
-import ch.frily.yubot.service.profile.*;
-import ch.frily.yubot.service.profile.repository.SettingRepository;
+import ch.frily.yubot.interaction.select.ISelect;
+import ch.frily.yubot.service.postoffice.DynamicMessage;
+import ch.frily.yubot.service.profile.Profile;
+import ch.frily.yubot.service.profile.Setting;
+import ch.frily.yubot.service.profile.SettingOnDisplayCtx;
+import ch.frily.yubot.service.profile.Settings;
 import ch.frily.yubot.service.profile.button.AddProfileBtn;
 import ch.frily.yubot.service.profile.button.DeleteProfileBtn;
 import ch.frily.yubot.service.profile.button.EditProfileBtn;
 import ch.frily.yubot.service.profile.button.UseProfileBtn;
-import ch.frily.yubot.interaction.select.ISelect;
+import ch.frily.yubot.service.profile.repository.ProfileRepository;
+import ch.frily.yubot.service.profile.repository.SettingRepository;
 import ch.frily.yubot.service.profile.select.ProfileUseSelect;
 import ch.frily.yubot.util.*;
 import lombok.Getter;
@@ -21,6 +24,7 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.components.mediagallery.MediaGallery;
 import net.dv8tion.jda.api.components.mediagallery.MediaGalleryItem;
 import net.dv8tion.jda.api.components.separator.Separator;
+import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.entities.emoji.CustomEmoji;
@@ -41,7 +45,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Slf4j
-public class ProfilContainer extends Container {
+public class ProfileMessage extends DynamicMessage {
 
     private static final Map<Role, Emoji> PRONOUN_ROLES = Map.ofEntries(
             Map.entry(EnvKey.ROLE_ERIHM.getAsRole(), EnvKey.EMOJI_PRONOMEN_ERIHM.getAsEmoji()),
@@ -90,7 +94,7 @@ public class ProfilContainer extends Container {
 
     private boolean profileIsAlreadyInUse = false;
 
-    public ProfilContainer(Member initiator, Member target) {
+    public ProfileMessage(Member initiator, Member target) {
         if (target == null) {
             target = initiator;
         }
@@ -100,7 +104,7 @@ public class ProfilContainer extends Container {
         this.target = target;
     }
 
-    public CompletableFuture<ProfilContainer> buildAsync() {
+    public CompletableFuture<ProfileMessage> buildAsync() {
         if (!isOwnProfile) {
             profile = null; // custom profiles are only visible to their owner
         }
@@ -135,7 +139,7 @@ public class ProfilContainer extends Container {
         addComponent(MediaGallery.of(MediaGalleryItem.fromFile(profileBanner).withDescription(getBannerDescription())));
         if (BannerText.toDrawable(getDisplayedName()).isEmpty()) {
             // The banner can't show names which only consist of e.g. emojis
-            addFormatedText("# %s", getDisplayedName());
+            addComponent(TextDisplay.ofFormat("# %s", getDisplayedName()));
         }
         try {
             if (isOwnProfile) {
@@ -151,7 +155,7 @@ public class ProfilContainer extends Container {
 
     private void assemblePublicProfile() {
         if (getMemberDMStatus() != null) {
-            addFormatedText("-# %s", getMemberDMStatus());
+            addComponent(TextDisplay.ofFormat("-# %s", getMemberDMStatus()));
         }
     }
 
@@ -161,23 +165,23 @@ public class ProfilContainer extends Container {
     private void assemblePrivateProfile() {
         if (profile != null) {
             if (profile.proxy() != null) {
-                addFormatedText("-# Proxy: %s", profile.proxy());
+                addComponent(TextDisplay.ofFormat("-# Proxy: %s", profile.proxy()));
             }
         } else {
             if (!linkedProfiles.isEmpty()) {
-                addTextDisplay("-# Standardprofil");
+                addComponent(TextDisplay.ofFormat("-# Standardprofil"));
             }
             if (getMemberDMStatus() != null) {
-                addFormatedText("-# %s", getMemberDMStatus());
+                addComponent(TextDisplay.ofFormat("-# %s", getMemberDMStatus()));
             }
         }
 
         if (profile != null) {
-            addTextDisplay("**Kontoeinstellungen**");
+            addComponent(TextDisplay.ofFormat("**Kontoeinstellungen**"));
         } else {
-            addTextDisplay("**Einstellungen**");
+            addComponent(TextDisplay.ofFormat("**Einstellungen**"));
         }
-        addTextDisplay(buildSettingsText());
+        addComponent(TextDisplay.ofFormat(buildSettingsText()));
 
         UseProfileBtn useProfileBtn = new UseProfileBtn();
         if (profileIsAlreadyInUse) {
@@ -212,7 +216,7 @@ public class ProfilContainer extends Container {
 
 
         if (!profileControl.isEmpty()) {
-            addLineSeparator(Separator.Spacing.SMALL);
+            addComponent(Separator.createDivider(Separator.Spacing.SMALL));
             addComponent(
                     ActionRow.of(profileControl)
             );
@@ -231,7 +235,7 @@ public class ProfilContainer extends Container {
             );
 
             if (linkedProfiles.size() >= ISelect.MAX_SELECT_OPTIONS - 1) { // -1 because of the default profile in the selection
-                addFormatedText("-# Es können nur 25 Optionen angezeigt werden. Verwende </profile show:1542519831729934447> um ein spezifisches Profil anzusehen.");
+                addComponent(TextDisplay.of("-# Es können nur 25 Optionen angezeigt werden. Verwende </profile show:1542519831729934447> um ein spezifisches Profil anzusehen."));
             }
         }
     }
