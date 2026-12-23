@@ -45,7 +45,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Slf4j
-public class ProfileMessage extends DynamicMessage {
+public class ProfileViewMessage extends DynamicMessage {
 
     private static final Map<Role, Emoji> PRONOUN_ROLES = Map.ofEntries(
             Map.entry(EnvKey.ROLE_ERIHM.getAsRole(), EnvKey.EMOJI_PRONOMEN_ERIHM.getAsEmoji()),
@@ -94,7 +94,7 @@ public class ProfileMessage extends DynamicMessage {
 
     private boolean profileIsAlreadyInUse = false;
 
-    public ProfileMessage(Member initiator, Member target) {
+    public ProfileViewMessage(Member initiator, Member target) {
         if (target == null) {
             target = initiator;
         }
@@ -104,7 +104,7 @@ public class ProfileMessage extends DynamicMessage {
         this.target = target;
     }
 
-    public CompletableFuture<ProfileMessage> buildAsync() {
+    public CompletableFuture<ProfileViewMessage> buildAsync() {
         if (!isOwnProfile) {
             profile = null; // custom profiles are only visible to their owner
         }

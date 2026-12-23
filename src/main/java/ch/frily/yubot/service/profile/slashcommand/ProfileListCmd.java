@@ -1,13 +1,11 @@
 package ch.frily.yubot.service.profile.slashcommand;
 
-import ch.frily.yubot.service.profile.container.ProfileListContainer;
+import ch.frily.yubot.service.profile.message.ProfileListMessage;
 import ch.frily.yubot.service.profile.repository.ProfileRepository;
 import ch.frily.yubot.service.profile.Profile;
 import ch.frily.yubot.interaction.command.ISlashSubcommand;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
-import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
-import net.dv8tion.jda.api.utils.messages.MessageCreateData;
 import org.jspecify.annotations.NonNull;
 
 import java.sql.SQLException;
@@ -30,12 +28,8 @@ public class ProfileListCmd implements ISlashSubcommand {
         event.deferReply(true).queue();
         List<Profile> existingProfiles = ProfileRepository.getProfilesFromAccount(event.getMember());
         existingProfiles = ProfileRepository.orderByUsage(existingProfiles);
-        ProfileListContainer container = new ProfileListContainer(existingProfiles);
+        ProfileListMessage listMessage = new ProfileListMessage(existingProfiles);
 
-        MessageCreateData message = new MessageCreateBuilder()
-                .useComponentsV2()
-                .setComponents(container.build())
-                .build();
-        event.getHook().sendMessage(message).queue();
+        listMessage.replyTo(event.getHook());
     }
 }

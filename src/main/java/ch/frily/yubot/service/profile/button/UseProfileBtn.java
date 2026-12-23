@@ -1,7 +1,7 @@
 package ch.frily.yubot.service.profile.button;
 
 import ch.frily.yubot.exception.ExceptionHandler;
-import ch.frily.yubot.service.profile.message.ProfileMessage;
+import ch.frily.yubot.service.profile.message.ProfileViewMessage;
 import ch.frily.yubot.service.profile.repository.ProfileRepository;
 import ch.frily.yubot.exception.InvalidStateException;
 import ch.frily.yubot.service.profile.Profile;
@@ -46,7 +46,7 @@ public class UseProfileBtn extends Button {
             // ignore missing argument (sets to default profile)
         }
 
-        ProfileMessage newProfileMessage = new ProfileMessage(event.getMember(), event.getMember());
+        ProfileViewMessage newProfileViewMessage = new ProfileViewMessage(event.getMember(), event.getMember());
         String reply;
         if (profileId == null) {
             ProfileRepository.unselectProfiles(event.getMember());
@@ -54,14 +54,14 @@ public class UseProfileBtn extends Button {
         } else {
             Profile profile = ProfileRepository.getProfileById(profileId);
             ProfileRepository.selectProfile(profile);
-            newProfileMessage.setProfile(profile);
+            newProfileViewMessage.setProfile(profile);
             reply = String.format("✅ Profil **%s** wird nun angewendet.\n-# Du sendest absofort deine Nachrichten als %s", profile.name(), profile.name());
         }
 
 
 
 
-        newProfileMessage.buildAsync().thenAccept(builtMsg -> {
+        newProfileViewMessage.buildAsync().thenAccept(builtMsg -> {
             builtMsg.editFrom(event.getHook());
             event.reply(reply).setEphemeral(true).queue();
         }).exceptionally(e -> ExceptionHandler.fail(e, event));

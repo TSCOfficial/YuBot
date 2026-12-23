@@ -1,7 +1,7 @@
 package ch.frily.yubot.service.profile.slashcommand;
 
 import ch.frily.yubot.exception.ExceptionHandler;
-import ch.frily.yubot.service.profile.message.ProfileMessage;
+import ch.frily.yubot.service.profile.message.ProfileViewMessage;
 import ch.frily.yubot.service.profile.repository.ProfileRepository;
 import ch.frily.yubot.service.profile.Profile;
 import ch.frily.yubot.interaction.command.ISlashSubcommand;
@@ -59,16 +59,16 @@ public class ProfileShowCmd implements ISlashSubcommand {
         event.deferReply(true).queue();
         Member initiator = event.getMember();
         Member target = event.getOption("user") != null ? event.getOption("user").getAsMember() : null;
-        ProfileMessage profileMessage = new ProfileMessage(initiator, target);
+        ProfileViewMessage profileViewMessage = new ProfileViewMessage(initiator, target);
 
-        ProfileRepository.getCurrentUserProfile(initiator).ifPresent(profileMessage::setProfile);
+        ProfileRepository.getCurrentUserProfile(initiator).ifPresent(profileViewMessage::setProfile);
         if (event.getOption("profile") != null) {
             Profile selectedProfile = ProfileRepository.getProfileById(event.getOption("profile").getAsString());
-            profileMessage.setProfile(selectedProfile);
+            profileViewMessage.setProfile(selectedProfile);
         }
 
 
-        profileMessage.buildAsync().thenAccept(builtMsg -> {
+        profileViewMessage.buildAsync().thenAccept(builtMsg -> {
             builtMsg.replyTo(event.getHook());
         }).exceptionally(e -> ExceptionHandler.fail(e, event));;
     }
