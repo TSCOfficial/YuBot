@@ -16,8 +16,7 @@ import java.util.List;
 public record CreateCustomPostStorage(
         @NotNull ForumChannel forumChannel,
         @NotNull String title,
-        String content,
-        String containerEmbedKey
+        String content
 ) {
     public static String KEY = "create-custom-post";
 }

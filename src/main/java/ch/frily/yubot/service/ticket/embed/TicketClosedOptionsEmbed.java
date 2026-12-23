@@ -7,9 +7,7 @@ import net.dv8tion.jda.api.entities.Member;
 
 import java.awt.*;
 
-/**
- * Embed used after the Ticket was closed. Displays Ticket Informations
- */
+
 public class TicketClosedOptionsEmbed implements IEmbed {
 
     @Setter

@@ -3,7 +3,6 @@ package ch.frily.yubot.service.forummanager.modal;
 import ch.frily.yubot.EnvKey;
 import ch.frily.yubot.container.MessageContext;
 import ch.frily.yubot.container.StaticContainerRegistry;
-import ch.frily.yubot.embed.StaticEmbedRegistry;
 import ch.frily.yubot.interaction.modal.Modal;
 import ch.frily.yubot.service.forummanager.entity.CreateCustomPostStorage;
 import ch.frily.yubot.service.storage.SessionStorageService;
@@ -79,21 +78,6 @@ public class CreateCustomPostModal extends Modal {
         fileInput.setMaxValues(Message.MAX_FILE_AMOUNT);
         fileInput.setRequired(false);
 
-        StringSelectMenu.Builder containerEmbedSelect = StringSelectMenu.create("container-embed-select");
-        containerEmbedSelect.setRequired(false);
-        StaticContainerRegistry.sendable().forEach(container -> {
-            String option = buildOptionName(container);
-            containerEmbedSelect.addOption(option, option);
-        });
-        Arrays.stream(StaticEmbedRegistry.values()).forEach(embed -> {
-            String option = buildOptionName(embed);
-            containerEmbedSelect.addOption(option, option);
-        });
-        if (storage != null && !storage.containerEmbedKey().isBlank()) {
-            containerEmbedSelect.getOptions().stream().filter(option -> {
-                return option.getValue().equals(storage.containerEmbedKey());
-            }).findFirst().ifPresent(containerEmbedSelect::setDefaultOptions);
-        }
 
         return List.of(
                 TextDisplay.of("""
@@ -112,38 +96,8 @@ public class CreateCustomPostModal extends Modal {
                 Label.of(
                         "Anhänge / Dateien",
                         fileInput.build()
-                ),
-                Label.of(
-                        "Container / Embeds",
-                        containerEmbedSelect.build()
                 )
         );
-    }
-
-    private enum ComponentType {
-        CONTAINER,
-        EMBED
-    }
-    /**
-     * composes the name for the container-embed select menu
-     * <p>
-     *     This is composed by "CONTAINER" & the enum constant name of the selected container:<br>
-     *     <code>CONTAINER/MY_CONTAINER</code>
-     * </p>
-     */
-    private String buildOptionName(StaticContainerRegistry containerRegistry) {
-        return String.format("%s/%s", ComponentType.CONTAINER.name(), containerRegistry.name());
-    }
-
-    /**
-     * composes the name for the container-embed select menu
-     * <p>
-     *     This is composed by "EMBED" & the enum constant name of the selected embed:<br>
-     *     <code>CONTAINER/MY_CONTAINER</code>
-     * </p>
-     */
-    private String buildOptionName(StaticEmbedRegistry embedRegistry) {
-        return String.format("%s/%s", ComponentType.EMBED.name(), embedRegistry.name());
     }
 
     @Override
@@ -153,51 +107,24 @@ public class CreateCustomPostModal extends Modal {
         ModalMapping titleMapping = event.getValue("post-title");
         ModalMapping messageMapping = event.getValue("post-msg");
         ModalMapping attachmentsMapping = event.getValue("attachments");
-        ModalMapping containerEmbeds = event.getValue("container-embed-select");
 
         String title = titleMapping.getAsString();
         String message = messageMapping.getAsString();
         List<Message.Attachment> attachments = attachmentsMapping.getAsAttachmentList();
-        String containerEmbedName = containerEmbeds.getAsStringList().getFirst();
 
         ForumChannel forumChannel = EnvKey.GUILD_YUSERVER.getAsGuild().getForumChannelById(forumId);
 
         event.deferReply(true).queue();
 
-        // sort the selected embeds/containers
-        StaticContainerRegistry container = null;
-        StaticEmbedRegistry embed = null;
-
-        String type = containerEmbedName.split("/")[0];
-        String key = containerEmbedName.split("/")[1];
-        if (type.equals(ComponentType.CONTAINER.name())) {
-            container = StaticContainerRegistry.valueOf(key);
-        } else if (type.equals(ComponentType.EMBED.name())) {
-            embed = StaticEmbedRegistry.valueOf(key);
-        }
 
         // Build the message
         List<String> clashingMessageComponents = new ArrayList<>(); // some components can't be used in the same message
         MessageCreateBuilder messageBuilder = new MessageCreateBuilder();
         AtomicBoolean hasContent = new AtomicBoolean(false);
-        if (container != null) {
-            MessageContext ctx = MessageContext.of(event);
-            messageBuilder.setComponents(container.getContainer(ctx));
-            messageBuilder.useComponentsV2();
-            hasContent.set(true);
 
-            if (!message.trim().isBlank()) {
-                clashingMessageComponents.add("Textnachrichten sind nicht mit Containern kompatibel.");
-            }
-        } else {
-            if (embed != null) {
-                messageBuilder.setEmbeds(embed.getEmbed());
-                hasContent.set(true);
-            }
-            if (!message.trim().isBlank()) {
-                messageBuilder.addContent(message.trim());
-                hasContent.set(true);
-            }
+        if (!message.trim().isBlank()) {
+            messageBuilder.addContent(message.trim());
+            hasContent.set(true);
         }
         if (!attachments.isEmpty()) {
             List<FileUpload> files = attachments.stream().map(attachment -> {
@@ -212,7 +139,7 @@ public class CreateCustomPostModal extends Modal {
 
         if (!clashingMessageComponents.isEmpty()) {
             // save data to storage
-            CreateCustomPostStorage storage = new CreateCustomPostStorage(forumChannel, title, message, containerEmbedName);
+            CreateCustomPostStorage storage = new CreateCustomPostStorage(forumChannel, title, message);
             SessionStorageService.getInstance().addStorage(CreateCustomPostStorage.KEY, event.getMember(), storage, 10);
 
             event.getHook().editOriginal(String.join("\n", clashingMessageComponents)).queue();

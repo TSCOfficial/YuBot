@@ -1,13 +1,8 @@
 package ch.frily.yubot.service.postoffice.modal;
 
-import ch.frily.yubot.container.MessageContext;
-import ch.frily.yubot.container.StaticContainerRegistry;
-import ch.frily.yubot.embed.StaticEmbedRegistry;
 import ch.frily.yubot.exception.ExceptionHandler;
-import ch.frily.yubot.exception.InvalidStateException;
 import ch.frily.yubot.interaction.modal.Modal;
 import ch.frily.yubot.service.postoffice.DynamicMessage;
-import ch.frily.yubot.service.postoffice.MessageManager;
 import ch.frily.yubot.util.Util;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
@@ -20,17 +15,13 @@ import net.dv8tion.jda.api.components.textinput.TextInputStyle;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.events.interaction.ModalInteractionEvent;
 import net.dv8tion.jda.api.interactions.modals.ModalMapping;
-import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
-import net.dv8tion.jda.api.utils.messages.MessageCreateData;
 import org.jspecify.annotations.NonNull;
 
 import java.lang.reflect.InvocationTargetException;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Creates a forum Post
