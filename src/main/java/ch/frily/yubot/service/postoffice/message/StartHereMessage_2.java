@@ -1,67 +1,20 @@
-package ch.frily.yubot.service.postoffice.container;
+package ch.frily.yubot.service.postoffice.message;
 
-import ch.frily.yubot.container.Container;
 import ch.frily.yubot.EnvKey;
+import ch.frily.yubot.service.postoffice.DynamicMessage;
 import net.dv8tion.jda.api.components.separator.Separator;
+import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
 import net.dv8tion.jda.api.entities.channel.concrete.ForumChannel;
 import net.dv8tion.jda.api.entities.channel.concrete.StageChannel;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import net.dv8tion.jda.api.entities.channel.concrete.VoiceChannel;
 
-public class StartHereContainer extends Container {
-    public StartHereContainer() {
+public class StartHereMessage_2 extends DynamicMessage {
 
-        this.addTextDisplay(String.format("# Willkommen bei %s!", EnvKey.GUILD_YUSERVER.getAsGuild().getName()));
-        this.addTextDisplay("""
-                Heyyy ihr Süßen und schön, dass ihr da seid! 🤞
-                Weirdos soll ein Safe Space sein, an dem ihr euch wohlfühlen und genauso sein könnt, wie ihr seid. Macht es euch gemütlich, lernt neue Menschen kennen und genießt gemeinsam die Zeit auf unserem Server!
-                """);
+    public StartHereMessage_2() {
+        useComponentsV2();
 
-        this.addInvisibleSeparator(Separator.Spacing.LARGE);
-
-        this.addTextDisplay("""
-                ## Regeln und Server Team
-                Damit dieser Ort für alle sicher und angenehm bleibt, gibt es natürlich ein paar Grundregeln zu beachten. Bitte schaut dafür im Server Guide bei den Regeln vorbei und lest sie euch in Ruhe durch.
-                
-                Direkt darunter findet ihr außerdem eine Übersicht über unser Server-Team. Dort könnt ihr sehen, aus welchen tollen Leuten unser Team besteht.
-                """);
-
-        this.addInvisibleSeparator(Separator.Spacing.LARGE);
-
-        this.addTextDisplay(String.format("""
-                ## Support & Awareness
-                Wenn ihr Unterstützung benötigt, ist der %s eure erste Anlaufstelle.
-                
-                Fühlt ihr euch gerade nicht gut, braucht jemanden zum Reden oder möchtet euch mit einer Person aus unserem Awareness-Team austauschen, könnt ihr dort ein Awareness-Ticket öffnen. Unser Team ist immer gerne für euch da! ❤️
-                
-                Bei Fragen, Problemen oder wenn ihr einen möglichen Regelverstoß melden möchtet, könnt ihr stattdessen ein Support-Ticket erstellen. Nachdem ihr „Support“ ausgewählt habt, könnt ihr im nächsten Schritt das passende Thema für euer Anliegen wählen.
-                """, EnvKey.CHANNEL_SUPPORT.getAsChannel(TextChannel.class, EnvKey.GUILD_YUSERVER).getAsMention()));
-
-        this.addInvisibleSeparator(Separator.Spacing.LARGE);
-
-        this.addTextDisplay(String.format("""
-                ## Öffnung des Servers
-                Der Server ist nur geöffnet, solange ausreichend Teammitglieder\\*innen anwesend sind, die sich um euch und mögliche Anliegen kümmern können. Ob der server geöffnet oder geschlossen ist, seht ihr anhand von %s.
-                
-                Sollte der Server zwischenzeitlich geschlossen sein, könnt ihr euch trotzdem in %s die Zeit vertreiben und gemeinsam versuchen, bis ins Unendliche zu zählen. 1️⃣6️⃣1️⃣
-                Bitte achtet auch dort weiterhin auf die geltenden Regeln.
-                """, EnvKey.CHANNEL_SERVERGESCHLOSSEN.getAsChannel(TextChannel.class, EnvKey.GUILD_YUSERVER).getAsMention(),
-                EnvKey.CHANNEL_COUNTING.getAsChannel(TextChannel.class, EnvKey.GUILD_YUSERVER).getAsMention()));
-
-        this.addInvisibleSeparator(Separator.Spacing.LARGE);
-
-        this.addTextDisplay(String.format("""
-                ## Events
-                Da wir diesen Ort gemeinsam mit Leben füllen möchten, dürfen natürlich auch Events nicht fehlen! ✨
-                
-                Unsere größeren Events finden auf der %s statt. Dort könnt ihr beitreten, zuhören und gemeinsam an Events teilnehmen, die von einer Person aus unserem Team moderiert werden.
-                
-                Für kleinere Aktionen können außerdem zeitweise separate Text- oder Voice-Channels erstellt werden. Dort könnt ihr euch austauschen, mitmachen und gemeinsam eine schöne Zeit verbringen. ☎️
-                """, EnvKey.CHANNEL_LIVESTAGE.getAsChannel(StageChannel.class, EnvKey.GUILD_YUSERVER).getAsMention()));
-
-        this.addInvisibleSeparator(Separator.Spacing.LARGE);
-
-        this.addTextDisplay(String.format("""
+        addComponent(TextDisplay.ofFormat("""
                 ## Communityfloor
                 Dieser Bereich gehört euch :head_shaking_vertically:\s
                 ⤷ Wenn der Server geöffnet ist könnt ihr hier über alle möglichen Themen schreiben und sprechen.
@@ -112,12 +65,11 @@ public class StartHereContainer extends Container {
 
                 // VCs
                 EnvKey.CHANNEL_JOINTOCREATE.getAsChannel(VoiceChannel.class, EnvKey.GUILD_YUSERVER).getAsMention()
-            ));
+        ));
 
-        this.addInvisibleSeparator(Separator.Spacing.LARGE);
+        addComponent(Separator.createInvisible(Separator.Spacing.LARGE));
 
-        this.addTextDisplay("-# Das YuTeam wünscht euch viel spass! ❤️");
+        addComponent(TextDisplay.of("-# Das YuTeam wünscht euch viel spass! ❤️"));
 
-        this.addTextDisplay("Systemtest");
     }
 }

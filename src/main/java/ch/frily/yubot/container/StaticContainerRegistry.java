@@ -19,9 +19,6 @@ import java.util.function.Function;
 @Slf4j
 @Deprecated
 public enum StaticContainerRegistry {
-    START_HERE(true, ctx -> {
-        return new StartHereContainer().build();
-    }),
     TICKET_SEARCH_OVERVIEW(false, ctx -> {
         return new TicketSearchContainer(ctx).build();
     });
