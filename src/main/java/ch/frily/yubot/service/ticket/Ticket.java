@@ -10,6 +10,7 @@ import ch.frily.yubot.service.ticket.embed.TicketReopenedEmbed;
 import ch.frily.yubot.exception.InvalidStateException;
 import ch.frily.yubot.exception.PermissionDeniedException;
 import ch.frily.yubot.exception.ThrowingConsumer;
+import ch.frily.yubot.service.ticket.button.TicketCloseRequestAcceptBtn;
 import ch.frily.yubot.service.ticket.button.TicketCloseRequestBtn;
 import ch.frily.yubot.service.ticket.button.TicketCloseRequestRejectBtn;
 import ch.frily.yubot.service.ticket.button.TicketArchiveBtn;
