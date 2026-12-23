@@ -1,6 +1,6 @@
 package ch.frily.yubot.service.absence.button;
 
-import ch.frily.yubot.container.MessageContext;
+import ch.frily.yubot.service.postoffice.MessageContext;
 import ch.frily.yubot.interaction.button.Button;
 import ch.frily.yubot.service.absence.message.AbsenceEditOwnMessage;
 import net.dv8tion.jda.api.components.buttons.ButtonStyle;

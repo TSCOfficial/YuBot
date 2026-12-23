@@ -1,8 +1,6 @@
 package ch.frily.yubot.service.forummanager.modal;
 
 import ch.frily.yubot.EnvKey;
-import ch.frily.yubot.container.MessageContext;
-import ch.frily.yubot.container.StaticContainerRegistry;
 import ch.frily.yubot.interaction.modal.Modal;
 import ch.frily.yubot.service.forummanager.entity.CreateCustomPostStorage;
 import ch.frily.yubot.service.storage.SessionStorageService;
@@ -10,7 +8,6 @@ import lombok.Setter;
 import net.dv8tion.jda.api.components.ModalTopLevelComponent;
 import net.dv8tion.jda.api.components.attachmentupload.AttachmentUpload;
 import net.dv8tion.jda.api.components.label.Label;
-import net.dv8tion.jda.api.components.selections.StringSelectMenu;
 import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
 import net.dv8tion.jda.api.components.textinput.TextInput;
 import net.dv8tion.jda.api.components.textinput.TextInputStyle;
@@ -26,7 +23,6 @@ import org.jspecify.annotations.NonNull;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 

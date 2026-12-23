@@ -1,7 +1,6 @@
 package ch.frily.yubot.service.postoffice;
 
 import ch.frily.yubot.EnvKey;
-import ch.frily.yubot.container.MessageContext;
 import ch.frily.yubot.exception.ExceptionHandler;
 import ch.frily.yubot.util.Randomizer;
 import ch.frily.yubot.util.Util;

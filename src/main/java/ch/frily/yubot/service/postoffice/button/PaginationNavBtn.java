@@ -1,7 +1,6 @@
 package ch.frily.yubot.service.postoffice.button;
 
-import ch.frily.yubot.container.MessageContext;
-import ch.frily.yubot.container.StaticContainerRegistry;
+import ch.frily.yubot.service.postoffice.MessageContext;
 import ch.frily.yubot.interaction.button.Button;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;

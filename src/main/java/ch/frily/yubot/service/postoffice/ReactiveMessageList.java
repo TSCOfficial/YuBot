@@ -1,6 +1,5 @@
 package ch.frily.yubot.service.postoffice;
 
-import ch.frily.yubot.container.MessageContext;
 import ch.frily.yubot.service.absence.message.AbsenceOverviewMessage;
 import ch.frily.yubot.service.activemod.message.ActiveModDashboardMessage;
 import ch.frily.yubot.service.forummanager.message.InterestSubmissionInfoMessage;

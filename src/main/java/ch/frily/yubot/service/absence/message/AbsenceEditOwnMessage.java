@@ -1,6 +1,6 @@
 package ch.frily.yubot.service.absence.message;
 
-import ch.frily.yubot.container.MessageContext;
+import ch.frily.yubot.service.postoffice.MessageContext;
 import ch.frily.yubot.exception.ExceptionHandler;
 import ch.frily.yubot.service.absence.button.AbsenceAddBtn;
 import ch.frily.yubot.service.absence.button.AbsenceEditBtn;

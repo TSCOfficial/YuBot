@@ -1,4 +1,4 @@
-package ch.frily.yubot.container;
+package ch.frily.yubot.service.postoffice;
 
 import ch.frily.yubot.interaction.ArgumentComponent;
 import ch.frily.yubot.service.postoffice.button.PaginationNavBtn;
