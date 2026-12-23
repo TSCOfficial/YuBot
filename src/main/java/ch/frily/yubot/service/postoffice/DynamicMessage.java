@@ -2,6 +2,7 @@ package ch.frily.yubot.service.postoffice;
 
 import ch.frily.yubot.EnvKey;
 import ch.frily.yubot.container.MessageContext;
+import ch.frily.yubot.exception.ExceptionHandler;
 import ch.frily.yubot.util.Randomizer;
 import ch.frily.yubot.util.Util;
 import lombok.Getter;
@@ -20,6 +21,7 @@ import net.dv8tion.jda.api.utils.FileUpload;
 import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
 import net.dv8tion.jda.api.utils.messages.MessageCreateData;
 import net.dv8tion.jda.api.utils.messages.MessageEditData;
+import org.jetbrains.annotations.Nullable;
 import org.reflections.Reflections;
 
 import java.lang.reflect.InvocationTargetException;
@@ -289,7 +291,19 @@ public class DynamicMessage {
     }
 
     public void editFrom(Message message) {
-        message.editMessage(getAsEditData()).queue(this::registerSentMessage);
+        editFrom(message, null, null);
+    }
+    public void editFrom(Message message, @Nullable Consumer<? super Message> onSuccess) {
+        editFrom(message, onSuccess, null);
+    }
+    public void editFrom(Message message, @Nullable Consumer<? super Message> onSuccess, @Nullable Consumer<? super Throwable> onFailure) {
+        message.editMessage(getAsEditData()).queue(editMessage -> {
+            registerSentMessage(editMessage);
+            if (onSuccess != null) {
+                onSuccess.accept(editMessage);
+            }
+
+        }, onFailure);
     }
 
     public void editFrom(InteractionHook hook) {
@@ -311,7 +325,7 @@ public class DynamicMessage {
             if (onSuccess != null) {
                 onSuccess.accept(message);
             }
-        }, onFailure == null ? exception -> log.error("Could not send dynamic message {}", id, exception) : onFailure);
+        }, onFailure == null ? ExceptionHandler::handle : onFailure);
     }
 
     /** Open a DM and send this message there. */
