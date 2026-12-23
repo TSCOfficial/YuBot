@@ -2,22 +2,21 @@ package ch.frily.yubot.service.postoffice.message;
 
 import ch.frily.yubot.EnvKey;
 import ch.frily.yubot.ServerTeam;
-import ch.frily.yubot.embed.Field;
 import ch.frily.yubot.service.postoffice.DynamicMessage;
 import ch.frily.yubot.service.postoffice.ReactiveMessageList;
-import ch.frily.yubot.service.postoffice.embed.TeamlistEmbed;
 import ch.frily.yubot.service.ticket.TicketType;
 import ch.frily.yubot.service.ticket.TicketTypeGroup;
 import ch.frily.yubot.service.ticket.repository.TicketTypeControlRepository;
 import ch.frily.yubot.util.MessageUtil;
 import ch.frily.yubot.util.Util;
 import net.dv8tion.jda.api.EmbedBuilder;
+import net.dv8tion.jda.api.components.MessageTopLevelComponent;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
-import net.dv8tion.jda.api.utils.FileUpload;
+import net.dv8tion.jda.api.utils.messages.MessageCreateData;
 
 import java.awt.*;
 import java.time.LocalDateTime;
@@ -39,10 +38,19 @@ public class TeamlistMessage extends DynamicMessage {
         embedBuilder.setColor(getColor());
         getFields().forEach(embedBuilder::addField);
 
-        embedBuilder.setImage("attachment://organigramm-yuteam.png");
+        embedBuilder.setImage("attachment://" + TeamOrganigram.FILE_NAME);
         embedBuilder.setTimestamp(LocalDateTime.now());
         addEmbed(embedBuilder.build());
-        addFile(FileUpload.fromData(getClass().getResourceAsStream("/img/organigramm-yuteam.png"), "organigramm-yuteam.png"));
+    }
+
+    /**
+     * The organigram is generated when the message is actually sent, not on instantiation.
+     * Listing all messages (e.g. for the send modal) would otherwise download every avatar.
+     */
+    @Override
+    protected MessageCreateData buildCreateData(List<MessageTopLevelComponent> messageComponents) {
+        setFiles(List.of(TeamOrganigram.generate()));
+        return super.buildCreateData(messageComponents);
     }
 
     public String getTitle() {

@@ -80,6 +80,14 @@ public enum ServerTeam {
             ),
             true
     ),
+    EVENT_HELPER(
+            "\uD83C\uDF8A Event-Helfer*innen",
+            "Die Event-Helferlein",
+            List.of(
+                    EnvKey.ROLE_EVENTHELPER.getAsRole()
+            ),
+            true
+    ),
     CONNECTOR_LEITUNG(
             "🧵 Connector*innen-Leitung",
             "Die Connection-Leitung und Stellvertretung",
