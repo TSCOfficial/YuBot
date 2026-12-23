@@ -1,7 +1,7 @@
 package ch.frily.yubot.service.ticket.button;
 
-import ch.frily.yubot.service.ticket.embed.TicketCloseRejectedEmbed;
 import ch.frily.yubot.service.ticket.Ticket;
+import ch.frily.yubot.service.ticket.message.TicketCloseRejectedMessage;
 import ch.frily.yubot.service.ticket.repository.TicketRepository;
 import ch.frily.yubot.interaction.button.Button;
 import ch.frily.yubot.EnvKey;
@@ -49,13 +49,10 @@ public class TicketCloseRequestRejectBtn extends Button {
         Ticket ticket = TicketRepository.getTicketByChannelId(event.getChannelIdLong());
         ticket.rejectCloseRequest(event);
 
-        TicketCloseRejectedEmbed embed = new TicketCloseRejectedEmbed();
-        embed.setMember(event.getMember());
-        embed.setTicket(ticket);
+        TicketCloseRejectedMessage rejectMessage = new TicketCloseRejectedMessage(event.getMember(), ticket);
+        rejectMessage.setComponents(event.getMessage().getComponentTree().asDisabled());
 
-        event.editMessageEmbeds(embed.build())
-                .setComponents(event.getMessage().getComponentTree().asDisabled())
-                .queue();
+        rejectMessage.editFrom(event.getMessage());
 
         Guild guild = EnvKey.GUILD_YUSERVER.getAsGuild();
         TextChannel channel = guild.getTextChannelById(ticket.getChannel().getIdLong());

@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.components.MessageTopLevelComponent;
 import net.dv8tion.jda.api.components.separator.Separator;
 import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
+import net.dv8tion.jda.api.components.tree.MessageComponentTree;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.entities.User;
@@ -152,6 +153,21 @@ public class DynamicMessage {
 
     public void setComponents(List<MessageTopLevelComponent> components) {
         this.components = new ArrayList<>(Objects.requireNonNull(components, "components"));
+    }
+
+    /**
+     * Can be used to set a complete component tree.
+     * <p>
+     *     Can be used for example disabling current message components:
+     *     <pre><code>
+     *         myMessage.setComponents(event.getMessage().getComponentTree().asDisabled());
+     *     </code></pre>
+     * </p>
+     * @param componentTree
+     */
+    public void setComponents(MessageComponentTree componentTree) {
+        Objects.requireNonNull(componentTree, "componentTree");
+        this.components = new ArrayList<>(componentTree.getComponents());
     }
 
     public void addComponent(MessageTopLevelComponent component) {
