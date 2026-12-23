@@ -2,10 +2,10 @@ package ch.frily.yubot.service.ticket;
 
 import ch.frily.yubot.Client;
 import ch.frily.yubot.service.ticket.container.TicketTranscriptContainer;
+import ch.frily.yubot.service.ticket.message.TicketCloseOptionsMessage;
 import ch.frily.yubot.service.ticket.repository.TicketParticipantRepository;
 import ch.frily.yubot.service.ticket.repository.TicketRepository;
 import ch.frily.yubot.service.ticket.embed.TicketCloseRequestEmbed;
-import ch.frily.yubot.service.ticket.embed.TicketClosedOptionsEmbed;
 import ch.frily.yubot.service.ticket.embed.TicketReopenedEmbed;
 import ch.frily.yubot.exception.InvalidStateException;
 import ch.frily.yubot.exception.PermissionDeniedException;
@@ -337,20 +337,12 @@ public class Ticket {
             memberOverride.delete().queue();
         });
 
-        ActionRow actionRow = ActionRow.of(
-                new TicketArchiveBtn().build()
-        );
-
-        TicketClosedOptionsEmbed optionsEmbed = new TicketClosedOptionsEmbed();
-        optionsEmbed.setTicket(this);
-        optionsEmbed.setForceClosed(isForceClosed);
-        if (isForceClosed && event != null) { // add initiator at force-close, bc at close-request, it will always be the ticket-owner
-            optionsEmbed.setInitiator(event.getMember());
-        }
+        Member initiator = isForceClosed && event != null ? event.getMember() : null;
+        TicketCloseOptionsMessage optionsMessage = new TicketCloseOptionsMessage(this, initiator, isForceClosed);
         if (event != null) {
-            event.replyEmbeds(optionsEmbed.build()).setComponents(actionRow).queue();
+            optionsMessage.replyTo(event);
         } else {
-            channel.sendMessageEmbeds(optionsEmbed.build()).setComponents(actionRow).queue();
+            optionsMessage.sendTo(channel);
         }
 
         TicketRepository.updateTicket(this);

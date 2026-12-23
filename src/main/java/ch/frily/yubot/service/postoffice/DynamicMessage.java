@@ -338,6 +338,12 @@ public class DynamicMessage {
                 exception -> log.error("Could not open a private channel for dynamic message {}", id, exception));
     }
 
+    /** Reply to an interaction
+     * <p>
+     *     Replies to an interaction using default behavior (ephemeral: false)
+     * </p>
+     * @param interaction
+     */
     public void replyTo(IReplyCallback interaction) {
         replyTo(interaction, false);
     }

@@ -3,7 +3,9 @@ package ch.frily.yubot.service.ticket.message;
 import ch.frily.yubot.embed.IEmbed;
 import ch.frily.yubot.service.postoffice.DynamicMessage;
 import ch.frily.yubot.service.ticket.Ticket;
+import ch.frily.yubot.service.ticket.button.TicketArchiveBtn;
 import net.dv8tion.jda.api.EmbedBuilder;
+import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import net.dv8tion.jda.api.entities.Member;
 
 import java.awt.*;
@@ -39,5 +41,9 @@ public class TicketCloseOptionsMessage extends DynamicMessage {
 
         embedBuilder.setFooter(ticket.getName());
         embedBuilder.setTimestamp(LocalDateTime.now());
+
+        addComponent(ActionRow.of(
+                new TicketArchiveBtn().build()
+        ));
     }
 }
