@@ -20,13 +20,15 @@ import net.dv8tion.jda.api.utils.FileUpload;
 import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
 import net.dv8tion.jda.api.utils.messages.MessageCreateData;
 import net.dv8tion.jda.api.utils.messages.MessageEditData;
+import org.reflections.Reflections;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Modifier;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 /**
  * Message Context superclass<br>
@@ -364,5 +366,43 @@ public class DynamicMessage {
                 log.error("Could not remember reactive dynamic message {}", id, exception);
             }
         }
+    }
+
+    /**
+     * Retrieves all dynamic message classes.
+     * @return
+     */
+    public static List<DynamicMessage> getAll() throws NoSuchMethodException, InvocationTargetException, InstantiationException, IllegalAccessException {
+        log.info("Retrieving all dynamic message classes");
+        // todo replace with Util's dynamic search, once the branches were merged
+        Reflections reflections = new Reflections("ch.frily.yubot.service");
+        Set<Class<? extends DynamicMessage>> classes = reflections.getSubTypesOf(DynamicMessage.class);
+
+        classes = classes.stream().filter(clazz -> {
+            return !clazz.isEnum() && !clazz.isInterface() && !Modifier.isAbstract(clazz.getModifiers());
+        }).collect(Collectors.toSet());
+
+        log.info("Found {} dynamic message classes", classes.size());
+        // remove classes that do not directly implement the given class type (inheritance)
+        classes = classes.stream().filter(clazz -> {
+            return Arrays.stream(clazz.getInterfaces()).map(Class::getName).anyMatch(iName -> iName.equals(DynamicMessage.class.getName())) ||
+                    clazz.getSuperclass().getName().equals(DynamicMessage.class.getName());
+        }).collect(Collectors.toSet());
+
+        log.info("Filtered to {} dynamic message classes", classes.size());
+
+        List<DynamicMessage> dynamicMessages = new ArrayList<>(); // instantiable messages (only messages without constructor arguments)
+        classes.forEach(clazz -> {
+            try {
+                dynamicMessages.add(clazz.getDeclaredConstructor().newInstance());
+            } catch (Exception _) {
+                log.info("Failed to instantiate dynamic message class: {}", clazz.getName());
+            }
+        });
+        return dynamicMessages;
+    }
+
+    public static DynamicMessage getByName(String className) throws InvocationTargetException, NoSuchMethodException, InstantiationException, IllegalAccessException {
+        return getAll().stream().filter(dynamicMessage -> dynamicMessage.getClass().getSimpleName().equals(className)).findFirst().orElse(null);
     }
 }

@@ -21,8 +21,6 @@ import ch.frily.yubot.service.postoffice.repository.ReactiveMessageRepository;
 import ch.frily.yubot.service.postoffice.schedule.MessageDeletionSchedule;
 import ch.frily.yubot.service.postoffice.schedule.StatusOverwriteSchedule;
 import ch.frily.yubot.service.postoffice.slashcommand.*;
-import ch.frily.yubot.service.profile.ctxmenu.DeleteWebhookMsgCtxMenu;
-import ch.frily.yubot.service.profile.ctxmenu.LookupProfileCtxMenu;
 import lombok.Getter;
 import lombok.Setter;
 import net.dv8tion.jda.api.events.Event;
@@ -61,7 +59,6 @@ public class PostOfficeService extends Service {
     @Override
     public List<ISlashCommandGroup> getSlashCommandGroups() {
         return List.of(
-                new SendCmdGroup(),
                 new StatusCmdGroup()
         );
     }
@@ -71,7 +68,8 @@ public class PostOfficeService extends Service {
         return List.of(
                 new SayCmd(),
                 new SystestCmd(),
-                new LegalNoticeCmd()
+                new LegalNoticeCmd(),
+                new SendCmd()
         );
     }
 

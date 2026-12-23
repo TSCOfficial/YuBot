@@ -10,6 +10,8 @@ public class MentalHealth3Message extends DynamicMessage {
 
     // Basiert auf https://ptb.discord.com/channels/1045025807065698314/1516042711273046087/1520524774067933264
     public MentalHealth3Message() {
+        useComponentsV2();
+
         addComponent(Separator.createDivider(Separator.Spacing.LARGE));
 
         addComponent(TextDisplay.of("## \uD83C\uDDE8\uD83C\uDDED Schweiz"));

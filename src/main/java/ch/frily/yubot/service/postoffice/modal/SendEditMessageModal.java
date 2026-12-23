@@ -87,7 +87,7 @@ public class SendEditMessageModal extends Modal {
         } else {
             containerEmbedLabel = "Container / Embed";
         }
-        StringSelectMenu.Builder containerEmbedSelect = StringSelectMenu.create("container-embed-select");
+        StringSelectMenu.Builder containerEmbedSelect = StringSelectMenu.create("message-select");
         containerEmbedSelect.setRequired(false);
         if (Objects.isNull(message) || message.isUsingComponentsV2()) {
             StaticContainerRegistry.sendable().forEach(container -> {

@@ -10,6 +10,7 @@ public class MentalHealth2Message extends DynamicMessage {
 
     // Basiert auf https://ptb.discord.com/channels/1045025807065698314/1516042711273046087/1520524774067933264
     public MentalHealth2Message() {
+        useComponentsV2();
 
         addComponent(Separator.createDivider(Separator.Spacing.LARGE));
 

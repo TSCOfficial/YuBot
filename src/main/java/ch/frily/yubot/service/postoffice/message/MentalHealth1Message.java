@@ -10,7 +10,7 @@ public class MentalHealth1Message extends DynamicMessage {
 
     // Basiert auf https://ptb.discord.com/channels/1045025807065698314/1516042711273046087/1520524774067933264
     public MentalHealth1Message() {
-
+        useComponentsV2();
 
         addComponent(TextDisplay.of("# Seelensorge und Beratungsstellen"));
         addComponent(TextDisplay.of("Hier findest du eine Liste an verschiedenen Seelensorge-Hotlines und Webseiten, oder Beratungsstellen."));
