@@ -1,16 +1,17 @@
-package ch.frily.yubot.service.ticket.container;
+package ch.frily.yubot.service.ticket.message;
 
 import ch.frily.yubot.Client;
-import ch.frily.yubot.container.*;
+import ch.frily.yubot.EnvKey;
+import ch.frily.yubot.service.postoffice.MessageContext;
+import ch.frily.yubot.exception.ExceptionHandler;
+import ch.frily.yubot.service.postoffice.PaginatedDynamicMessage;
+import ch.frily.yubot.service.postoffice.PaginationSection;
+import ch.frily.yubot.service.ticket.Ticket;
 import ch.frily.yubot.service.ticket.repository.TicketParticipantRepository;
 import ch.frily.yubot.service.ticket.repository.TicketRepository;
-import ch.frily.yubot.exception.ExceptionHandler;
-import ch.frily.yubot.service.ticket.Ticket;
 import ch.frily.yubot.service.ticket.slashcommand.TicketSearchSubCmdGroup;
-import ch.frily.yubot.EnvKey;
 import ch.frily.yubot.util.MessageUtil;
 import ch.frily.yubot.util.Util;
-import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.components.buttons.ButtonStyle;
 import net.dv8tion.jda.api.components.section.Section;
@@ -26,15 +27,15 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-@Slf4j
-public class TicketSearchContainer extends PaginationContainer {
+public class TicketSearchMessage extends PaginatedDynamicMessage {
 
     private MessageContext context;
+    public TicketSearchMessage(MessageContext context) {
+        super("ticket-search-message");
+        setAllowedMentions();
 
-    public TicketSearchContainer(MessageContext context) {
-        super(StaticContainerRegistry.TICKET_SEARCH_OVERVIEW, context);
+
         this.context = context;
-
         User target = null;
         Optional<String> targetId = context.arg("target");
         if (targetId.isPresent()) {
@@ -63,24 +64,26 @@ public class TicketSearchContainer extends PaginationContainer {
                 return ticket.getType().getResponsibleRoles().stream().anyMatch(role -> context.requireMember().getRoles().contains(role));
             }).collect(Collectors.toList());
 
-            PaginationItem header = new PaginationItem();
-            header.addChild(TextDisplay.ofFormat("# %s Tickets gefunden", tickets.size()));
+            PaginationSection header = new PaginationSection();
+            header.addItems(TextDisplay.ofFormat("# %s Tickets gefunden", tickets.size()));
 
             if (originalMatchedTicketListSize > tickets.size()) {
-                header.addChild(TextDisplay.of("Du siehst nur die Tickets auf dennen du Zugriff hättest."));
+                header.addItems(TextDisplay.of("Du siehst nur die Tickets auf dennen du Zugriff hättest."));
             }
 
             if (searchType == TicketSearchSubCmdGroup.SearchType.OWNER) {
-                header.addChild(TextDisplay.ofFormat("**%s** ist besitzer\\*in von folgenden Tickets:", target.getEffectiveName()));
+                header.addItems(TextDisplay.ofFormat("**%s** ist besitzer\\*in von folgenden Tickets:", target.getEffectiveName()));
             } else if (searchType == TicketSearchSubCmdGroup.SearchType.PARTICIPANT) {
-                header.addChild(TextDisplay.ofFormat("**%s** ist teilnehmer\\*in in folgenden Tickets:", target.getEffectiveName()));
+                header.addItems(TextDisplay.ofFormat("**%s** ist teilnehmer\\*in in folgenden Tickets:", target.getEffectiveName()));
             } else {
-                header.addChild(TextDisplay.ofFormat("**%s** stimmt mit folgenden Ticketnamen überein:", search.get().trim()));
+                header.addItems(TextDisplay.ofFormat("**%s** stimmt mit folgenden Ticketnamen überein:", search.get().trim()));
             }
             setHeader(header);
 
             tickets.sort(Comparator.comparing(Ticket::getCreatedAt).reversed());
-            tickets.forEach(this::ticketDetail);
+            tickets.forEach(ticket -> {
+                addSection(prepareTicketDetail(ticket));
+            });
         } catch (Exception e) {
             ExceptionHandler.handle(e);
         }
@@ -91,12 +94,14 @@ public class TicketSearchContainer extends PaginationContainer {
      * Adds the details of a ticket to the container
      * @param ticket The ticket to display the infos from
      */
-    private void ticketDetail(Ticket ticket) {
+    private PaginationSection prepareTicketDetail(Ticket ticket) {
 
         TicketSearchSubCmdGroup.SearchType searchType = TicketSearchSubCmdGroup.SearchType.valueOf(context.requireArg("search"));
 
-        PaginationItem item = new PaginationItem();
-        item.setTitle(String.format("### %s %s", ticket.getStatus().getIcon(), ticket.getName()));
+        PaginationSection item = new PaginationSection();
+        item.setHeader(List.of(
+                TextDisplay.of(String.format("### %s %s", ticket.getStatus().getIcon(), ticket.getName()))
+        ));
 
         StringBuilder details = new StringBuilder();
         if (Objects.nonNull(ticket.getSummary())) {
@@ -160,12 +165,12 @@ public class TicketSearchContainer extends PaginationContainer {
                     Button.of(ButtonStyle.LINK, ticketArchiveJumpLink, "Archiv"),
                     TextDisplay.ofFormat(details.toString())
             );
-            item.addChild(section);
-            item.addChild(Separator.createInvisible(Separator.Spacing.SMALL));
+            item.addItems(section);
+            item.addItems(Separator.createInvisible(Separator.Spacing.SMALL));
         } else {
-            item.addChild(TextDisplay.ofFormat(details.toString()));
+            item.addItems(TextDisplay.ofFormat(details.toString()));
         }
 
-        addItem(item);
+        return item;
     }
 }

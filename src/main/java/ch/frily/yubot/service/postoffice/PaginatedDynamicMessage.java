@@ -38,6 +38,7 @@ public abstract class PaginatedDynamicMessage extends DynamicMessage {
 
     public PaginatedDynamicMessage(String id) {
         setId(id);
+        useComponentsV2();
     }
 
     @Getter
