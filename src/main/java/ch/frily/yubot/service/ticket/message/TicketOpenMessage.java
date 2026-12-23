@@ -7,6 +7,7 @@ import ch.frily.yubot.service.ticket.button.TicketCloseRequestBtn;
 import com.fasterxml.jackson.core.util.Separators;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
+import net.dv8tion.jda.api.components.container.Container;
 import net.dv8tion.jda.api.components.container.ContainerChildComponent;
 import net.dv8tion.jda.api.components.separator.Separator;
 import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
@@ -43,5 +44,7 @@ public class TicketOpenMessage extends DynamicMessage {
         children.add(ActionRow.of(List.of(
                 new TicketCloseRequestBtn().build()
         )));
+
+        addComponent(Container.of(children));
     }
 }

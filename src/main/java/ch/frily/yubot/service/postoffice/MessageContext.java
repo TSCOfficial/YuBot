@@ -1,7 +1,6 @@
 package ch.frily.yubot.service.postoffice;
 
 import ch.frily.yubot.interaction.ArgumentComponent;
-import ch.frily.yubot.service.postoffice.button.PaginationNavBtn;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.User;

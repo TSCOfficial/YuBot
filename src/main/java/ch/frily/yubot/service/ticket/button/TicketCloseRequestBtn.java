@@ -43,7 +43,7 @@ public class TicketCloseRequestBtn extends Button {
         Ticket ticket = TicketRepository.getTicketByChannelId(event.getChannelIdLong());
         ticket.requestClose(event);
 
-        event.getMessage().editMessageComponents(event.getMessage().getComponentTree().asDisabled()).queue();
+        event.getMessage().editMessageComponents(event.getMessage().getComponentTree().asDisabled()).useComponentsV2().queue();
     }
 
     @Override

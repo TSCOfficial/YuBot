@@ -21,6 +21,8 @@ import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import net.dv8tion.jda.api.components.buttons.Button;
+import net.dv8tion.jda.api.components.container.Container;
+import net.dv8tion.jda.api.components.container.ContainerChildComponent;
 import net.dv8tion.jda.api.components.mediagallery.MediaGallery;
 import net.dv8tion.jda.api.components.mediagallery.MediaGalleryItem;
 import net.dv8tion.jda.api.components.separator.Separator;
@@ -94,7 +96,10 @@ public class ProfileViewMessage extends DynamicMessage {
 
     private boolean profileIsAlreadyInUse = false;
 
+    private List<ContainerChildComponent> children = new ArrayList<>();
+
     public ProfileViewMessage(Member initiator, Member target) {
+        useComponentsV2();
         if (target == null) {
             target = initiator;
         }
@@ -136,10 +141,10 @@ public class ProfileViewMessage extends DynamicMessage {
     }
 
     private void assembleContent() {
-        addComponent(MediaGallery.of(MediaGalleryItem.fromFile(profileBanner).withDescription(getBannerDescription())));
+        children.add(MediaGallery.of(MediaGalleryItem.fromFile(profileBanner).withDescription(getBannerDescription())));
         if (BannerText.toDrawable(getDisplayedName()).isEmpty()) {
             // The banner can't show names which only consist of e.g. emojis
-            addComponent(TextDisplay.ofFormat("# %s", getDisplayedName()));
+            children.add(TextDisplay.ofFormat("# %s", getDisplayedName()));
         }
         try {
             if (isOwnProfile) {
@@ -155,7 +160,7 @@ public class ProfileViewMessage extends DynamicMessage {
 
     private void assemblePublicProfile() {
         if (getMemberDMStatus() != null) {
-            addComponent(TextDisplay.ofFormat("-# %s", getMemberDMStatus()));
+            children.add(TextDisplay.ofFormat("-# %s", getMemberDMStatus()));
         }
     }
 
@@ -165,23 +170,23 @@ public class ProfileViewMessage extends DynamicMessage {
     private void assemblePrivateProfile() {
         if (profile != null) {
             if (profile.proxy() != null) {
-                addComponent(TextDisplay.ofFormat("-# Proxy: %s", profile.proxy()));
+                children.add(TextDisplay.ofFormat("-# Proxy: %s", profile.proxy()));
             }
         } else {
             if (!linkedProfiles.isEmpty()) {
-                addComponent(TextDisplay.ofFormat("-# Standardprofil"));
+                children.add(TextDisplay.ofFormat("-# Standardprofil"));
             }
             if (getMemberDMStatus() != null) {
-                addComponent(TextDisplay.ofFormat("-# %s", getMemberDMStatus()));
+                children.add(TextDisplay.ofFormat("-# %s", getMemberDMStatus()));
             }
         }
 
         if (profile != null) {
-            addComponent(TextDisplay.ofFormat("**Kontoeinstellungen**"));
+            children.add(TextDisplay.ofFormat("**Kontoeinstellungen**"));
         } else {
-            addComponent(TextDisplay.ofFormat("**Einstellungen**"));
+            children.add(TextDisplay.ofFormat("**Einstellungen**"));
         }
-        addComponent(TextDisplay.ofFormat(buildSettingsText()));
+        children.add(TextDisplay.ofFormat(buildSettingsText()));
 
         UseProfileBtn useProfileBtn = new UseProfileBtn();
         if (profileIsAlreadyInUse) {
@@ -216,8 +221,8 @@ public class ProfileViewMessage extends DynamicMessage {
 
 
         if (!profileControl.isEmpty()) {
-            addComponent(Separator.createDivider(Separator.Spacing.SMALL));
-            addComponent(
+            children.add(Separator.createDivider(Separator.Spacing.SMALL));
+            children.add(
                     ActionRow.of(profileControl)
             );
         }
@@ -228,16 +233,17 @@ public class ProfileViewMessage extends DynamicMessage {
             profileUseSelect.setMember(target);
             profileUseSelect.setProfile(profile);
 
-            addComponent(
+            children.add(
                     ActionRow.of(
                             profileUseSelect.build()
                     )
             );
 
             if (linkedProfiles.size() >= ISelect.MAX_SELECT_OPTIONS - 1) { // -1 because of the default profile in the selection
-                addComponent(TextDisplay.of("-# Es können nur 25 Optionen angezeigt werden. Verwende </profile show:1542519831729934447> um ein spezifisches Profil anzusehen."));
+                children.add(TextDisplay.of("-# Es können nur 25 Optionen angezeigt werden. Verwende </profile show:1542519831729934447> um ein spezifisches Profil anzusehen."));
             }
         }
+        addComponent(Container.of(children));
     }
 
     private String getDisplayedName() {

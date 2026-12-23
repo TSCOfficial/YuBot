@@ -8,6 +8,7 @@ import ch.frily.yubot.interaction.select.IStringSelect;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.components.selections.SelectOption;
+import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.events.interaction.component.StringSelectInteractionEvent;
 import org.jspecify.annotations.NonNull;
@@ -68,6 +69,9 @@ public class ProfileUseSelect implements IStringSelect {
 
     @Override
     public void execute(@NonNull StringSelectInteractionEvent event) throws SQLException {
+        event.getMessage().editMessageComponents(TextDisplay.of("Loading...")).useComponentsV2().queue();
+        event.deferEdit().queue();
+
         String selectedValue = event.getSelectedOptions().getFirst().getValue();
 
         ProfileViewMessage profileViewMessage = new ProfileViewMessage(event.getMember(), event.getMember());

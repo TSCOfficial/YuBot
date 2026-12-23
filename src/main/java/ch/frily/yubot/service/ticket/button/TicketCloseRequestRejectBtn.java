@@ -45,6 +45,7 @@ public class TicketCloseRequestRejectBtn extends Button {
 
     @Override
     public void execute(@NotNull ButtonInteractionEvent event) throws SQLException {
+        event.deferEdit().queue();
 
         Ticket ticket = TicketRepository.getTicketByChannelId(event.getChannelIdLong());
         ticket.rejectCloseRequest(event);
@@ -52,7 +53,7 @@ public class TicketCloseRequestRejectBtn extends Button {
         TicketCloseRejectedMessage rejectMessage = new TicketCloseRejectedMessage(event.getMember(), ticket);
         rejectMessage.setComponents(event.getMessage().getComponentTree().asDisabled());
 
-        rejectMessage.editFrom(event.getMessage());
+        rejectMessage.editFrom(event.getHook());
 
         Guild guild = EnvKey.GUILD_YUSERVER.getAsGuild();
         TextChannel channel = guild.getTextChannelById(ticket.getChannel().getIdLong());

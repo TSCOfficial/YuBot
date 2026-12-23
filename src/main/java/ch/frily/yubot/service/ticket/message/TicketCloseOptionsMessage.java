@@ -1,6 +1,5 @@
 package ch.frily.yubot.service.ticket.message;
 
-import ch.frily.yubot.embed.IEmbed;
 import ch.frily.yubot.service.postoffice.DynamicMessage;
 import ch.frily.yubot.service.ticket.Ticket;
 import ch.frily.yubot.service.ticket.button.TicketArchiveBtn;
@@ -42,6 +41,7 @@ public class TicketCloseOptionsMessage extends DynamicMessage {
         embedBuilder.setFooter(ticket.getName());
         embedBuilder.setTimestamp(LocalDateTime.now());
 
+        addEmbed(embedBuilder.build());
         addComponent(ActionRow.of(
                 new TicketArchiveBtn().build()
         ));

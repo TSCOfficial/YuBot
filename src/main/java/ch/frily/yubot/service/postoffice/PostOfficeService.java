@@ -12,7 +12,6 @@ import ch.frily.yubot.service.Service;
 import ch.frily.yubot.service.postoffice.button.AddServeropenRoleBtn;
 import ch.frily.yubot.service.postoffice.button.DeleteMessageBtn;
 import ch.frily.yubot.service.postoffice.button.DynamicPaginationNavBtn;
-import ch.frily.yubot.service.postoffice.button.PaginationNavBtn;
 import ch.frily.yubot.service.postoffice.contextmenu.EditMessageCtxMenu;
 import ch.frily.yubot.service.postoffice.contextmenu.UpdateMessageCtxMenu;
 import ch.frily.yubot.service.postoffice.event.RemoveEphemeralMessageEvent;
@@ -78,8 +77,7 @@ public class PostOfficeService extends Service {
         return List.of(
                 new AddServeropenRoleBtn(),
                 new DeleteMessageBtn(),
-                new DynamicPaginationNavBtn(),
-                new PaginationNavBtn()
+                new DynamicPaginationNavBtn()
         );
     }
 
