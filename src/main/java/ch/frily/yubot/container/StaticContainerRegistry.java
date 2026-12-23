@@ -23,14 +23,8 @@ public enum StaticContainerRegistry {
     SERVER_CLOSE(true, ctx -> {
         return new ServerClosedContainer().build();
     }),
-    RULES(true, ctx -> {
-        return new RulesContainer().build();
-    }),
     START_HERE(true, ctx -> {
         return new StartHereContainer().build();
-    }),
-    MENTAL_HEALTH(true, ctx -> {
-        return new MentalHealthHelpContainer().build();
     }),
     TICKET_SEARCH_OVERVIEW(false, ctx -> {
         return new TicketSearchContainer(ctx).build();
