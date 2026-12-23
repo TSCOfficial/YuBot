@@ -22,6 +22,7 @@ import java.util.function.Consumer;
  * </p>
  */
 @Slf4j
+@Deprecated
 public class LongMessage extends DynamicMessage {
 
     /** holds the positions at where to split the messages */

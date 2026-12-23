@@ -1,8 +1,7 @@
 package ch.frily.yubot.service.postoffice.slashcommand;
 
 import ch.frily.yubot.interaction.command.ISlashCommand;
-import ch.frily.yubot.service.postoffice.message.MentalHealthMessage;
-import ch.frily.yubot.service.postoffice.message.TestLongMsg;
+import ch.frily.yubot.service.postoffice.message.MentalHealth1Message;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
@@ -32,7 +31,7 @@ public class SystestCmd implements ISlashCommand {
     public void execute(@NonNull SlashCommandInteractionEvent event) throws SQLException, ClassNotFoundException {
 //        event.reply("no content").queue();
 
-        MentalHealthMessage msg = new MentalHealthMessage();
+        MentalHealth1Message msg = new MentalHealth1Message();
         msg.sendTo(event.getChannel());
     }
 }
