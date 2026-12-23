@@ -3,17 +3,14 @@ package ch.frily.yubot.service.ticket;
 import ch.frily.yubot.Client;
 import ch.frily.yubot.service.ticket.container.TicketTranscriptContainer;
 import ch.frily.yubot.service.ticket.message.TicketCloseOptionsMessage;
+import ch.frily.yubot.service.ticket.message.TicketCloseRequestMessage;
 import ch.frily.yubot.service.ticket.repository.TicketParticipantRepository;
 import ch.frily.yubot.service.ticket.repository.TicketRepository;
-import ch.frily.yubot.service.ticket.embed.TicketCloseRequestEmbed;
 import ch.frily.yubot.service.ticket.embed.TicketReopenedEmbed;
 import ch.frily.yubot.exception.InvalidStateException;
 import ch.frily.yubot.exception.PermissionDeniedException;
 import ch.frily.yubot.exception.ThrowingConsumer;
-import ch.frily.yubot.service.ticket.button.TicketCloseRequestAcceptBtn;
 import ch.frily.yubot.service.ticket.button.TicketCloseRequestBtn;
-import ch.frily.yubot.service.ticket.button.TicketCloseRequestRejectBtn;
-import ch.frily.yubot.service.ticket.button.TicketArchiveBtn;
 import ch.frily.yubot.EnvKey;
 import ch.frily.yubot.util.Util;
 import dev.omardiaa.transcript.jda.exception.TranscriberPermissionException;
@@ -228,14 +225,8 @@ public class Ticket {
                         forceClose(event, true);
                     } else {
                         // send close request
-                        ActionRow actionRow = ActionRow.of(
-                                new TicketCloseRequestAcceptBtn().build(),
-                                new TicketCloseRequestRejectBtn().build()
-                        );
-                        TicketCloseRequestEmbed closeRequestEmbed = new TicketCloseRequestEmbed();
-                        closeRequestEmbed.setInitiator(event.getMember());
-                        closeRequestEmbed.setTicket(this);
-                        event.reply(getMemberOwner().getAsMention()).addEmbeds(closeRequestEmbed.build()).setComponents(actionRow).queue();
+                        TicketCloseRequestMessage closeRequestMessage = new TicketCloseRequestMessage(event.getMember(), this);
+                        closeRequestMessage.replyTo(event);
 
                         this.closeRequestCount++;
                         this.isRequestPending = true;
