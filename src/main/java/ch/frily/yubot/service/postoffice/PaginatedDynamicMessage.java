@@ -1,7 +1,5 @@
 package ch.frily.yubot.service.postoffice;
 
-import ch.frily.yubot.container.PaginationContainer;
-import ch.frily.yubot.exception.InvalidStateException;
 import ch.frily.yubot.service.postoffice.button.DynamicPaginationNavBtn;
 import ch.frily.yubot.util.Randomizer;
 import lombok.Getter;

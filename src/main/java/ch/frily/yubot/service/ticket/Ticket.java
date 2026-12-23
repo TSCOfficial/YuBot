@@ -5,6 +5,7 @@ import ch.frily.yubot.service.ticket.container.TicketTranscriptContainer;
 import ch.frily.yubot.service.ticket.message.TicketCloseOptionsMessage;
 import ch.frily.yubot.service.ticket.message.TicketCloseRequestMessage;
 import ch.frily.yubot.service.ticket.message.TicketReopenedMessage;
+import ch.frily.yubot.service.ticket.message.TicketTranscriptMessage;
 import ch.frily.yubot.service.ticket.repository.TicketParticipantRepository;
 import ch.frily.yubot.service.ticket.repository.TicketRepository;
 import ch.frily.yubot.exception.InvalidStateException;
@@ -351,8 +352,8 @@ public class Ticket {
             fileUpload.setName("transkript-" + name + ".html");
             TextChannel logChannel = EnvKey.CHANNEL_TICKETLOGS.getAsChannel(TextChannel.class, EnvKey.GUILD_YUSERVER);
 
-            List<Container> containers = new TicketTranscriptContainer(initiator, this, fileUpload).build();
-            logChannel.sendMessageComponents(containers).useComponentsV2().addFiles(fileUpload).setAllowedMentions(List.of()).queue(ThrowingConsumer.wrap(null, logMsg -> {
+            TicketTranscriptMessage transcriptMessage = new TicketTranscriptMessage(initiator, this, fileUpload);
+            transcriptMessage.sendTo(logChannel, ThrowingConsumer.wrap(null, logMsg -> {
                 setArchiveMessageId(logMsg.getId());
                 TicketRepository.archiveTicket(this);
 
