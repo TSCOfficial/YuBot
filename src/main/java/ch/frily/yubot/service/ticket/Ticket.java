@@ -4,13 +4,12 @@ import ch.frily.yubot.Client;
 import ch.frily.yubot.service.ticket.container.TicketTranscriptContainer;
 import ch.frily.yubot.service.ticket.message.TicketCloseOptionsMessage;
 import ch.frily.yubot.service.ticket.message.TicketCloseRequestMessage;
+import ch.frily.yubot.service.ticket.message.TicketReopenedMessage;
 import ch.frily.yubot.service.ticket.repository.TicketParticipantRepository;
 import ch.frily.yubot.service.ticket.repository.TicketRepository;
-import ch.frily.yubot.service.ticket.embed.TicketReopenedEmbed;
 import ch.frily.yubot.exception.InvalidStateException;
 import ch.frily.yubot.exception.PermissionDeniedException;
 import ch.frily.yubot.exception.ThrowingConsumer;
-import ch.frily.yubot.service.ticket.button.TicketCloseRequestBtn;
 import ch.frily.yubot.EnvKey;
 import ch.frily.yubot.util.Util;
 import dev.omardiaa.transcript.jda.exception.TranscriberPermissionException;
@@ -20,7 +19,6 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.Permission;
-import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import net.dv8tion.jda.api.components.container.Container;
 import net.dv8tion.jda.api.entities.*;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
@@ -407,14 +405,8 @@ public class Ticket {
 
             channel.getManager().putMemberPermissionOverride(Long.parseLong(ownerId), USER_PERMISSION, null).queue();
 
-            ActionRow actionRow = ActionRow.of(
-                    new TicketCloseRequestBtn().build()
-            );
-
-            TicketReopenedEmbed reopenedEmbed = new TicketReopenedEmbed();
-            reopenedEmbed.setTicket(this);
-            reopenedEmbed.setInitiator(member);
-            event.replyEmbeds(reopenedEmbed.build()).setComponents(actionRow).queue();
+            TicketReopenedMessage reopendMessage = new TicketReopenedMessage(this, member);
+            reopendMessage.replyTo(event);
             TicketRepository.updateTicket(this);
         }
     }
