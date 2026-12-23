@@ -1,10 +1,10 @@
 package ch.frily.yubot.service.ticket;
 
 import ch.frily.yubot.database.IRepository;
+import ch.frily.yubot.service.ticket.message.TicketOpenMessage;
 import ch.frily.yubot.service.ticket.repository.TicketParticipantRepository;
 import ch.frily.yubot.service.ticket.repository.TicketRepository;
 import ch.frily.yubot.service.ticket.repository.TicketTypeControlRepository;
-import ch.frily.yubot.service.ticket.embed.TicketOpenEmbed;
 import ch.frily.yubot.event.IEvent;
 import ch.frily.yubot.exception.NotFoundException;
 import ch.frily.yubot.exception.PermissionDeniedException;
@@ -26,7 +26,6 @@ import ch.frily.yubot.service.ticket.schedule.TicketActivityScheduler;
 import ch.frily.yubot.EnvKey;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.Permission;
-import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.entities.channel.Channel;
@@ -164,11 +163,8 @@ public class TicketService extends Service {
         Ticket ticket = new Ticket(ticketOwner.getId(), type);
 
         Category ticketCategory = type.getGroup() != null ? type.getGroup().getChannelCategory() : EnvKey.CATEGORY_TICKETSUPPORT.getAsCategory();
-        ActionRow actionrow = ActionRow.of(List.of(
-                new TicketCloseRequestBtn().build()
-        ));
-        TicketOpenEmbed embed = new TicketOpenEmbed();
-        embed.setTicket(ticket);
+        TicketOpenMessage welcomeMessage = new TicketOpenMessage(ticket);
+
         // Ticket settings
         ticketCategory.createTextChannel(generateTicketName(type, ticketOwner))
                 .addMemberPermissionOverride(ticketOwner.getIdLong(), USER_PERMISSION, null)
@@ -186,13 +182,7 @@ public class TicketService extends Service {
                     ticket.setChannel(textChannel);
                     ticket.setName(getNameWithoutStatus(textChannel.getName()));
 
-                    String roleMentions = " - " + responsibleRoles.stream().map(Role::getAsMention).collect(Collectors.joining(", "));
-                    if (ticket.getType() == TicketType.MODTICKET) {
-                        roleMentions = "";
-                    }
-
-                    textChannel.sendMessage(ticketOwner.getAsMention() + roleMentions)
-                            .addEmbeds(embed.build()).setComponents(actionrow).queue(ThrowingConsumer.wrap(null, message -> {
+                    welcomeMessage.sendTo(textChannel, ThrowingConsumer.wrap(null, message -> {
                                 textChannel.pinMessageById(message.getIdLong()).queue( _ -> {
                                     // delete "pinned a message to this channel"-message
                                     textChannel.deleteMessageById(textChannel.getLatestMessageId()).queue();
