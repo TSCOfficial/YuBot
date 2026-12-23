@@ -409,8 +409,9 @@ public class DynamicMessage {
         classes.forEach(clazz -> {
             try {
                 dynamicMessages.add(clazz.getDeclaredConstructor().newInstance());
-            } catch (Exception _) {
-                log.info("Failed to instantiate dynamic message class: {}", clazz.getName());
+            } catch (Exception e) {
+                log.info("Failed to instantiate dynamic message class {}: {} ", clazz.getName());
+                e.printStackTrace();
             }
         });
         return dynamicMessages;

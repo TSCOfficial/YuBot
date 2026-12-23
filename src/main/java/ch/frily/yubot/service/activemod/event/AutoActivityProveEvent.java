@@ -31,7 +31,6 @@ public class AutoActivityProveEvent implements IEvent<MessageReceivedEvent> {
     public <T extends Event> void execute(T event) throws SQLException, IOException {
         MessageReceivedEvent castEvent = (MessageReceivedEvent) event;
         if (Util.isActiveMod(castEvent.getMember())) {
-            log.info("user is activemod");
             Closure.handleModActivity(castEvent.getMember());
         }
     }
